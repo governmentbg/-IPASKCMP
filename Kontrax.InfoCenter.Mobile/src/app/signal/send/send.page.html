@@ -1,0 +1,26 @@
+<ion-header>
+    <ion-toolbar color="primary">
+        <ion-buttons slot="start">
+            <ion-back-button defaultHref="home"></ion-back-button>
+        </ion-buttons>
+        <ion-title>Подаване</ion-title>
+    </ion-toolbar>
+</ion-header>
+
+<ion-content padding>
+    <ion-item>
+        <ion-label color="medium" text-wrap>
+            Не желая уведомления по e-mail
+        </ion-label>
+        <ion-checkbox slot="start" color="secondary" [(ngModel)]="isNotificationAllowed" (ionChange)="checkboxChanged()"></ion-checkbox>
+    </ion-item>
+    <!--<ion-item>
+        <ion-label position="stacked" text-wrap color="medium">
+            <p text-justify>Подаденият от мен сигнал е с уведомителен характер. Не желая да получавам информация за процедирането на сигнала и отговор от страна на администрацията.</p>
+        </ion-label>
+    </ion-item>-->
+</ion-content>
+
+<ion-footer>
+    <ion-button color="primary" size="full" (click)="send()">Подай</ion-button>
+</ion-footer>

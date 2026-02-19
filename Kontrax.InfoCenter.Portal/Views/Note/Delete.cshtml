@@ -1,0 +1,33 @@
+﻿@model Kontrax.InfoCenter.Portal.Models.NoteModel
+
+@{
+    ViewBag.Title = "Delete";
+}
+
+<h2>Изтриване на коментар към сигнал @Model.SignalID</h2>
+@Html.HiddenFor(model=>model.SignalID)
+
+<h3>Сигурни ли сте, че искате да изтриете този коментар?</h3>
+<div>
+    <hr />
+    <dl class="dl-horizontal">
+        <dt>
+            @Html.DisplayNameFor(model => model.Description)
+        </dt>
+
+        <dd>
+            @Html.Raw(Model.Description)
+        </dd>
+
+    </dl>
+
+    @using (Html.BeginForm())
+    {
+        @Html.AntiForgeryToken()
+
+        <div class="form-actions no-color">
+            <input type="submit" value="Изтрий" class="btn btn-default" /> |
+            <a class="btn btn-info" href='@Url.Action("Details", "Signal", new { id= Model.SignalID })'>Към сигнала</a>
+        </div>
+    }
+</div>

@@ -1,0 +1,93 @@
+﻿@model IEnumerable<Kontrax.InfoCenter.DAL.SETTING>
+
+@{
+    ViewBag.Title = "Index";
+}
+
+<h2>Index</h2>
+
+<p>
+    @Html.ActionLink("Създай нов", "Create")
+</p>
+<table>
+    <tr>
+        <th>
+            @Html.DisplayNameFor(model => model.TWITTER_KEY)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.TWITTER_SECRET)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.FACEBOOK_ID)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.FACEBOOK_SECRET)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.HAS_GOOGLE_AUTH)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.HAS_YAHOO_AUTH)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.HAS_MICROSOFT_AUTH)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.GOOGLE_MAPS_KEY)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.HAS_TWITTER_AUTH)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.HAS_FACEBOOK_AUTH)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.NAME)
+        </th>
+        <th></th>
+    </tr>
+
+@foreach (var item in Model) {
+    <tr>
+        <td>
+            @Html.DisplayFor(modelItem => item.TWITTER_KEY)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.TWITTER_SECRET)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.FACEBOOK_ID)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.FACEBOOK_SECRET)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.HAS_GOOGLE_AUTH)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.HAS_YAHOO_AUTH)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.HAS_MICROSOFT_AUTH)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.GOOGLE_MAPS_KEY)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.HAS_TWITTER_AUTH)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.HAS_FACEBOOK_AUTH)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.NAME)
+        </td>
+        <td>
+            @Html.ActionLink("Редакция", "Edit", new { id=item.ID }) |
+            @Html.ActionLink("Детайли", "Details", new { id=item.ID }) |
+            @Html.ActionLink("Изтрий", "Delete", new { id=item.ID })
+        </td>
+    </tr>
+}
+
+</table>

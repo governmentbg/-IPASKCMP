@@ -1,0 +1,81 @@
+﻿@model Kontrax.InfoCenter.Portal.Models.LoginModel
+
+@{
+    ViewBag.Title = ViewRes.Account.Login.LogInTitle;
+}
+
+@section featured {
+    <section class="featured">
+        <div class="content-wrapper">
+            <hgroup class="title">
+                <h1>@ViewBag.Title</h1>
+            </hgroup>
+        </div>
+    </section>
+}
+
+<div class="col-md-offset-4 col-md-4">
+    <div>
+        <div>
+            <h3 class="text-center">@ViewRes.Account.Login.LogIn</h3>
+        </div>
+        <section id="loginForm">
+            @using (Html.BeginForm("Login", "Account", new { ReturnUrl = ViewBag.ReturnUrl }, FormMethod.Post, new { @class = "form-horizontal", role = "form" }))
+            {
+                @Html.AntiForgeryToken()
+                @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+
+                <div class="form-horizontal">
+                    <div class="form-group">
+                        <div class="input-group">
+                            <span class="input-group-addon">
+                                <i class="fa fa-envelope"></i>
+                            </span>
+                            @Html.TextBoxFor(m => m.UserName, new { @class = "form-control", placeholder = Html.DisplayNameFor(m => m.UserName) })
+                            @Html.ValidationMessageFor(m => m.UserName, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <div class="input-group">
+                            <span class="input-group-addon">
+                                <i class="fa fa-key"></i>
+                            </span>
+                            @Html.PasswordFor(m => m.Password, new { @class = "form-control", placeholder = Html.DisplayNameFor(m => m.Password) })
+                            @Html.ValidationMessageFor(m => m.Password, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <div class="col-md-offset-2 col-md-10">
+                            <div class="checkbox">
+                                <label>
+                                    @Html.CheckBoxFor(m => m.RememberMe)
+                                </label>
+                                @Html.LabelFor(m => m.RememberMe)
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+                <p class="text-center">
+                    <input type="submit" value="@ViewRes.Account.Login.LogIn" class="btn btn-primary" />
+                </p>
+                <p class="text-center">
+                    @Html.ActionLink(@ViewRes.Account.Login.Register, "Register") @ViewRes.Account.Login.RegisterInfo
+                </p>
+                <p class="text-center">
+                    @Html.ActionLink(ViewRes.Account.Login.ForgottenPassword, "ResetPassword")
+                </p>
+            }
+        </section>
+
+        <section class="social" id="socialLoginForm">
+            @Html.Action("ExternalLoginsList", new { ReturnUrl = ViewBag.ReturnUrl })
+        </section>
+    </div>
+</div>
+
+
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+}

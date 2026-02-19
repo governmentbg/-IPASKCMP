@@ -1,0 +1,17 @@
+<ion-header>
+    <ion-toolbar color="primary">
+        <ion-buttons slot="start">
+            <ion-back-button defaultHref="home"></ion-back-button>
+        </ion-buttons>
+        <ion-title>Тип</ion-title>
+    </ion-toolbar>
+</ion-header>
+
+<ion-content padding>
+    <ion-list lines="full">
+        <ion-item *ngFor="let script of scripts" (click)="scriptSelected(script.id)">
+            <i class="category-icon fa script-icon" [ngClass]="script.code" [ngStyle]="{'color': script.color}"></i>
+            <ion-label text-wrap>{{script.name}}</ion-label>
+        </ion-item>
+    </ion-list>
+</ion-content>

@@ -1,0 +1,24 @@
+﻿@helper OpenGraph()
+    {
+        var bag = ((System.Web.Mvc.WebViewPage)WebPageContext.Current.Page).ViewBag;
+        <meta property="og:title" content="@Resources.General.ApplicationName: @bag.title" />
+        <meta property="og:type" content="website" />
+        <meta property="og:url" content="@WebPageContext.Current.Page.Context.Request.Url.ToString()" />
+        <meta property="og:site_name" content="@Resources.General.ApplicationName" />
+        if (bag.ImageUrl != null)
+        {
+            <meta property="og:image" content="@WebPageContext.Current.Page.Href(bag.ImageUrl)" />
+        }
+        else
+        {
+            <meta property="og:image" content="@WebPageContext.Current.Page.Href("~/Images/Sofia_Logo_small.png")" />
+        }
+        if (bag.Description != null)
+        {
+            <meta property="og:description" content="@bag.Description" />
+        }
+        else
+        {
+            <meta property="og:description" content="Подаване на сигнали от неспешен характер, писма, жалби, заявления за достъп до обществена информация, предложения за развитието на общината" />
+        }
+}

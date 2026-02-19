@@ -1,0 +1,236 @@
+﻿@model Kontrax.InfoCenter.DAL.INFO_REQUEST
+
+@{
+    ViewBag.Title = "Edit";
+}
+
+@section featured {
+    <section class="featured">
+        <div class="content-wrapper text-right">
+            <h3>@ViewRes.InfoRequest.Details.InfoRequest №@Model.ID/ @Html.DisplayFor(model => model.TIMESTAMP)</h3>
+            <h4>@Html.DisplayFor(model => model.CATEGORY.LocalizedName.VALUE) / <i>@Html.DisplayFor(model => model.SCRIPT.NAME)</i></h4>
+        </div>
+    </section>
+}
+<!--[if lte IE 9 ]>
+    <script src="@Url.Content("~/Scripts/tinymce.4.5.8/tinymce.min.js")"></script>
+<![endif]-->
+@if (Request.UserAgent.Contains("MSIE 10.0"))
+{
+    <script src="@Url.Content("~/Scripts/tinymce.4.5.8/tinymce.min.js")"></script>
+}
+else
+{
+    <!--[if !IE]><!-->
+    <script src="~/Scripts/tinymce/tinymce.min.js"></script>
+    <!--<![endif]-->
+}
+<script type="text/javascript">
+    $(function () {
+        if (isDarkMode) {
+            $(".select2").select2({
+                language: "bg",
+                theme: "dark"
+            });
+        }
+        else {
+            $(".select2").select2({
+                language: "bg"
+            });
+        }
+
+        tinymce.init({
+            selector: '#DESCRIPTION',
+            language: "bg_BG",
+            theme: "modern",
+            plugins: "paste",
+            paste_as_text: true,
+            branding: false
+        });
+
+        $("#CATEGORY_ID").change(function () {
+            SetScript(null);
+        });
+
+        $("#CATEGORY_ID").change();
+        SetScript(@Model.SCRIPT_ID);
+
+        $("#Script").change(function () {
+            var selected_script = $("#Script").val();
+            $("#SCRIPT_ID").val(selected_script);
+        });
+    });
+
+    function SetScript(val) {
+        var selected_category = $("#CATEGORY_ID").val();
+
+        $.getJSON('@Url.Action("GetScripts")', { category: selected_category }, function (scripts) {
+                var scriptsSelect = $('#Script');
+                scriptsSelect.empty();
+                $.each(scripts, function (index, script) {
+                    scriptsSelect.append(
+                        $('<option/>')
+                            .attr('value', script.ID)
+                            .text(script.Value)
+                    );
+                });
+                var selected_script = $("#Script").val();
+                $("#SCRIPT_ID").val(val);
+                $("#Script").val(val);
+                $("#Script").change();
+            });
+    }
+
+    $(function () {
+        $(".help-info").tooltip({
+            position: {
+                my: "center bottom-10",
+                at: "center top",
+                using: function (position, feedback) {
+                    $(this).css(position);
+                    $("<div>")
+                    .addClass("arrow")
+                    .addClass(feedback.vertical)
+                    .addClass(feedback.horizontal)
+                    .appendTo(this);
+                }
+            }
+        });
+    });
+</script>
+
+
+
+@using (Html.BeginForm())
+{
+    @Html.ValidationSummary(true)
+
+    <div class="panel panel-info">
+        <div class="panel-heading">
+            <div class="panel-title">@ViewRes.InfoRequest.Edit.Submitter</div>
+        </div>
+        <div class="panel-body">
+
+            <div class="clear-fix float-right"><span class="ui-icon ui-icon-context-help help-info" title="@Resources.Help.SubmitterSectionTooltip"></span></div>
+            <table>
+                <tr>
+                    <td class="form_label">
+                        @Html.LabelForRequired(model => model.SUBMITTER.NAME)
+                    </td>
+                    <td>
+                        @Html.EditorFor(model => model.SUBMITTER.NAME, new { htmlAttributes = new { @class = "form-control" } })
+                        @Html.ValidationMessageFor(model => model.SUBMITTER.NAME)
+                    </td>
+                </tr>
+                <tr>
+                    <td class="form_label">
+                        @Html.LabelForRequired(model => model.SUBMITTER.PHONE)
+                    </td>
+                    <td>
+                        @Html.EditorFor(model => model.SUBMITTER.PHONE, new { htmlAttributes = new { @class = "form-control" } })
+                        @Html.ValidationMessageFor(model => model.SUBMITTER.PHONE)
+                        <div class="ui-icon ui-icon-context-help help-info" title="@Resources.Help.PhoneNumberTooltip"></div>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="form_label">
+                        @Html.LabelForRequired(model => model.SUBMITTER.EMAIL)
+                    </td>
+                    <td>
+                        @Html.EditorFor(model => model.SUBMITTER.EMAIL, new { htmlAttributes = new { @class = "form-control" } })
+                        @Html.ValidationMessageFor(model => model.SUBMITTER.EMAIL)
+                        <div class="ui-icon ui-icon-context-help help-info" title="@Resources.Help.EmailTooltip"></div>
+                    </td>
+                </tr>
+            </table>
+        </div>
+    </div>
+
+    <div class="panel panel-info">
+        <div class="panel-heading">
+            <div class="panel-title">@ViewRes.InfoRequest.Edit.Description</div>
+        </div>
+        <div class="panel-body">
+            <div class="clear-fix float-right"><span class="ui-icon ui-icon-context-help help-info" title="@Resources.Help.SignalDescriptionSectionTooltip"></span></div>
+            <table style="width: 100%;">
+                <tr>
+                    <td class="form_label">
+                        @Html.LabelFor(model => model.NAME)
+                    </td>
+                    <td>
+                        @Html.TextBoxFor(model => model.NAME, new { style = "width: 95%;  display:inline;", webk = "webk" })
+                        @Html.ValidationMessageFor(model => model.NAME)
+                    </td>
+                </tr>
+                <tr>
+                    <td class="form_label">
+                        @Html.LabelFor(model => model.DESCRIPTION)
+                    </td>
+                    <td>
+                        <div style="display:inline-block;width:95%">
+                            @Html.TextAreaFor(model => model.DESCRIPTION, new { style = "width:100%" })
+                        </div>
+                        @Html.ValidationMessageFor(model => model.DESCRIPTION)
+                    </td>
+                </tr>
+                @Html.HiddenFor(model => model.CATEGORY_ID)
+                @Html.HiddenFor(model => model.SCRIPT_ID)
+                @*<tr>
+                        <td class="form_label">
+                            @Html.LabelForRequired(model => model.CATEGORY_ID)
+                        </td>
+                        <td>
+                            @Html.DropDownList("CATEGORY_ID")
+                            @Html.ValidationMessageFor(model => model.CATEGORY_ID)
+                            <div class="ui-icon ui-icon-context-help help-info" title="@Resources.Help.CategoryTooltip"></div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="form_label">
+                            @Html.LabelForRequired(model => model.SCRIPT_ID)
+                        </td>
+                        <td>
+                            <select id="Script" style="width: 600px;"></select>
+                            <div class="ui-icon ui-icon-context-help help-info" title="@Resources.Help.ScriptTooltip"></div>
+                            <div style="display:none">
+                                @Html.TextBoxFor(model => model.SCRIPT_ID)
+                            </div>
+                        </td>
+                    </tr>*@
+            </table>
+        </div>
+    </div>
+
+    <div class="panel panel-info">
+        <div class="panel-heading">
+            <div class="panel-title">@ViewRes.InfoRequest.Edit.Valuation</div>
+        </div>
+        <div class="panel-body">
+
+            <table>
+                <tr>
+                    <td class="form_label">
+                        @Html.LabelForRequired(model => model.FREQUENCY_ID)
+                    </td>
+                    <td>
+                        @Html.DropDownList("FREQUENCY_ID")
+                        @Html.ValidationMessageFor(model => model.FREQUENCY_ID)
+                    </td>
+                </tr>
+                <tr>
+                    <td class="form_label">
+                        @Html.LabelForRequired(model => model.RELIABILITY_ID)
+                    </td>
+                    <td>
+                        @Html.DropDownList("RELIABILITY_ID")
+                        @Html.ValidationMessageFor(model => model.RELIABILITY_ID)
+                    </td>
+                </tr>
+            </table>
+        </div>
+    </div>
+
+    <div class="text-center">
+        <input type="submit" value="@ViewRes.InfoRequest.Edit.SubmitButtonText" style="height:50px" />
+    </div>
+}

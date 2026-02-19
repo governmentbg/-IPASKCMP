@@ -1,0 +1,70 @@
+﻿@model Kontrax.InfoCenter.DAL.LOCALIZATION
+
+@{
+    ViewBag.Title = ViewRes.Localization.Edit.Title;
+}
+
+@section featured {
+    <section class="featured">
+        <div class="content-wrapper">
+            <hgroup class="title">
+                <h1>@ViewBag.Title.</h1>
+                <h2>@ViewRes.Localization.Edit.SubTitle</h2>
+            </hgroup>
+        </div>
+    </section>
+}
+
+
+<p>
+    @Html.ActionLink(ViewRes.Localization.Edit.BackButtonText, "Index",new { returnUrl = ViewBag.ReturnUrl }, new { @class = "list" })
+</p>
+
+@using (Html.BeginForm(new { returnUrl = ViewBag.ReturnUrl }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+
+    <fieldset class="ui-widget ui-widget-content">
+        <legend>@ViewRes.Localization.Edit.Title</legend>
+
+        <table>
+            <tr>
+                <th>@Html.LabelFor(model => model.LOCALE)</th>
+                <td>
+                    @{
+                        System.Globalization.CultureInfo cultureInfo = new System.Globalization.CultureInfo(Model.LOCALE);
+                        <text>@cultureInfo.NativeName</text>
+                    }
+                </td>
+            </tr>
+            <tr>
+                <th>@Html.LabelFor(model => model.OriginalValue)</th>
+                <td>@Html.DisplayFor(model => model.OriginalValue)</td>
+            </tr>
+            <tr>
+                <th>@Html.LabelFor(model => model.VALUE)</th>
+                <td>@Html.EditorFor(model => model.VALUE)
+            @Html.ValidationMessageFor(model => model.VALUE)</td>
+            </tr>
+        </table>
+
+        @Html.HiddenFor(model => model.TABLE)
+        @Html.HiddenFor(model => model.COLUMN)
+        @Html.HiddenFor(model => model.KEY)
+
+        <p>
+            <input type="submit" value="@ViewRes.Localization.Edit.SubmitButtonText" />
+        </p>
+    </fieldset>
+}
+
+<script>
+    $(function () {
+        $(".list").button({ text: true, icons: { primary: "ui-icon-home" } });
+    });    
+</script>
+
+@section Scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+}

@@ -1,0 +1,151 @@
+﻿@using Recaptcha.Web.Mvc;
+@using CaptchaMvc.HtmlHelpers;
+@model Kontrax.InfoCenter.Portal.Models.RegisterModel
+@{
+    ViewBag.Title = ViewRes.Account.Register.Title;
+}
+
+@section featured {
+    <section class="featured">
+        <div class="content-wrapper">
+            <hgroup class="title">
+                <h1>@ViewBag.Title</h1>
+            </hgroup>
+        </div>
+    </section>
+}
+
+<script>
+    $.validator.unobtrusive.adapters.addBool("mandatory", "required");
+
+    $(function () {
+        $("#btnCancel").click(function () {
+
+            window.location.href = '@Url.Action("Index", "Home")';
+        });
+    });
+</script>
+@using (Html.BeginForm())
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary()
+
+    <div class="panel panel-info">
+        <div class="panel-heading">
+            <div class="panel-title">@ViewRes.Account.Register.Form</div>
+        </div>
+        <div class="panel-body">
+            <div class="form-horizontal">
+
+                <div>
+                    <span class="required">*</span>@Resources.General.TermsRequired
+                </div>
+                <div class="form-group">
+                    <div class="col-md-2">
+                        @Html.LabelForRequired(m => m.UserName)
+                    </div>
+                    <div class="col-md-10">
+                        @Html.TextBoxFor(m => m.UserName, new { autocomplete = "off", @class = "form-control", aria_required = "true" })
+                        @Html.ValidationMessageFor(m => m.UserName)
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="col-md-2">
+                        @Html.LabelForRequired(m => m.FullName)
+                    </div>
+                    <div class="col-md-10">
+                        @Html.TextBoxFor(m => m.FullName, new { @class = "form-control", aria_required = "true" })
+                        @Html.ValidationMessageFor(m => m.FullName)
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="col-md-2">
+                        @Html.LabelForRequired(m => m.Email)
+                    </div>
+                    <div class="col-md-10">
+                        @Html.TextBoxFor(m => m.Email, new { autocomplete = "off", @type = "email", @class = "form-control", aria_required = "true" })
+                        @Html.ValidationMessageFor(m => m.Email)
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="col-md-2">
+                        @Html.LabelForRequired(m => m.Phone)
+                    </div>
+                    <div class="col-md-10">
+                        @Html.TextBoxFor(m => m.Phone, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(m => m.Phone)
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="col-md-2">
+                        @Html.LabelForRequired(m => m.Password)
+                    </div>
+                    <div class="col-md-10">
+                        @Html.PasswordFor(m => m.Password, new { @class = "form-control", aria_required = "true" })
+                        @Html.ValidationMessageFor(m => m.Password)
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="col-md-2">
+                        @Html.LabelForRequired(m => m.ConfirmPassword)
+                    </div>
+                    <div class="col-md-10">
+                        @Html.PasswordFor(m => m.ConfirmPassword, new { @class = "form-control", aria_required = "true" })
+                        @Html.ValidationMessageFor(m => m.ConfirmPassword)
+                    </div>
+                </div>
+
+                <div class="form-group" style="padding-left:10px">
+                    <div>
+                        @Html.CheckBoxFor(m => m.AgreeWithTos) @Html.LabelFor(m => m.AgreeWithTos) @Html.ActionLink(Resources.General.TermsOfUseLink, "TermsOfUse", "Home", null, new { target = "blank" })<span class="required">*</span>
+                        @Html.ValidationMessageFor(m => m.AgreeWithTos)
+                    </div>
+
+                </div>
+
+                <div class="form-group" style="padding-left:10px">
+                    <div>
+                        Искаме вашето име, телефон и e-mail, за да се свържем с Вас при обработка на подадения от Вас сигнал/ въпрос/ жалба.
+                        <br />Вашите данни ще бъдат използвани единствено с цел обработка на подадения от вас сигнал/ въпрос/ жалба.
+                        <br />Моля, прочетете внимателно текста на @Html.ActionLink("\"Информация за обработване на лични данни\"", "PrivacyPolicy", "Account", null, new { target = "_blank" })
+                    </div>
+                    <div>
+                        @Html.CheckBoxFor(m => m.UserConsent) <label for="UserConsent">Съгласен съм с условията за обработване на личните данни</label> <span class="required">*</span>
+                        @Html.ValidationMessageFor(m => m.UserConsent)
+                    </div>
+                </div>
+
+            </div>
+
+
+        </div>
+    </div>
+    <div style="width:50%; margin:0 auto; border:1px black solid;" class="text-center">
+        @if (!Request.IsAuthenticated)
+        {
+            if (Kontrax.InfoCenter.Portal.SystemSettings.Settings.HAS_RECAPTCHA)
+            {
+                @Html.Recaptcha(publicKey: Kontrax.InfoCenter.Portal.SystemSettings.Settings.RECAPTCHA_PUBLIC_KEY, theme: Recaptcha.Web.RecaptchaTheme.Clean, language: "bg", useSsl: Recaptcha.Web.SslBehavior.AlwaysUseSsl)
+            }
+            else
+            {
+                var captcha = Html.Captcha(Resources.General.CaptchaRefresh, Resources.General.CaptchaInput, 5, Resources.General.CaptchaIsRequired, false);
+                @captcha
+                @Html.ValidationMessage(captcha.BuildInfo.InputElementId)
+            }
+        }
+    </div>
+    <table style="width:100%">
+        <tr>
+            <td class="text-left">
+                <input type="submit" class="btn btn-default" value="@ViewRes.Account.Register.RegisterButtonText" style="width:120px; height:50px;" />
+            </td>
+            <td class="text-right">
+                <input type="button" class="btn btn-default" value="@ViewRes.Account.Register.btnCancel" id="btnCancel"  style="width:120px; height:50px;" />
+            </td>
+        </tr>
+    </table>
+
+}
+
+

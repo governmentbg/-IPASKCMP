@@ -1,0 +1,67 @@
+﻿@model Kontrax.InfoCenter.DAL.DISTRICT
+
+@{
+    ViewBag.Title = ViewRes.District.Details.Title;
+}
+
+@section featured {
+    <section class="featured">
+        <div class="content-wrapper">
+            <hgroup class="title">
+                <h1>@ViewBag.Title</h1>
+            </hgroup>
+        </div>
+    </section>
+}
+
+<p><a href="@Url.Action("Index")" class="btn btn-default"><i class="fa fa-backward"></i> @ViewRes.District.Details.btnBack</a></p>
+<div class="panel panel-info">
+    <div class="panel-heading">
+        <div class="panel-title">@ViewRes.District.Details.SubTitle</div>
+    </div>
+    <div class="panel-body">
+        <table class="table">
+            <tr>
+                <td class="form_label">
+                    @Html.LabelFor(model => model.NAME)
+                </td>
+                <td>
+                    @Html.DisplayFor(model => model.NAME)
+                </td>
+            </tr>
+            <tr>
+                <td class="form_label">
+                    @Html.LabelFor(model => model.CODE)
+                </td>
+                <td>
+                    @Html.DisplayFor(model => model.CODE)
+                </td>
+            </tr>
+            <tr>
+                <td class="form_label">
+                    @Html.LabelFor(model => model.ADDRESS)
+                </td>
+                <td>
+                    @Html.DisplayFor(model => model.ADDRESS)
+                </td>
+            </tr>
+            <tr>
+                <td class="form_label">
+                    @Html.LabelFor(model => model.ZIP)
+                </td>
+                <td>
+                    @Html.DisplayFor(model => model.ZIP)
+                </td>
+            </tr>
+            <tr>
+                <td class="form_label">
+                    @Html.LabelFor(model => model.EFECTIVE)
+                </td>
+                <td>
+                    @Html.DisplayFor(model => model.EFECTIVE)
+                </td>
+            </tr>
+        </table>
+        <p>@Html.ActionLink(@ViewRes.District.Details.btnEdt, "Edit", new { id = Model.ID }, new { @class = "btn btn-primary" })</p>
+    </div>
+</div>

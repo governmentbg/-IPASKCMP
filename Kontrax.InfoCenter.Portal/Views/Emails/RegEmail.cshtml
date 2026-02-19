@@ -1,0 +1,17 @@
+﻿@{
+    Layout = null;
+}
+
+To: @ViewBag.To
+From: @Kontrax.InfoCenter.Portal.SystemSettings.Settings.MAIL_FROM
+Subject: Complete Registration Process
+
+Здравейте @ViewBag.UserName,
+
+За да завършите регистрацията си в Контактния център трябва да кликнете върху тази връзка: @Kontrax.InfoCenter.Portal.SystemSettings.Settings.SERVER_URL/bg/Account/RegisterConfirmation/@ViewBag.ConfirmationToken
+
+* Това съобщение е автоматично генерирано, моля не отговаряйте на него!
+
+Hello @ViewBag.UserName,
+
+In order to complete the registration process please click on the following link: @Kontrax.InfoCenter.Portal.SystemSettings.Settings.SERVER_URL/en/Account/RegisterConfirmation/@ViewBag.ConfirmationToken

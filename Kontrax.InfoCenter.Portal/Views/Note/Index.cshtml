@@ -1,0 +1,35 @@
+﻿@model IEnumerable<Kontrax.InfoCenter.DAL.NOTE>
+
+@{
+    Layout = null;
+}
+
+
+<table id="comments">
+    <tr>
+        <th colspan="2" ></th>
+    </tr>
+
+@foreach (var item in Model) {
+    <tr>
+        <td>
+            @Html.DisplayFor(modelItem => item.UserProfile.UserName)
+            <br />
+            <i>@Html.DisplayFor(modelItem => item.TIMESTAMP)</i>
+            @if (User.IsElevated())
+            {
+            <div>
+                <a class="btn btn-default" href='@Url.Action("Edit", "Note", new { id = item.ID })'><i class="fa fa-pencil"></i></a> 
+                <a class="btn btn-default" href='@Url.Action("Delete", "Note", new { id = item.ID })'><i class="fa fa-trash"></i></a>
+            </div>
+            }
+        </td>
+        <td >
+            <div class="triangle-right left">
+                @Html.Raw(item.DESCRIPTION)
+            </div>                
+        </td>
+    </tr>
+}
+
+</table>

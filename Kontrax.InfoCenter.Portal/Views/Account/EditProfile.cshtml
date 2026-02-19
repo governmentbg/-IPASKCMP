@@ -1,0 +1,120 @@
+﻿@model Kontrax.InfoCenter.Portal.Models.ProfileViewModel
+@{
+    ViewBag.Title = ViewRes.Account.Manage.EditProfileTitle;
+}
+
+@section featured {
+    <section class="featured">
+        <div class="content-wrapper">
+            <hgroup class="title">
+                <h1>@ViewBag.Title</h1>
+            </hgroup>
+        </div>
+    </section>
+}
+
+@Html.ValidationSummary()
+
+<p>@ViewRes.Account.Manage.Message<strong>@User.Identity.Name</strong>.</p>
+
+<div class="modal fade" id="deleteConfirmationModal" tabindex="-1" role="dialog" aria-labelledby="deleteConfirmationModalLabel">
+    <div class="modal-dialog" role="document">
+        @using (Html.BeginForm("Remove", "Account"))
+        {
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                    <h4 class="modal-title" id="deleteConfirmationModalLabel">Деактивирай потребител @User.Identity.Name</h4>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" value="@User.Identity.Name" name="id" />
+                    <div>
+                        Моля, въведете паролата си, за да потвърдите че искате да деактивирате акаунта си!
+                    </div>
+                    <div class="form-group">
+                        <label for="recipient-name" class="control-label">Парола:</label>
+                        <input type="password" class="form-control" id="password" name="password" />
+                    </div>
+
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Затвори</button>
+                    <button type="submit" class="btn btn-primary btn-danger">Деактивирай</button>
+                </div>
+            </div>
+        }
+        </div>
+</div>
+
+@using (Html.BeginForm("EditProfile", "Account"))
+{
+    @Html.AntiForgeryToken()
+
+    <div class="panel panel-info">
+        <div class="panel-heading">
+            <div class="panel-title">@ViewRes.Account.Manage.EditProfileForm <a class="btn btn-default" href="@Url.Action("DownloadPersonalData", "Account")" data-toggle="tooltip" data-placement="top" title="Изтегляне на лични данни"><i class="fa fa-download"></i></a> </div>
+        </div>
+        <div class="panel-body">
+            <div class="form-horizontal">
+                <div class="form-group">
+                    <div class="col-md-2">
+                        @Html.Label("FullName")
+                    </div>
+                    <div class="col-md-10">
+                        @Html.TextBoxFor(model => model.FullName, htmlAttributes: new { @class = "form-control" })
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="col-md-2">
+                        @Html.Label("Phone")
+                    </div>
+                    <div class="col-md-10">
+                        @Html.TextBoxFor(model => model.Phone, htmlAttributes: new { @class = "form-control" })
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="col-md-2">
+                        @Html.LabelFor(model=>model.PrivacyPolicyConsent)
+                    </div>
+                    <div class="col-md-10">
+                        @Html.EditorFor(model => model.PrivacyPolicyConsent, new { htmlAttributes= new { @class = "form-control" } })
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="col-md-2">
+                        @Html.Label("Email")
+                    </div>
+                    <div class="col-md-10">
+                        @Model.Email
+                    </div>
+                </div>
+            </div>
+            <input type="submit" class="btn btn-primary" value="@ViewRes.Account.Login.btnSetPassword" />
+        </div>
+    </div>
+
+    if(User.IsInRole(Kontrax.InfoCenter.Portal.Utils.InfoCenterRoles.User))
+    {
+    <div class="panel panel-danger">
+        <div class="panel-heading">
+            <h3 class="panel-title">Изтриване на потребителски профил</h3>
+        </div>
+        <div class="panel-body">
+            <div class="col-md-8">
+                След изтриване на данни за потребител ще загубите достъп до акаунта си.
+                <ul>
+                    <li>Личните данни в профила ще бъдат заличени</li>
+                    <li>Личните данни от подадените сигнали ще бъдат заличени</li>
+                </ul>
+            </div>
+            <div class="col-md-4">
+                <button type="button" class="btn btn-primary btn-danger" data-toggle="modal" data-target="#deleteConfirmationModal">
+                    <i class="fa fa-remove"></i> Изтрий акаунта ми
+                </button>
+            </div>
+        </div>
+    </div>
+    }
+
+    @Html.HiddenFor(model => model.Email)
+}

@@ -1,0 +1,93 @@
+﻿@model Kontrax.InfoCenter.DAL.DISTRICT
+
+@{
+    ViewBag.Title = ViewRes.District.Details.Title;
+}
+
+@section featured {
+    <section class="featured">
+        <div class="content-wrapper">
+            <hgroup class="title">
+                <h1>@ViewBag.Title</h1>
+            </hgroup>
+        </div>
+    </section>
+}
+
+@using (Html.BeginForm())
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+
+    <p>
+        <a href="@Url.Action("Index")" class="btn btn-default"><i class="fa fa-backward"></i> @Resources.General.Back</a>
+    </p>
+
+    <div class="panel panel-info">
+        <div class="panel-heading">
+            <div class="panel-title">@ViewRes.District.Create.SubTitle</div>
+        </div>
+
+        <div class="panel-body">
+            <table>
+                <tr>
+                    <td class="form_label">
+                        @Html.LabelFor(model => model.NAME)
+                    </td>
+                    <td>
+                        @Html.EditorFor(model => model.NAME)
+                        @Html.ValidationMessageFor(model => model.NAME)
+                    </td>
+                </tr>
+                <tr>
+                    <td class="form_label">
+                        @Html.LabelFor(model => model.CODE)
+                    </td>
+                    <td>
+                        @Html.EditorFor(model => model.CODE)
+                        @Html.ValidationMessageFor(model => model.CODE)
+                    </td>
+                </tr>
+                <tr>
+                    <td class="form_label" style="width: 200px;">
+                        @Html.LabelFor(model => model.ADDRESS)
+                    </td>
+                    <td>
+                        @Html.EditorFor(model => model.ADDRESS)
+                        @Html.ValidationMessageFor(model => model.ADDRESS)
+                    </td>
+                </tr>
+                <tr>
+                    <td class="form_label">
+                        @Html.LabelFor(model => model.ZIP)
+                    </td>
+                    <td class="editor-field">
+                        @Html.EditorFor(model => model.ZIP)
+                        @Html.ValidationMessageFor(model => model.ZIP)
+                    </td>
+                </tr>
+                <tr>
+                    <td class="form_label">
+                        @Html.LabelFor(model => model.DISTRICT_TYPE_ID)
+                    </td>
+                    <td>
+                        @Html.DropDownList("DISTRICT_TYPE_ID", "--Изберете тип--");
+                        @Html.ValidationMessageFor(model => model.DISTRICT_TYPE_ID)
+                    </td>
+                </tr>
+            </table>
+
+            <p><input type="submit" value=@ViewRes.District.Create.btnCreate /></p>
+        </div>
+    </div>
+}
+
+<script>
+    $(function () {
+        $(".list").button({ text: true, icons: { primary: "ui-icon-home" } });
+    });
+</script>
+
+@section Scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+}

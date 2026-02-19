@@ -1,0 +1,154 @@
+﻿@model Kontrax.InfoCenter.Models.MessageModel
+
+@{
+    ViewBag.Title = "Създай нова новина";
+}
+
+@section featured {
+    <section class="featured">
+        <div class="content-wrapper">
+            <hgroup class="title">
+                <h1>@ViewBag.Title</h1>
+            </hgroup>
+        </div>
+    </section>
+}
+
+<div class="alert alert-info" role="alert">При създаване на ново съобщение се изпраща push нотификация към всички потребители на мобилното приложение, само ако е сложена отметката пред "Да се показва"</div>
+
+@using (Html.BeginForm())
+{
+    @Html.AntiForgeryToken()
+
+<div class="form-horizontal">
+    <hr />
+    @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+
+    <div class="form-group">
+        <div class="col-md-2 text-right">
+            @Html.LabelForRequired(model => model.Title)
+        </div>
+        <div class="col-md-10">
+            @Html.EditorFor(model => model.Title, new { htmlAttributes = new { @class = "form-control" } })
+            @Html.ValidationMessageFor(model => model.Title, "", new { @class = "text-danger" })
+        </div>
+    </div>
+    <div class="form-group">
+        <div class="col-md-2 text-right">
+            @Html.LabelForRequired(model => model.Subtitle)
+        </div>
+        <div class="col-md-10">
+            @Html.EditorFor(model => model.Subtitle, new { htmlAttributes = new { @class = "form-control" } })
+            @Html.ValidationMessageFor(model => model.Subtitle, "", new { @class = "text-danger" })
+        </div>
+    </div>
+    <div class="form-group">
+        <div class="col-md-2 text-right">
+            @Html.LabelForRequired(model => model.Contents)
+        </div>
+        <div class="col-md-10">
+            @Html.EditorFor(model => model.Contents, new { htmlAttributes = new { @class = "form-control" } })
+            @Html.ValidationMessageFor(model => model.Contents, "", new { @class = "text-danger" })
+        </div>
+    </div>
+
+    <div class="form-group">
+        <div class="col-md-2 text-right">
+            @Html.LabelForRequired(model => model.Severity)
+        </div>
+        <div class="col-md-6">
+            @Html.DropDownListFor(model => model.Severity, (IEnumerable<SelectListItem>)ViewData["Severities"], "Изберете...", new { @class = "form-control" })
+            @Html.ValidationMessageFor(model => model.Severity)
+        </div>
+    </div>
+
+    <div class="form-group">
+        <div class="col-md-2 text-right">
+            @Html.LabelForRequired(model => model.ValidFrom)
+        </div>
+        <div class="col-md-10">
+            @Html.EditorFor(model => model.ValidFrom, new { htmlAttributes = new { @class = "form-control" } })
+            @Html.ValidationMessageFor(model => model.ValidFrom, "", new { @class = "text-danger" })
+        </div>
+    </div>
+
+    <div class="form-group">
+        @Html.LabelFor(model => model.ValidTo, htmlAttributes: new { @class = "control-label col-md-2" })
+        <div class="col-md-10">
+            @Html.EditorFor(model => model.ValidTo, new { htmlAttributes = new { @class = "form-control" } })
+            @Html.ValidationMessageFor(model => model.ValidTo, "", new { @class = "text-danger" })
+        </div>
+    </div>
+
+    <div class="form-group">
+        @Html.LabelFor(model => model.IsValid, htmlAttributes: new { @class = "control-label col-md-2" })
+        <div class="col-md-10">
+            <div class="checkbox">
+                @Html.EditorFor(model => model.IsValid)
+                @Html.ValidationMessageFor(model => model.IsValid, "", new { @class = "text-danger" })
+            </div>
+        </div>
+    </div>
+
+    <div class="form-group">
+        @Html.LabelFor(model => model.IsOutlineHidden, htmlAttributes: new { @class = "control-label col-md-2" })
+        <div class="col-md-10">
+            <div class="checkbox">
+                @Html.EditorFor(model => model.IsOutlineHidden)
+                @Html.ValidationMessageFor(model => model.IsOutlineHidden, "", new { @class = "text-danger" })
+            </div>
+        </div>
+    </div>
+
+    <div class="form-group">
+        <div class="col-md-2 text-right">
+            @Html.LabelForRequired(model => model.DistrictId)
+        </div>
+        <div class="col-md-6">
+            @Html.DropDownListFor(model => model.DistrictId, (IEnumerable<SelectListItem>)ViewData["Districts"], "Всички", new { @class = "form-control" })
+            @Html.ValidationMessageFor(model => model.DistrictId)
+        </div>
+    </div>
+
+    <div class="form-group">
+        <div class="col-md-offset-2 col-md-10">
+            <p><input type="submit" value="Създай" class="btn btn-primary" /></p>
+        </div>
+    </div>
+</div>
+}
+
+<div>
+    @Html.ActionLink("Назад към списъка", "Index")
+</div>
+
+@section Scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    <!--[if lte IE 9 ]>
+        <script src="@Url.Content("~/Scripts/tinymce.4.5.8/tinymce.min.js")"></script>
+    <![endif]-->
+    @if (Request.UserAgent.Contains("MSIE 10.0"))
+    {
+<script src="@Url.Content("~/Scripts/tinymce.4.5.8/tinymce.min.js")"></script>
+}
+else
+{
+<!--[if !IE]><!-->
+<script src="~/Scripts/tinymce/tinymce.min.js"></script>
+<!--<![endif]-->
+}
+
+<script>
+        $(function () {
+            $("#ValidFrom").datepicker();
+            $("#ValidTo").datepicker();
+            tinymce.init({
+                selector: '#Contents',
+                language: "@System.Threading.Thread.CurrentThread.CurrentCulture.Name.Replace("-", "_")",
+                theme: "modern",
+                plugins: 'print preview paste importcss searchreplace autolink autosave save directionality code visualblocks visualchars fullscreen image link media template codesample table charmap hr pagebreak nonbreaking anchor toc insertdatetime advlist lists wordcount imagetools textpattern noneditable help charmap emoticons',
+                branding: false
+            });
+        })
+</script>
+}

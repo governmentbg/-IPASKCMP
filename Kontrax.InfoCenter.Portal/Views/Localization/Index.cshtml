@@ -1,0 +1,57 @@
+﻿@model IEnumerable<Kontrax.InfoCenter.DAL.LOCALIZATION>
+
+@{
+    ViewBag.Title = "Index";
+}
+
+<h2>Index</h2>
+
+<p>
+    @Html.ActionLink("Създай нов", "Create")
+</p>
+<table>
+    <tr>
+        <th>
+            @Html.DisplayNameFor(model => model.LOCALE)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.TABLE)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.COLUMN)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.KEY)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.VALUE)
+        </th>
+        <th></th>
+    </tr>
+
+@foreach (var item in Model) {
+    <tr>
+        <td>
+            @Html.DisplayFor(modelItem => item.LOCALE)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.TABLE)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.COLUMN)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.KEY)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.VALUE)
+        </td>
+        <td>
+            @Html.ActionLink("Редакция", "Edit", new { /* id=item.PrimaryKey */ }) |
+            @Html.ActionLink("Детайли", "Details", new { /* id=item.PrimaryKey */ }) |
+            @Html.ActionLink("Изтрий", "Delete", new { /* id=item.PrimaryKey */ })
+        </td>
+    </tr>
+}
+
+</table>

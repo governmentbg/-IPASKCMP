@@ -1,0 +1,29 @@
+<ion-header>
+    <ion-toolbar color="primary">
+        <ion-buttons slot="start">
+            <ion-back-button defaultHref="home"></ion-back-button>
+        </ion-buttons>
+        <ion-title>Описание</ion-title>
+    </ion-toolbar>
+</ion-header>
+
+<ion-content padding>
+    <form [formGroup]="formGroup">
+        <ion-item>
+            <ion-label position="floating" color="medium">Кратко описание <span class="required">*</span></ion-label>
+            <ion-input name="shortDescription" formControlName="shortDescription" (ionChange)="shortDescriptionChanged($event.target.value)"></ion-input>
+        </ion-item>
+        <ion-label *ngIf="submitted && formGroup.controls['shortDescription'].hasError('required')" position="stacked" color="danger ion-item-padding">Полето е задължително</ion-label>
+        <ion-item>
+            <ion-label position="floating" color="medium">Подробно описание</ion-label>
+            <ion-textarea rows="6" name="longDescription" formControlName="longDescription" (ionChange)="longDescriptionChanged($event.target.value)"></ion-textarea><!-- TODO: Rich text editor -->
+        </ion-item>
+    </form>
+</ion-content>
+
+<ion-footer>
+    <ion-button size="full" color="primary" (click)="goForward()">
+        <ion-icon name="arrow-forward-circle-outline" slot="end"></ion-icon>
+        <ion-label>Напред</ion-label>
+    </ion-button>
+</ion-footer>

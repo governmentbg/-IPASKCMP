@@ -1,0 +1,159 @@
+<ion-header>
+    <ion-toolbar color="primary">
+        <ion-buttons slot="start">
+            <ion-back-button defaultHref="home"></ion-back-button>
+        </ion-buttons>
+        <ion-title *ngIf="signal">№ {{ signal.id }} {{ signal.clerkNumber }}</ion-title>
+        <ion-buttons slot="end" *ngIf="signal">
+            <ion-button (click)="shareDetails()" float-right>
+                <ion-icon slot="start" size="small" name="share-outline"></ion-icon>
+            </ion-button>
+            <ion-button href="{{ base_www }}/bg/Signal/Details/{{signal.id}}" float-right>
+                <ion-icon slot="start" size="small" name="link"></ion-icon> <span class="hidden-sm">Виж</span>
+            </ion-button>
+        </ion-buttons>
+    </ion-toolbar>
+</ion-header>
+
+<ion-content>
+    <ion-spinner name="lines" *ngIf="loading"></ion-spinner>
+    <ion-card id="informationCard" *ngIf="signal">
+        <ion-card-header>
+            <ion-card-title><ion-icon name="warning" color="warning"></ion-icon>{{ signal.date | date : 'dd.MM.yyyy HH:mm' }}</ion-card-title>
+            <ion-card-subtitle>{{ signal.category }}/{{ signal.script }}</ion-card-subtitle>
+        </ion-card-header>
+        <ion-card-content style="width: 100%; height: 100%;">
+            <ion-button color="primary" fill="outline" shape="round" disabled>
+                {{ signal.status}}
+            </ion-button>
+
+        </ion-card-content>
+    </ion-card>
+    <ion-card *ngIf="signal && signal.feedback != undefined && signal.userId == userData.userId" >
+        <ion-card-header>
+            <ion-card-title [color]="feedbackColor"><ion-icon [name]='feedbackIcon'></ion-icon> {{ feedbackText }}</ion-card-title>
+            <ion-card-subtitle>Обратна връзка от подателя</ion-card-subtitle>
+        </ion-card-header>
+        <ion-card-content [innerHTML]="signal.feedbackReason">
+
+        </ion-card-content>
+    </ion-card>
+    <ion-card *ngIf="signal" id="descriptionCard">
+        <ion-card-header>
+            <ion-card-title><ion-icon name="document-text-outline"></ion-icon> {{ signal.shortDescription }}</ion-card-title>
+        </ion-card-header>
+        <ion-card-content [innerHTML]="signal.longDescription">
+
+        </ion-card-content>
+    </ion-card>
+    <ion-card *ngIf="signal" id="filesCard">
+        <ion-card-header>
+            <ion-card-title><ion-icon name="images"></ion-icon> Прикачени документи</ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+            <ion-list lines="none">
+                <ion-item *ngFor="let image of signal.images">
+                    <ion-thumbnail float-left style="width:100px">
+                        <img [src]="image.base64" style="width:100px" (click)="openImage(image.id, image.name)" />
+                    </ion-thumbnail>
+                    <ion-label float-left padding>
+                        <h2>{{ image.description }}</h2>
+                        <p>{{ image.name }}</p>
+                    </ion-label>
+                </ion-item>
+            </ion-list>
+
+            <!--<ion-slides pager="true" *ngIf="signal.images.length > 0">
+            <ion-slide *ngFor="let file of signal.images">
+                <ion-thumbnail *ngIf="file.contentType == 'image/jpeg'">
+                    <img [src]="file.base64" style="width:100px" />
+                </ion-thumbnail>
+                <i class="fa-icon-big fa fa-file-word file-icon word" *ngIf="file.contentType == 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'"></i>
+                <i class="fa-icon-big fa fa-file-excel file-icon excel" *ngIf="file.contentType == 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'"></i>
+                <i class="fa-icon-big fa fa-file-pdf file-icon pdf" *ngIf="file.contentType == 'application/pdf'"></i>
+                <i class="fa-icon-big fa fa-file file-icon" *ngIf="file.contentType == 'unknown'"></i>
+                <ion-item>{{ file.name }}</ion-item>
+                    </ion-slide>
+                    </ion-slides>-->
+            <div *ngIf="signal.images.length < 1"><h2>Няма прикачени файлове</h2></div>
+        </ion-card-content>
+
+    </ion-card>
+    <ion-card *ngIf="signal && signal.survey && signal.survey.length > 0" id="surveyCard">
+        <ion-card-header>
+            <ion-card-title><ion-icon name="help"></ion-icon> Въпросник</ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+            <ion-list>
+                <ion-item *ngFor="let surveyanswer of signal.survey">
+                    <ion-label>
+                        <h3 ion-text [innerHTML]="surveyanswer.question" color="primary" text-wrap></h3>
+                        <p ion-text color="secondary" text-wrap>{{ surveyanswer.answer }}</p>
+                    </ion-label>
+                </ion-item>
+            </ion-list>
+        </ion-card-content>
+    </ion-card>
+    <ion-card id="mapCard" *ngIf="signal && hasMap">
+        <ion-card-header>
+            <ion-card-title><ion-icon name="compass"></ion-icon> Местоположение</ion-card-title>
+            <ion-card-subtitle>{{ signal.address }}</ion-card-subtitle>
+        </ion-card-header>
+        <ion-card-content style="width: 100%; height: 100%;" class="ion-no-padding">
+            <div id="map_canvas_details"></div>
+        </ion-card-content>
+    </ion-card>
+    <ion-card *ngIf="signal && signal.answers.length" id="answersCard">
+        <ion-card-header>
+            <ion-card-title><ion-icon name="chatbubbles-outline"></ion-icon> Отговори</ion-card-title>
+        </ion-card-header>
+        <ion-card-content class="ion-no-padding">
+            <ion-list>
+                <ion-item *ngFor="let answer of signal.answers">
+                    <ion-label>
+                        <h2>{{ answer.registrationDate | date: 'dd.MM.yyyy HH:mm'}}</h2>
+                        <h3 class="ion-text-wrap" color="secondary" [innerHTML]='answer.annotation'></h3>
+
+                        <p>{{ answer.registrationnumber }}</p>
+                        <ion-list lines="none">
+                            <ion-item *ngFor="let document of answer.documents">
+                                <ion-label (click)="openAttachment(document.id, document.name)">
+                                    <ion-icon name="attach"></ion-icon>
+                                    <!--<a href="{{ base_www }}/bg/ClerkAnswer/GetFile/{{document.id}}">-->
+                                    {{ document.name }}
+                                    <!--</a>-->
+                                </ion-label>
+                            </ion-item>
+                        </ion-list>
+                    </ion-label>
+                </ion-item>
+            </ion-list>
+        </ion-card-content>
+    </ion-card>
+    <ion-card *ngIf="signal" id="historyCard">
+        <ion-card-header>
+            <ion-card-title><ion-icon name="list-outline"></ion-icon> История</ion-card-title>
+        </ion-card-header>
+        <ion-card-content class="ion-no-padding">
+
+            <ion-list>
+                <ion-item *ngFor="let historyItem of signal.history">
+                    <ion-label>
+                        <h3>{{historyItem.timestampFrom | date: 'dd.MM.yy'}} {{historyItem.timestampFrom | date: 'HH:mm'}}</h3>
+                        <p>
+                            {{historyItem.change}}<br />
+                            {{historyItem.reason}}
+                        </p>
+                    </ion-label>
+                </ion-item>
+            </ion-list>
+        </ion-card-content>
+    </ion-card>
+</ion-content>
+
+<ion-footer *ngIf="signal && signal.statusCode == 'Closed' && signal.userId == userData.userId">
+    <ion-button size="full" color="primary" (click)="feedback()">
+        <ion-icon name="checkmark-done-outline" slot="end"></ion-icon>
+        <ion-label>Обратна връзка</ion-label>
+    </ion-button>
+</ion-footer>

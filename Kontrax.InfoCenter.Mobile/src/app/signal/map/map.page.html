@@ -1,0 +1,21 @@
+﻿<ion-header>
+    <ion-toolbar color="primary">
+        <ion-buttons slot="start">
+            <ion-menu-button></ion-menu-button>
+        </ion-buttons>
+        <ion-title>Всички сигнали</ion-title>
+    </ion-toolbar>
+</ion-header>
+
+<ion-content data-tap-disabled="true">
+    <div id="map_canvas"></div>
+    <ion-fab vertical="bottom" horizontal="end" slot="fixed" [hidden]="showLocationFab == false">
+        <ion-fab-button (click)="getLocation()">
+            <ion-icon name="navigate"></ion-icon>
+        </ion-fab-button>
+    </ion-fab>
+</ion-content>
+
+<ion-footer>
+
+</ion-footer>

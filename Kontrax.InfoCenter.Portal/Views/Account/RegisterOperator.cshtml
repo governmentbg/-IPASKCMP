@@ -1,0 +1,148 @@
+﻿@model Kontrax.InfoCenter.Portal.Models.RegisterModel
+
+@{
+    ViewBag.Title = @ViewRes.Account.Register.Title;
+}
+
+@section featured {
+    <section class="featured">
+        <div class="content-wrapper">
+            <hgroup class="title">
+                <h1>@ViewBag.Title</h1>
+            </hgroup>
+        </div>
+    </section>
+}
+
+<p>
+    <a href="@Url.Action("Index")" class="btn btn-default"><i class="fa fa-backward"></i> @Resources.General.Back</a>
+</p>
+
+@using (Html.BeginForm())
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+
+    <div class="panel panel-info">
+        <div class="panel-heading">
+            <div class="panel-title">@ViewBag.Title</div>
+        </div>
+        <div class="panel-body">
+            <div class="form-horizontal">
+                <div class="form-group">
+                    <div class="col-md-2">@Html.LabelFor(model => model.IsDomainUser)</div>
+                    <div class="col-md-10">@Html.EditorFor(model => model.IsDomainUser, new { htmlAttributes = new { @class = "form-control" } })</div>
+                </div>
+                <div class="form-group">
+                    <div class="col-md-2">@Html.LabelFor(model => model.UserName)</div>
+                    <div class="col-md-10">
+                        @Html.EditorFor(model => model.UserName, new { htmlAttributes = new { @class = "form-control" } })
+                        <a id="GetAccountInfoButton" class="check"><span>Потребителска информация</span></a>
+                        @Html.ValidationMessageFor(model => model.UserName)
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="col-md-2">@Html.LabelFor(model => model.FullName)</div>
+                    <div class="col-md-10">
+                        @Html.EditorFor(model => model.FullName, new { htmlAttributes = new { @class = "form-control" } })
+                        @Html.ValidationMessageFor(model => model.FullName)
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="col-md-2">@Html.LabelFor(model => model.Email)</div>
+                    <div class="col-md-10">
+                        @Html.EditorFor(model => model.Email, new { htmlAttributes = new { @class = "form-control" } })
+                        @Html.ValidationMessageFor(model => model.Email)
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="col-md-2">@Html.LabelFor(model => model.Password)</div>
+                    <div class="col-md-10">
+                        @Html.EditorFor(model => model.Password, new { htmlAttributes = new { @class = "form-control" } })
+                        @Html.ValidationMessageFor(model => model.Password)
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="col-md-2">@Html.LabelFor(model => model.ConfirmPassword)</div>
+                    <div class="col-md-10">
+                        @Html.EditorFor(model => model.ConfirmPassword, new { htmlAttributes = new { @class = "form-control" } })
+                        @Html.ValidationMessageFor(model => model.ConfirmPassword)
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="col-md-2">@Html.LabelFor(model => model.UserRole)</div>
+                    <div class="col-md-6">
+                        @Html.DropDownListFor(model => model.UserRole, (IEnumerable<SelectListItem>)ViewData["UserRoles"], new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.UserRole)
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="col-md-2">
+                        @Html.LabelFor(model => model.DistrictID, new { @class = "inline" })
+                    </div>
+                    <div class="col-md-6">
+                        @Html.DropDownListFor(model => model.DistrictID, (IEnumerable<SelectListItem>)ViewData["DistrictID"], "Изберете", new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.DistrictID)
+                        <p class="help-block">
+                            Информацията за район се взима под внимание само за роля District
+                        </p>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="col-md-2">@Html.LabelFor(model => model.IsAllowedAddAnswers)</div>
+                    <div class="col-md-10">
+                        @Html.EditorFor(model => model.IsAllowedAddAnswers, new { htmlAttributes = new { @class = "form-control" } })
+                        @Html.ValidationMessageFor(model => model.IsAllowedAddAnswers)
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group" style="padding-left:10px">
+                <div>
+                    Искаме вашето име, телефон и e-mail, за да се свържем с Вас при обработка на подадения от Вас сигнал/ въпрос/ жалба.
+                    <br />Вашите данни ще бъдат използвани единствено с цел обработка на подадения от вас сигнал/ въпрос/ жалба.
+                    <br />Моля, прочетете внимателно текста на @Html.ActionLink("\"Съгласие за обработване на лични данни\"", "PrivacyPolicy", "Account", null, new { target = "_blank" })
+                </div>
+                <div>
+                    @Html.CheckBoxFor(m => m.UserConsent) @Html.LabelFor(m => m.UserConsent) <span class="required">*</span>
+                    @Html.ValidationMessageFor(m => m.UserConsent)
+                </div>
+            </div>
+
+            <div>
+                <input type="submit" value="Създай" class="btn btn-primary" />
+            </div>
+        </div>
+    </div>
+}
+
+<script>
+    $(function () {
+        $(".new").button({ text: true, icons: { primary: "ui-icon-document" } });
+        $(".list").button({ text: true, icons: { primary: "ui-icon-home" } });
+        $(".check").button({ text: false, icons: { primary: "ui-icon-contact" } });
+
+        $("#GetAccountInfoButton").click(function (evt) {
+
+            if ($("#UserName").val() != "") {
+                $.post('@Url.Action("GetAccountInformation")',
+                        { username: $("#UserName").val() },
+                        function (data) {
+                            $("#IsDomainUser").prop("checked", true);
+                            $("#FullName").val(data["FullName"]);
+                            $("#Email").val(data["Email"]);
+                            $("#Password").val(data["DefaultPassword"]);
+                            $("#ConfirmPassword").val(data["DefaultPassword"])
+                        });
+            }
+            else {
+                evt.preventDefault();
+            }
+        });
+    });
+
+</script>
+
+@section Scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+}

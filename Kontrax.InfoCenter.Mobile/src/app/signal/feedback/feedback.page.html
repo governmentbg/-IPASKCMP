@@ -1,0 +1,53 @@
+﻿<ion-header>
+    <ion-toolbar color="primary">
+        <ion-buttons slot="start">
+            <ion-back-button defaultHref="home"></ion-back-button>
+        </ion-buttons>
+        <ion-title *ngIf="signal">№ {{ signal.id }} {{ signal.clerkNumber }}</ion-title>
+        <ion-buttons slot="end" *ngIf="signal">
+            <ion-button href="{{ base_www }}/bg/Signal/Details/{{signal.id}}" float-right>
+                <ion-icon slot="start" size="small" name="link"></ion-icon> <span class="hidden-sm">Виж</span>
+            </ion-button>
+        </ion-buttons>
+    </ion-toolbar>
+</ion-header>
+
+<ion-content>
+    <form [formGroup]="formGroup">
+        <ion-item>
+            <ion-radio-group (ionChange)="feedbackChanged($event)" [(ngModel)]="feedback" formControlName="feedback">
+                <ion-list-header>
+                    <ion-label>
+                        Как оценявате работата по сигнала?
+                    </ion-label>
+                </ion-list-header>
+
+                <ion-item>
+                    <ion-label color="success"><ion-icon name="happy-outline"></ion-icon> Доволен</ion-label>
+                    <ion-radio slot="start" value="0"></ion-radio>
+                </ion-item>
+
+                <ion-item>
+                    <ion-label><ion-icon name="remove-circle-outline"></ion-icon> Неутрално</ion-label>
+                    <ion-radio slot="start" value="1" checked></ion-radio>
+                </ion-item>
+
+                <ion-item>
+                    <ion-label color="danger"><ion-icon name="sad-outline"></ion-icon> Недоволен</ion-label>
+                    <ion-radio slot="start" value="2"></ion-radio>
+                </ion-item>
+            </ion-radio-group>
+        </ion-item>
+        <ion-item>
+            <ion-label position="floating" color="medium">Коментар, препоръки, забележки</ion-label>
+            <ion-textarea rows="6" name="reason" formControlName="reason"></ion-textarea><!-- TODO: Rich text editor -->
+        </ion-item>
+    </form>
+</ion-content>
+
+<ion-footer>
+    <ion-button size="full" color="primary" (click)="sendFeedback()">
+        <ion-icon name="arrow-forward-circle-outline" slot="end"></ion-icon>
+        <ion-label>Изпрати</ion-label>
+    </ion-button>
+</ion-footer>

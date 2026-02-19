@@ -1,0 +1,2064 @@
+{
+  "x-generator": "NSwag v13.15.6.0 (NJsonSchema v10.6.7.0 (Newtonsoft.Json v13.0.0.0))",
+  "openapi": "3.0.0",
+  "info": {
+    "title": "Archimed Session API",
+    "description": "This specification contains an API for working with Archimed sessions (i.e. logging in and out, session information, changing password, etc.).",
+    "version": "9.0.24321"
+  },
+  "servers": [
+    {
+      "url": "https://archimed-api.davidholding.dev"
+    }
+  ],
+  "paths": {
+    "/api/profiles": {
+      "get": {
+        "tags": [
+          "Profile"
+        ],
+        "summary": "Retrieves the list of names of registered profiles.",
+        "operationId": "GetProfiles",
+        "parameters": [
+          {
+            "name": "enabled",
+            "in": "query",
+            "description": "Specifies a filter by profile enabled state",
+            "schema": {
+              "type": "boolean",
+              "nullable": true
+            },
+            "x-position": 1
+          },
+          {
+            "name": "productName",
+            "in": "query",
+            "description": "Specifies a filter by supported product name",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            },
+            "x-position": 2
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "array of profiles",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ProfileItem"
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWT": []
+          }
+        ]
+      }
+    },
+    "/api/profiles/{id}": {
+      "get": {
+        "tags": [
+          "Profile"
+        ],
+        "summary": "Gets a connection profile by a specified identifier.",
+        "description": "Supported identifier types:\n- guid\n- name",
+        "operationId": "GetProfile",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "the identifier",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            },
+            "x-position": 1,
+            "nullable": false
+          },
+          {
+            "name": "idType",
+            "in": "query",
+            "description": "the identifier type",
+            "schema": {
+              "default": "Guid",
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/IdType"
+                }
+              ]
+            },
+            "x-position": 2
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "connection profile information",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Profile"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWT": []
+          }
+        ]
+      }
+    },
+    "/api/session": {
+      "get": {
+        "tags": [
+          "Session"
+        ],
+        "operationId": "GetSessionInfo",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionInfo"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWT": []
+          }
+        ]
+      }
+    },
+    "/api/session/log-in/method": {
+      "get": {
+        "tags": [
+          "Session"
+        ],
+        "operationId": "GetLogInMethods",
+        "parameters": [
+          {
+            "name": "profileGuid",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid"
+            },
+            "x-position": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/LogInMethod"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWT": []
+          }
+        ]
+      }
+    },
+    "/api/session/log-in/password": {
+      "get": {
+        "tags": [
+          "Session"
+        ],
+        "operationId": "GetUserPassLogInRequest",
+        "parameters": [
+          {
+            "name": "profileGuid",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid"
+            },
+            "x-position": 1
+          },
+          {
+            "name": "productName",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            },
+            "x-position": 2
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserPassLogInRequest"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWT": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Session"
+        ],
+        "operationId": "UserPassLogIn",
+        "parameters": [
+          {
+            "name": "scope",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            },
+            "x-position": 2
+          }
+        ],
+        "requestBody": {
+          "x-name": "request",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserPassLogInRequest"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LogInResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LogInProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWT": []
+          }
+        ]
+      }
+    },
+    "/api/session/log-in/certificate": {
+      "get": {
+        "tags": [
+          "Session"
+        ],
+        "operationId": "GetCertificateLogInRequest",
+        "parameters": [
+          {
+            "name": "profileGuid",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid"
+            },
+            "x-position": 1
+          },
+          {
+            "name": "productName",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            },
+            "x-position": 2
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CertificateLogInRequest"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWT": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Session"
+        ],
+        "operationId": "CertificateLogIn",
+        "parameters": [
+          {
+            "name": "scope",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            },
+            "x-position": 2
+          }
+        ],
+        "requestBody": {
+          "x-name": "request",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CertificateLogInRequest"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LogInResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LogInProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWT": []
+          }
+        ]
+      }
+    },
+    "/api/session/log-in/sspi": {
+      "get": {
+        "tags": [
+          "Session"
+        ],
+        "operationId": "GetSspiLogInRequest",
+        "parameters": [
+          {
+            "name": "profileGuid",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid"
+            },
+            "x-position": 1
+          },
+          {
+            "name": "productName",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            },
+            "x-position": 2
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SspiLogInRequest"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWT": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Session"
+        ],
+        "operationId": "SspiLogIn",
+        "parameters": [
+          {
+            "name": "scope",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            },
+            "x-position": 2
+          }
+        ],
+        "requestBody": {
+          "x-name": "request",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SspiLogInRequest"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LogInResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LogInProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWT": []
+          }
+        ]
+      }
+    },
+    "/api/session/log-in/oauth": {
+      "get": {
+        "tags": [
+          "Session"
+        ],
+        "operationId": "GetOAuthLogInRequest",
+        "parameters": [
+          {
+            "name": "profileGuid",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid"
+            },
+            "x-position": 1
+          },
+          {
+            "name": "productName",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            },
+            "x-position": 2
+          },
+          {
+            "name": "oAuthProvider",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/OAuthProvider"
+            },
+            "x-position": 3
+          },
+          {
+            "name": "redirectUri",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            },
+            "x-position": 4
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            },
+            "x-position": 5
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OAuthLogInRequest"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWT": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Session"
+        ],
+        "operationId": "OAuthLogIn",
+        "parameters": [
+          {
+            "name": "scope",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            },
+            "x-position": 2
+          }
+        ],
+        "requestBody": {
+          "x-name": "request",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OAuthLogInRequest"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LogInResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LogInProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWT": []
+          }
+        ]
+      }
+    },
+    "/api/session/log-out": {
+      "post": {
+        "tags": [
+          "Session"
+        ],
+        "operationId": "LogOut",
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWT": []
+          }
+        ]
+      }
+    },
+    "/api/session/log-in/oauth-provider": {
+      "get": {
+        "tags": [
+          "Session"
+        ],
+        "operationId": "GetEnabledOAuthProviders",
+        "parameters": [
+          {
+            "name": "profileGuid",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid"
+            },
+            "x-position": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/OAuthProvider"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWT": []
+          }
+        ]
+      }
+    },
+    "/api/session/password": {
+      "put": {
+        "tags": [
+          "Session"
+        ],
+        "operationId": "ChangePassword",
+        "requestBody": {
+          "x-name": "request",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangePasswordRequest"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWT": []
+          }
+        ]
+      }
+    },
+    "/api/session/token": {
+      "post": {
+        "tags": [
+          "Session"
+        ],
+        "operationId": "EnsureToken",
+        "parameters": [
+          {
+            "name": "grant_type",
+            "x-originalName": "grantType",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "nullable": true
+            },
+            "x-position": 1
+          },
+          {
+            "name": "refresh_token",
+            "x-originalName": "refreshToken",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "nullable": true
+            },
+            "x-position": 2
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Token"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWT": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ProfileItem": {
+        "type": "object",
+        "description": "Represents profile information.",
+        "additionalProperties": false,
+        "required": [
+          "guid",
+          "isEnabled",
+          "isDefault"
+        ],
+        "properties": {
+          "guid": {
+            "type": "string",
+            "description": "identifier (GUID)",
+            "format": "guid"
+          },
+          "name": {
+            "type": "string",
+            "description": "name",
+            "nullable": true
+          },
+          "description": {
+            "type": "string",
+            "description": "description",
+            "nullable": true
+          },
+          "version": {
+            "type": "string",
+            "description": "database version",
+            "nullable": true
+          },
+          "isEnabled": {
+            "type": "boolean",
+            "description": "flag indicating whether it is enabled or not"
+          },
+          "isDefault": {
+            "type": "boolean",
+            "description": "flag indicating whether it is the default profile or not"
+          }
+        }
+      },
+      "InternalServerErrorProblemDetails": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ProblemDetails"
+          },
+          {
+            "type": "object",
+            "description": "Represents the details of a problem caused by an internal server error.",
+            "additionalProperties": {
+              "nullable": true
+            },
+            "properties": {
+              "stackTrace": {
+                "type": "string",
+                "description": "Stack trace",
+                "nullable": true
+              }
+            }
+          }
+        ]
+      },
+      "ProblemDetails": {
+        "type": "object",
+        "additionalProperties": {
+          "nullable": true
+        },
+        "properties": {
+          "type": {
+            "type": "string",
+            "nullable": true
+          },
+          "title": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "detail": {
+            "type": "string",
+            "nullable": true
+          },
+          "instance": {
+            "type": "string",
+            "nullable": true
+          },
+          "extensions": {
+            "type": "object",
+            "additionalProperties": {}
+          }
+        }
+      },
+      "Profile": {
+        "type": "object",
+        "description": "Represents a connection profile.",
+        "additionalProperties": false,
+        "required": [
+          "guid",
+          "name",
+          "isEnabled",
+          "isDefault",
+          "logInMethods"
+        ],
+        "properties": {
+          "guid": {
+            "type": "string",
+            "description": "GUID",
+            "format": "guid"
+          },
+          "name": {
+            "type": "string",
+            "description": "Name"
+          },
+          "description": {
+            "type": "string",
+            "description": "Description",
+            "nullable": true
+          },
+          "version": {
+            "type": "string",
+            "description": "Version",
+            "nullable": true
+          },
+          "isEnabled": {
+            "type": "boolean",
+            "description": "Is enabled"
+          },
+          "isDefault": {
+            "type": "boolean",
+            "description": "Is default"
+          },
+          "logInMethods": {
+            "type": "array",
+            "description": "Log-in methods",
+            "items": {
+              "$ref": "#/components/schemas/LogInMethod"
+            }
+          }
+        }
+      },
+      "LogInMethod": {
+        "type": "string",
+        "description": "Represents an enumeration of log-in methods.",
+        "x-enumNames": [
+          "UserPassword",
+          "Certificate",
+          "Sspi",
+          "OAuth"
+        ],
+        "enum": [
+          "UserPassword",
+          "Certificate",
+          "Sspi",
+          "OAuth"
+        ]
+      },
+      "ValidationProblemDetails": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/HttpValidationProblemDetails"
+          },
+          {
+            "type": "object",
+            "additionalProperties": {
+              "nullable": true
+            },
+            "properties": {
+              "errors": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "HttpValidationProblemDetails": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ProblemDetails"
+          },
+          {
+            "type": "object",
+            "additionalProperties": {
+              "nullable": true
+            },
+            "properties": {
+              "errors": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "IdType": {
+        "type": "string",
+        "description": "Represents an enumeration of identifier types.",
+        "x-enumNames": [
+          "Id",
+          "Code",
+          "Guid",
+          "Name"
+        ],
+        "enum": [
+          "Id",
+          "Code",
+          "Guid",
+          "Name"
+        ]
+      },
+      "SessionInfo": {
+        "type": "object",
+        "description": "Represents session information.",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "createDate"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "ID",
+            "format": "guid"
+          },
+          "createDate": {
+            "type": "string",
+            "description": "date of creation",
+            "format": "date-time"
+          },
+          "logInDate": {
+            "type": "string",
+            "description": "date of login",
+            "format": "date-time"
+          },
+          "machineName": {
+            "type": "string",
+            "description": "machine name",
+            "nullable": true
+          },
+          "productName": {
+            "type": "string",
+            "description": "product name",
+            "nullable": true
+          },
+          "profile": {
+            "description": "profile information",
+            "nullable": true,
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ProfileInfo"
+              }
+            ]
+          },
+          "entity": {
+            "description": "entity information",
+            "nullable": true,
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/EntityInfo"
+              }
+            ]
+          },
+          "account": {
+            "description": "account information",
+            "nullable": true,
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/AccountInfo"
+              }
+            ]
+          }
+        }
+      },
+      "ProfileInfo": {
+        "type": "object",
+        "description": "Represents profile information.",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "GUID",
+            "format": "guid"
+          },
+          "name": {
+            "type": "string",
+            "description": "name"
+          }
+        }
+      },
+      "EntityInfo": {
+        "type": "object",
+        "description": "Represents entity information.",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "displayName"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "ID"
+          },
+          "displayName": {
+            "type": "string",
+            "description": "display name"
+          }
+        }
+      },
+      "AccountInfo": {
+        "type": "object",
+        "description": "Represents account information.",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "type",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "ID"
+          },
+          "type": {
+            "description": "type",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/AccountType"
+              }
+            ]
+          },
+          "name": {
+            "type": "string",
+            "description": "name"
+          }
+        }
+      },
+      "AccountType": {
+        "type": "string",
+        "description": "Represents an enumeration of account types.",
+        "x-enumNames": [
+          "Database",
+          "Certificate",
+          "IntegratedSecurity",
+          "Impersonation",
+          "OAuth"
+        ],
+        "enum": [
+          "Database",
+          "Certificate",
+          "IntegratedSecurity",
+          "Impersonation",
+          "OAuth"
+        ]
+      },
+      "UserPassLogInRequest": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/LogInRequestBase"
+          },
+          {
+            "type": "object",
+            "description": "Represents a request for log-in with user-name and password.",
+            "additionalProperties": false,
+            "required": [
+              "userName",
+              "password"
+            ],
+            "properties": {
+              "userName": {
+                "type": "string",
+                "description": "user name",
+                "nullable": true
+              },
+              "password": {
+                "type": "string",
+                "description": "password",
+                "nullable": true
+              }
+            }
+          }
+        ]
+      },
+      "LogInRequestBase": {
+        "type": "object",
+        "description": "Represents a base log-in request.",
+        "x-abstract": true,
+        "additionalProperties": false,
+        "required": [
+          "profileGuid",
+          "productName"
+        ],
+        "properties": {
+          "profileGuid": {
+            "type": "string",
+            "description": "Profile GUID",
+            "format": "guid"
+          },
+          "productName": {
+            "type": "string",
+            "description": "Product name"
+          }
+        }
+      },
+      "LogInResult": {
+        "type": "object",
+        "description": "Represents a log-in result.",
+        "additionalProperties": false,
+        "properties": {
+          "token": {
+            "description": "token",
+            "nullable": true,
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Token"
+              }
+            ]
+          }
+        }
+      },
+      "Token": {
+        "type": "object",
+        "description": "Represents an access token.",
+        "additionalProperties": false,
+        "required": [
+          "accessToken",
+          "expiresIn",
+          "tokenType"
+        ],
+        "properties": {
+          "accessToken": {
+            "type": "string",
+            "description": "access token"
+          },
+          "refreshToken": {
+            "type": "string",
+            "description": "access token"
+          },
+          "expiresIn": {
+            "type": "integer",
+            "description": "expires in seconds",
+            "format": "int64"
+          },
+          "tokenType": {
+            "description": "token type",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/TokenType"
+              }
+            ]
+          }
+        }
+      },
+      "TokenType": {
+        "type": "string",
+        "description": "Represents an enumeration of token types.",
+        "x-enumNames": [
+          "Bearer"
+        ],
+        "enum": [
+          "Bearer"
+        ]
+      },
+      "LogInProblemDetails": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ProblemDetails"
+          },
+          {
+            "type": "object",
+            "description": "Represents the details of a problem with the log-in.",
+            "additionalProperties": {
+              "nullable": true
+            },
+            "properties": {
+              "problemType": {
+                "description": "Problem type",
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/LogInProblemType"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "LogInProblemType": {
+        "type": "string",
+        "description": "Represents an enumeration for log-in problem types.",
+        "x-enumNames": [
+          "GeneralError",
+          "ImpersonationError",
+          "AuthenticationDisabled",
+          "AccountPendingConfirmation",
+          "AccountPendingApproval",
+          "Expired",
+          "NoSuchUser",
+          "WrongPassword",
+          "AccountDisabled",
+          "InvalidLogInCredentials",
+          "AmbiguousLogIn",
+          "PermissionDenied",
+          "PasswordTooShort",
+          "PasswordTooWeak",
+          "PasswordTooSimilar",
+          "PasswordTooYoung",
+          "PasswordHasExpired",
+          "MustChangePassword",
+          "PasswordChangeDisabled",
+          "UnsecureConnection",
+          "NoCertificate",
+          "NoSuchCertificate",
+          "CertificateNotValid",
+          "CertificateRevoked",
+          "InvalidSignature",
+          "NoUserIdentity",
+          "NoLicense"
+        ],
+        "enum": [
+          "GeneralError",
+          "ImpersonationError",
+          "AuthenticationDisabled",
+          "AccountPendingConfirmation",
+          "AccountPendingApproval",
+          "Expired",
+          "NoSuchUser",
+          "WrongPassword",
+          "AccountDisabled",
+          "InvalidLogInCredentials",
+          "AmbiguousLogIn",
+          "PermissionDenied",
+          "PasswordTooShort",
+          "PasswordTooWeak",
+          "PasswordTooSimilar",
+          "PasswordTooYoung",
+          "PasswordHasExpired",
+          "MustChangePassword",
+          "PasswordChangeDisabled",
+          "UnsecureConnection",
+          "NoCertificate",
+          "NoSuchCertificate",
+          "CertificateNotValid",
+          "CertificateRevoked",
+          "InvalidSignature",
+          "NoUserIdentity",
+          "NoLicense"
+        ]
+      },
+      "CertificateLogInRequest": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/LogInRequestBase"
+          },
+          {
+            "type": "object",
+            "description": "Represents a certificate log-in request.",
+            "additionalProperties": false,
+            "properties": {
+              "certificate": {
+                "readOnly": true,
+                "description": "The certificate",
+                "nullable": true,
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/X509Certificate2"
+                  }
+                ]
+              },
+              "certificateDisplayName": {
+                "type": "string",
+                "readOnly": true,
+                "description": "The certificate display name",
+                "nullable": true
+              }
+            }
+          }
+        ]
+      },
+      "X509Certificate2": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/X509Certificate"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "archived": {
+                "type": "boolean"
+              },
+              "extensions": {
+                "type": "array",
+                "items": {}
+              },
+              "friendlyName": {
+                "type": "string"
+              },
+              "hasPrivateKey": {
+                "type": "boolean"
+              },
+              "privateKey": {
+                "deprecated": true,
+                "x-deprecatedMessage": "X509Certificate2.PrivateKey is obsolete. Use the appropriate method to get the private key, such as GetRSAPrivateKey, or use the CopyWithPrivateKey method to create a new instance with a private key.",
+                "nullable": true,
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/AsymmetricAlgorithm"
+                  }
+                ]
+              },
+              "issuerName": {
+                "$ref": "#/components/schemas/X500DistinguishedName"
+              },
+              "notAfter": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "notBefore": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "publicKey": {
+                "$ref": "#/components/schemas/PublicKey"
+              },
+              "rawData": {
+                "type": "string",
+                "format": "byte"
+              },
+              "serialNumber": {
+                "type": "string"
+              },
+              "signatureAlgorithm": {
+                "$ref": "#/components/schemas/Oid"
+              },
+              "subjectName": {
+                "$ref": "#/components/schemas/X500DistinguishedName"
+              },
+              "thumbprint": {
+                "type": "string"
+              },
+              "version": {
+                "type": "integer",
+                "format": "int32"
+              }
+            }
+          }
+        ]
+      },
+      "AsymmetricAlgorithm": {
+        "type": "object",
+        "x-abstract": true,
+        "additionalProperties": false,
+        "properties": {
+          "keySize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "legalKeySizes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/KeySizes"
+            }
+          },
+          "signatureAlgorithm": {
+            "type": "string",
+            "nullable": true
+          },
+          "keyExchangeAlgorithm": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "KeySizes": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "minSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "maxSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "skipSize": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "X500DistinguishedName": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/AsnEncodedData"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "type": "string"
+              }
+            }
+          }
+        ]
+      },
+      "AsnEncodedData": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "oid": {
+            "nullable": true,
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Oid"
+              }
+            ]
+          },
+          "rawData": {
+            "type": "string",
+            "format": "byte"
+          }
+        }
+      },
+      "Oid": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "value": {
+            "type": "string",
+            "nullable": true
+          },
+          "friendlyName": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "PublicKey": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "encodedKeyValue": {
+            "$ref": "#/components/schemas/AsnEncodedData"
+          },
+          "encodedParameters": {
+            "$ref": "#/components/schemas/AsnEncodedData"
+          },
+          "key": {
+            "deprecated": true,
+            "x-deprecatedMessage": "PublicKey.Key is obsolete. Use the appropriate method to get the public key, such as GetRSAPublicKey.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/AsymmetricAlgorithm"
+              }
+            ]
+          },
+          "oid": {
+            "$ref": "#/components/schemas/Oid"
+          }
+        }
+      },
+      "X509Certificate": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "handle": {
+            "$ref": "#/components/schemas/IntPtr"
+          },
+          "issuer": {
+            "type": "string"
+          },
+          "subject": {
+            "type": "string"
+          }
+        }
+      },
+      "IntPtr": {
+        "type": "object",
+        "additionalProperties": false
+      },
+      "SspiLogInRequest": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/LogInRequestBase"
+          },
+          {
+            "type": "object",
+            "description": "Represents a SSPI log-in request.",
+            "additionalProperties": false,
+            "properties": {
+              "identityDisplayName": {
+                "type": "string",
+                "readOnly": true,
+                "description": "The identity display name",
+                "nullable": true
+              }
+            }
+          }
+        ]
+      },
+      "OAuthLogInRequest": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/LogInRequestBase"
+          },
+          {
+            "type": "object",
+            "description": "Represents an OAuth log-in request.",
+            "additionalProperties": false,
+            "required": [
+              "provider",
+              "type"
+            ],
+            "properties": {
+              "provider": {
+                "description": "Provider",
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/OAuthProvider"
+                  }
+                ]
+              },
+              "type": {
+                "description": "Type",
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/OAuthLogInType"
+                  }
+                ]
+              },
+              "redirectUri": {
+                "type": "string",
+                "description": "Redirect URI",
+                "format": "uri",
+                "nullable": true
+              },
+              "logInUri": {
+                "type": "string",
+                "description": "Log-in URI",
+                "format": "uri",
+                "nullable": true
+              },
+              "code": {
+                "type": "string",
+                "description": "Code",
+                "nullable": true
+              },
+              "state": {
+                "type": "string",
+                "description": "State",
+                "nullable": true
+              },
+              "nonce": {
+                "type": "string",
+                "description": "\"nonce\" (a random string used for mitigating replay attacks)",
+                "nullable": true
+              },
+              "isOffline": {
+                "type": "boolean",
+                "description": "Flag indicating whether a refresh token should be requested or not",
+                "nullable": true
+              },
+              "accessToken": {
+                "type": "string",
+                "description": "Access token",
+                "nullable": true
+              },
+              "refreshToken": {
+                "type": "string",
+                "description": "Refresh token",
+                "nullable": true
+              }
+            }
+          }
+        ]
+      },
+      "OAuthProvider": {
+        "type": "string",
+        "description": "Represents an enumeration of OAuth providers.",
+        "x-enumNames": [
+          "Google",
+          "Facebook",
+          "LinkedIn",
+          "Live",
+          "Ozwillo",
+          "Twitter",
+          "WordPress",
+          "IdentityServer",
+          "Oidc",
+          "AzureAD"
+        ],
+        "enum": [
+          "Google",
+          "Facebook",
+          "LinkedIn",
+          "Live",
+          "Ozwillo",
+          "Twitter",
+          "WordPress",
+          "IdentityServer",
+          "Oidc",
+          "AzureAD"
+        ]
+      },
+      "OAuthLogInType": {
+        "type": "string",
+        "description": "Represents an enumeration of OAuth log-in types.",
+        "x-enumNames": [
+          "Code",
+          "AccessToken",
+          "RefreshToken"
+        ],
+        "enum": [
+          "Code",
+          "AccessToken",
+          "RefreshToken"
+        ]
+      },
+      "ChangePasswordRequest": {
+        "type": "object",
+        "description": "Represents a request for change a password.",
+        "additionalProperties": false,
+        "required": [
+          "oldPassword",
+          "newPassword"
+        ],
+        "properties": {
+          "oldPassword": {
+            "type": "string",
+            "description": "Old password"
+          },
+          "newPassword": {
+            "type": "string",
+            "description": "New password"
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "JWT": {
+        "type": "apiKey",
+        "description": "Type: Bearer {JWT-token}.",
+        "name": "Authorization",
+        "in": "header"
+      }
+    }
+  },
+  "security": [
+    {
+      "JWT": []
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+﻿@model Kontrax.InfoCenter.Portal.Models.ProfileViewModel
+@{
+    ViewBag.Title = ViewRes.Account.Manage.EditProfileTitle;
+}
+
+@section featured {
+    <section class="featured">
+        <div class="content-wrapper">
+            <hgroup class="title">
+                <h1>@ViewBag.Title</h1>
+            </hgroup>
+        </div>
+    </section>
+}
+
+<p>@ViewRes.Account.Manage.Message<strong>@User.Identity.Name</strong>.</p>
+
+@using (Html.BeginForm("EditProfile", "Account"))
+{
+    @Html.AntiForgeryToken()
+
+    <div class="panel panel-info">
+        <div class="panel-heading">
+            <div class="panel-title">@ViewRes.Account.Manage.EditProfileForm</div>
+        </div>
+        <div class="panel-body">
+            @ViewRes.Account.Manage.EditProfileMessage
+        </div>
+    </div>
+}

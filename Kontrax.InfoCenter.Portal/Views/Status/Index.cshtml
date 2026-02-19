@@ -1,0 +1,47 @@
+﻿@model IEnumerable<Kontrax.InfoCenter.Portal.Models.SignalInformationViewModel>
+
+@{
+    ViewBag.Title = "Index";
+    Layout = null;
+}
+
+<table style="width:100%">
+    <tr>
+        <th>
+            @Html.DisplayNameFor(model => model.TimestampFrom)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.TimestampTo)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.Username)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.Reason)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.Change)
+        </th>
+    </tr>
+
+@foreach (var item in Model) {
+    <tr>
+        <td>
+            @Html.DisplayFor(modelItem => item.TimestampFrom)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.TimestampTo)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.Username)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.Reason)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.Change)
+        </td>
+    </tr>
+}
+
+</table>

@@ -1,0 +1,11 @@
+﻿@{
+    var tenant = System.Configuration.ConfigurationManager.AppSettings["Tenant"];
+    if (!String.IsNullOrWhiteSpace(tenant))
+    {
+        Layout = "~/Views/Shared/" + tenant + "/_Layout.cshtml";
+    }
+    else
+    {
+        Layout = "~/Views/Shared/_Layout.cshtml";
+    }
+}

@@ -1,0 +1,43 @@
+<ion-header>
+    <ion-toolbar color="primary">
+        <ion-buttons slot="start">
+            <ion-back-button defaultHref="home"></ion-back-button>
+        </ion-buttons>
+        <ion-title>Близки сигнали</ion-title>
+        <ion-buttons slot="end">
+            <ion-button *ngIf="this.signalDataService.nearestSignalId" fill="solid" color="danger" text-center (click)="clearNearestSignal()" float-right><ion-icon name="close"></ion-icon> <span class="hidden-sm">Изчисти</span></ion-button>
+        </ion-buttons>
+    </ion-toolbar>
+</ion-header>
+
+<ion-content padding>
+    <ion-radio-group (ionChange)="radioChanged($event)" [(ngModel)]="nearestSignalId" allowEmptySelection="true">
+        <ion-grid>
+            <ion-row *ngFor="let signal of nearestSignals">
+                <ion-col [size]="10">
+                    <ion-item>
+                        <ion-radio slot="start" value="{{signal.id}}"></ion-radio>
+                        <ion-label text-wrap>
+                            <strong>{{signal.name}}</strong>
+                            / <i>{{signal.category}}</i>
+                            / <strong>{{signal.distance}} м.</strong>
+
+                        </ion-label>
+                    </ion-item>
+                </ion-col>
+                <ion-col [size]="2">
+                    <ion-button size="small" color="secondary" (click)="openSignal(signal.id)"><ion-icon name="link-outline"></ion-icon></ion-button>
+                </ion-col>
+            </ion-row>
+        </ion-grid>
+
+       
+    </ion-radio-group>
+</ion-content>
+
+<ion-footer>
+    <ion-button size="full" (click)="goForward()">
+        <ion-icon name="arrow-forward-circle-outline" slot="end"></ion-icon>
+        <ion-label>Напред</ion-label>
+    </ion-button>
+</ion-footer>

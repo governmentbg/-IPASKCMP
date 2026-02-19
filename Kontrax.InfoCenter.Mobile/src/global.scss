@@ -1,0 +1,96 @@
+// http://ionicframework.com/docs/theming/
+@import "~@ionic/angular/css/core.css";
+@import "~@ionic/angular/css/normalize.css";
+@import "~@ionic/angular/css/structure.css";
+@import "~@ionic/angular/css/typography.css";
+
+@import "~@ionic/angular/css/padding.css";
+@import "~@ionic/angular/css/float-elements.css";
+@import "~@ionic/angular/css/text-alignment.css";
+@import "~@ionic/angular/css/text-transformation.css";
+@import "~@ionic/angular/css/flex-utils.css";
+
+ion-popover [popover]:not(:popover-open):not(dialog[open]) {
+	display: contents;
+}
+
+.required {
+	color: red !important;
+}
+
+.footer-md:before {
+	background-image: none;
+}
+
+ion-footer ion-button {
+	margin: 15px;
+}
+
+.ion-item-padding {
+	padding: 16px;
+}
+
+.pdf {
+	color: #ff0000;
+}
+
+.word {
+	color: #0000ff;
+}
+
+.excel {
+	color: #0ec254;
+}
+
+/* Hide all elements with the .hide-sm-up class when the minimum width is 576px (sm breakpoint) */
+@media (max-width: 576px) {
+    .hidden-sm {
+        display: none;
+    }
+}
+
+@media (max-width: 576px) {
+	.hidden-sm {
+		display: none;
+	}
+}
+
+@media (min-width: 0px) and (max-width: 575px) {
+	/* Hide all elements with the .hide-xs-only class when the minimum width is 0px (xs breakpoint) and the maximum width is 575px (right before sm breakpoint) */
+	.show-xs-only {
+		display: block;
+	}
+	.hide-xs{
+		display: none;
+	}
+}
+
+@media (min-width: 576px) and (max-width: 767px) {
+	/* Hide all elements with the .hide-sm-only class when the minimum width is 576px (sm breakpoint) and the maximum width is 767px (right before md breakpoint) */
+	.show-sm-only {
+		display: block;
+	}
+	.hide-sm {
+		display: none;
+	}
+}
+
+@media (min-width: 768px) and (max-width: 991px) {
+	/* Hide all elements with the .hide-md-only class when the minimum width is 768px (md breakpoint) and the maximum width is 991px (right before lg breakpoint) */
+	.show-md-only {
+		display: block;
+	}
+	.hide-md {
+		display: none;
+	}
+}
+
+@media (min-width: 992px) and (max-width: 1199px) {
+	/* Hide all elements with the .hide-lg-only class when the minimum width is 992px (lg breakpoint) and the maximum width is 1199px (right before xl breakpoint) */
+	.show-lg-only {
+		display: block;
+	}
+	.hide-lg {
+		display: none;
+	}
+}

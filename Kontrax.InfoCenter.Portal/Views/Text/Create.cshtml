@@ -1,0 +1,91 @@
+﻿@model Kontrax.InfoCenter.Portal.Models.TextCreateModel
+
+@{
+    ViewBag.Title = Resources.General.Create;
+}
+
+<h2>@Resources.General.Create</h2>
+
+@using (Html.BeginForm())
+{
+    @Html.ValidationSummary(true)
+
+    <div class="panel panel-info">
+        <div class="panel-heading">
+            <div class="panel-title">@ViewRes.Text.Create.Text</div>
+        </div>
+
+        <div>
+            <div class="editor-label">
+                @Html.LabelForRequired(model => model.Locale)
+            </div>
+            <div class="editor-field">
+                @Html.DropDownListFor(model => model.Locale, null)
+                @Html.ValidationMessageFor(model => model.Locale)
+            </div>
+
+            <div class="editor-label">
+                @Html.LabelForRequired(model => model.Value)
+            </div>
+            <div class="editor-field">
+                @Html.TextAreaFor(model => model.Value)
+                @Html.ValidationMessageFor(model => model.Value)
+            </div>
+
+            <div class="editor-label">
+                @Html.LabelForRequired(model => model.Code)
+            </div>
+            <div class="editor-field">
+                @Html.EditorFor(model => model.Code, new { htmlAttributes = new { @class = "form-control" } })
+                @Html.ValidationMessageFor(model => model.Code)
+            </div>
+
+            <div class="editor-label">
+                @Html.LabelForRequired(model => model.Description)
+            </div>
+            <div class="editor-field">
+                @Html.EditorFor(model => model.Description, new { htmlAttributes = new { @class = "form-control" } })
+                @Html.ValidationMessageFor(model => model.Description)
+            </div>
+
+            <p>
+                <input type="submit" value="Създай" />
+            </p>
+        </div>
+    </div>
+}
+
+<p>
+    <a href="@Url.Action("Index")" class="btn btn-default"><i class="fa fa-backward"></i> @Resources.General.Back</a>
+</p>
+
+@section Scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    <!--[if lte IE 9 ]>
+        <script src="@Url.Content("~/Scripts/tinymce.4.5.8/tinymce.min.js")"></script>
+    <![endif]-->
+    @if (Request.UserAgent.Contains("MSIE 10.0"))
+    {
+        <script src="@Url.Content("~/Scripts/tinymce.4.5.8/tinymce.min.js")"></script>
+    }
+    else
+    {
+        <!--[if !IE]><!-->
+        <script src="~/Scripts/tinymce/tinymce.min.js"></script>
+        <!--<![endif]-->
+    }
+
+    <script>
+        $(function () {
+            tinymce.init({
+                selector: '#Value',
+                language: "@System.Threading.Thread.CurrentThread.CurrentCulture.Name.Replace("-", "_")",
+                theme: "modern",
+                plugins: [
+                    "link image"
+                ],
+                branding: false
+            });
+        })
+    </script>
+}

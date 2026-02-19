@@ -1,0 +1,490 @@
+﻿@model Kontrax.InfoCenter.DAL.SETTING
+
+@{
+    ViewBag.Title = ViewRes.Settings.Edit.Title;
+}
+
+<script>
+    $(function () {
+        $("#TwitterAuthentication").toggle($("#HAS_TWITTER_AUTH").is(":checked"));
+        $("#FacebookAuthentication").toggle($("#HAS_FACEBOOK_AUTH").is(":checked"));
+        $("#MicrosoftAuthentication").toggle($("#HAS_MICROSOFT_AUTH").is(":checked"));
+        $("#LinkedinAuthentication").toggle($("#HAS_LINKEDIN_AUTH").is(":checked"));
+        $("#RecaptchaAuthentication").toggle($("#HAS_RECAPTCHA").is(":checked"));
+        $("#HAS_TWITTER_AUTH").click(function () {
+            $("#TwitterAuthentication").toggle($("#HAS_TWITTER_AUTH").is(":checked"));
+        });
+
+        $("#HAS_FACEBOOK_AUTH").click(function () {
+            $("#FacebookAuthentication").toggle($("#HAS_FACEBOOK_AUTH").is(":checked"));
+        });
+        $("#HAS_GOOGLE_AUTH").click(function () {
+            $("#GoogleAuthentication").toggle($("#HAS_GOOGLE_AUTH").is(":checked"));
+        });
+
+        $("#HAS_MICROSOFT_AUTH").click(function () {
+            $("#MicrosoftAuthentication").toggle($("#HAS_MICROSOFT_AUTH").is(":checked"));
+        });
+        $("#HAS_LINKEDIN_AUTH").click(function () {
+            $("#LinkedinAuthentication").toggle($("#HAS_LINKEDIN_AUTH").is(":checked"));
+        });
+        $("#HAS_RECAPTCHA").click(function () {
+            $("#RecaptchaAuthentication").toggle($("#HAS_RECAPTCHA").is(":checked"));
+        });
+        $("#HAS_AD_AUTH").click(function () {
+            $("#ActiveDirectoryAuthentication").toggle($("#HAS_AD_AUTH").is(":checked"));
+        });
+
+        $(".save").button({ text: true, icons: { primary: "ui-icon-disk" } });
+
+        $("#slider").slider({
+            value: @Model.NEAR_DISTANCE,
+            min: 10,
+            step: 10,
+            max: 1000,
+            range: "min",
+            animate: true,
+            slide: function (event, ui) {
+                $("#NEAR_DISTANCE").val(ui.value);
+            }
+        });
+
+        $("#sliderDispSignals").slider({
+            value: @Model.HOMEPAGE_DISP_SIGNALS,
+            min: 5,
+            step: 5,
+            max: 50,
+            range: "min",
+            animate: true,
+            slide: function (event, ui) {
+                $("#HOMEPAGE_DISP_SIGNALS").val(ui.value);
+            }
+        });
+
+        $("#sliderShowStatsForDays").slider({
+            value: @Model.ShowStatsForDays,
+            min: 0,
+            step: 1,
+            max: 360,
+            range: "min",
+            animate: true,
+            slide: function (event, ui) {
+                $("#ShowStatsForDays").val(ui.value);
+            }
+        });
+
+        $("#sliderSignalsTime").slider({
+            value: @Model.NEAREST_SIGNAL_TIME,
+            min: 1,
+            step: 1,
+            max: 365,
+            range: "min",
+            animate: true,
+            slide: function (event, ui) {
+                $("#NEAREST_SIGNAL_TIME").val(ui.value);
+            }
+        });
+
+        //$("#tabs").tabs();
+        $('#tabs a').click(function (e) {
+            e.preventDefault()
+            $(this).tab('show')
+        })
+    });
+</script>
+
+@using (Html.BeginForm())
+{
+    @Html.ValidationSummary(true)
+    @Html.AntiForgeryToken()
+
+    <div class="panel panel-info">
+        <div class="panel-heading">
+            <div class="panel-title">@ViewRes.Settings.Edit.Title</div>
+        </div>
+        <div class="panel-body">
+
+            <div id="tabs">
+                <ul class="nav nav-tabs">
+                    <li role="presentation" class="active"><a href="#tabCommon">@ViewRes.Settings.Edit.Common</a></li>
+                    <li role="presentation"><a href="#tabAccess">@ViewRes.Settings.Edit.AccessMethods</a></li>
+                </ul>
+                <div class="tab-content">
+                    <div id="tabCommon" class="tab-pane active">
+                        <table class="table">
+                            <tr>
+                                <td class="form_label" style="width:150px;">@Html.LabelFor(model => model.NAME)</td>
+                                <td>
+                                    @Html.TextAreaFor(model => model.NAME, 5, 70, new { @class = "form-control" })
+                                    @Html.ValidationMessageFor(model => model.NAME)
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="form_label" style="width:150px;">@Html.LabelFor(model => model.NAME_EN)</td>
+                                <td>
+                                    @Html.TextAreaFor(model => model.NAME_EN, 5, 70, new { @class = "form-control" })
+                                    @Html.ValidationMessageFor(model => model.NAME_EN)
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="form_label">@Html.LabelFor(model => model.SERVER_URL)</td>
+                                <td>
+                                    @Html.EditorFor(model => model.SERVER_URL, new { htmlAttributes = new { @class = "form-control" } })
+                                    @Html.ValidationMessageFor(model => model.SERVER_URL)
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="form_label">@Html.LabelFor(model => model.HOMEPAGE_DISP_SIGNALS)</td>
+                                <td>
+                                    @Html.TextBoxFor(model => model.HOMEPAGE_DISP_SIGNALS, new { @readonly = "readonly", @style = "display:inline; width:50px;" })
+                                    <div id="sliderDispSignals" />
+                                    @Html.ValidationMessageFor(model => model.HOMEPAGE_DISP_SIGNALS)
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="form_label">@Html.LabelFor(model => model.ShowStatsForDays)</td>
+                                <td>
+                                    @Html.TextBoxFor(model => model.ShowStatsForDays, new { @readonly = "readonly", @style = "display:inline; width:50px;" })
+                                    <div id="sliderShowStatsForDays" />
+                                    @Html.ValidationMessageFor(model => model.ShowStatsForDays)
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="form_label">@Html.LabelFor(model => model.ACSTRE_INTEGRATION)</td>
+                                <td>
+                                    @Html.EditorFor(model => model.ACSTRE_INTEGRATION, new { htmlAttributes = new { @class = "form-control" } })
+                                    @Html.ValidationMessageFor(model => model.ACSTRE_INTEGRATION)
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="form_label">@Html.LabelFor(model => model.PREVIEW_ANSWERS)</td>
+                                <td>
+                                    @Html.EditorFor(model => model.PREVIEW_ANSWERS, new { htmlAttributes = new { @class = "form-control" } })
+                                    @Html.ValidationMessageFor(model => model.PREVIEW_ANSWERS)
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="form_label">@Html.LabelFor(model => model.AllowNoLocationSignal)</td>
+                                <td>
+                                    @Html.EditorFor(model => model.AllowNoLocationSignal, new { htmlAttributes = new { @class = "form-control" } })
+                                    @Html.ValidationMessageFor(model => model.AllowNoLocationSignal)
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="form_label">@Html.LabelFor(model => model.MAIL_FROM)</td>
+                                <td>
+                                    @Html.EditorFor(model => model.MAIL_FROM, new { htmlAttributes = new { @class = "form-control" } })
+                                    @Html.ValidationMessageFor(model => model.MAIL_FROM)
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="form_label">@Html.LabelFor(model => model.PHONE)</td>
+                                <td>
+                                    @Html.EditorFor(model => model.PHONE, new { htmlAttributes = new { @class = "form-control" } })
+                                    @Html.ValidationMessageFor(model => model.PHONE)
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="form_label">@Html.LabelFor(model => model.PhotoURL)</td>
+                                <td>
+                                    @Html.EditorFor(model => model.PhotoURL, new { htmlAttributes = new { @class = "form-control" } })
+                                    @Html.ValidationMessageFor(model => model.PhotoURL)
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="form_label">@Html.LabelFor(model => model.PhotoURLLink)</td>
+                                <td>
+                                    @Html.EditorFor(model => model.PhotoURLLink, new { htmlAttributes = new { @class = "form-control" } })
+                                    @Html.ValidationMessageFor(model => model.PhotoURLLink)
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td class="form_label">@Html.LabelFor(model => model.BannerServicesURL)</td>
+                                <td>
+                                    @Html.EditorFor(model => model.BannerServicesURL, new { htmlAttributes = new { @class = "form-control" } })
+                                    @Html.ValidationMessageFor(model => model.BannerServicesURL)
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="form_label">@Html.LabelFor(model => model.GOOGLE_MAPS_KEY)</td>
+                                <td>
+                                    @Html.EditorFor(model => model.GOOGLE_MAPS_KEY)<a href="https://code.google.com/apis/console" target="_blank">@ViewRes.Settings.Edit.GenerateCredentials</a>
+                                    @Html.ValidationMessageFor(model => model.GOOGLE_MAPS_KEY)
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>@Html.LabelFor(model => model.NEAR_DISTANCE)</td>
+                                <td>
+                                    @Html.TextBoxFor(model => model.NEAR_DISTANCE, new { @readonly = "readonly", @style = "display:inline; width:50px;" }) m
+                                    <div id="slider" />
+                                    @Html.ValidationMessageFor(model => model.NEAR_DISTANCE)
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>@Html.LabelFor(model => model.NEAREST_SIGNAL_TIME)</td>
+                                <td>
+                                    @Html.TextBoxFor(model => model.NEAREST_SIGNAL_TIME, new { @readonly = "readonly", @style = "display:inline; width:50px;" }) дни
+                                    <div id="sliderSignalsTime" />
+                                    @Html.ValidationMessageFor(model => model.NEAREST_SIGNAL_TIME)
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>@Html.LabelFor(model => model.ShowPublicAttachedDocuments)</td>
+                                <td>
+                                    @Html.EditorFor(model => model.ShowPublicAttachedDocuments, new { htmlAttributes = new { @class = "form-control" } })
+                                    @Html.ValidationMessageFor(model => model.ShowPublicAttachedDocuments)
+                                </td>
+                            </tr>
+                            <tr>
+                                <td colspan="2">
+                                    @Html.EditorFor(model => model.HAS_RECAPTCHA, new { htmlAttributes = new { @class = "form-control" } })
+                                    @Html.LabelFor(model => model.HAS_RECAPTCHA) <a href="https://www.google.com/recaptcha" target="_blank">@ViewRes.Settings.Edit.GenerateCredentials</a>
+                                    @Html.ValidationMessageFor(model => model.HAS_RECAPTCHA)
+                                </td>
+                            </tr>
+                            <tr>
+                                <td colspan="2">
+                                    <div id="RecaptchaAuthentication">
+                                        <table>
+                                            <tr>
+                                                <td class="form_label">@Html.LabelFor(model => model.RECAPTCHA_PUBLIC_KEY)</td>
+                                                <td>
+                                                    @Html.EditorFor(model => model.RECAPTCHA_PUBLIC_KEY, new { htmlAttributes = new { @class = "form-control" } })
+                                                    @Html.ValidationMessageFor(model => model.RECAPTCHA_PUBLIC_KEY)
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td class="form_label">@Html.LabelFor(model => model.RECAPTCHA_PRIVATE_KEY)</td>
+                                                <td>
+                                                    @Html.EditorFor(model => model.RECAPTCHA_PRIVATE_KEY, new { htmlAttributes = new { @class = "form-control" } })
+                                                    @Html.ValidationMessageFor(model => model.RECAPTCHA_PRIVATE_KEY)
+                                                </td>
+                                            </tr>
+                                        </table>
+                                    </div>
+                                </td>
+                            </tr>
+
+                        </table>
+                    </div>
+                    <div id="tabAccess" class="tab-pane">
+                        <table class="table">
+                            <tr>
+                                <td colspan="2">
+                                    @Html.EditorFor(model => model.HAS_TWITTER_AUTH)
+                                    @Html.LabelFor(model => model.HAS_TWITTER_AUTH) <a href="https://dev.twitter.com/" target="_blank">@ViewRes.Settings.Edit.GenerateCredentials</a>
+                                    @Html.ValidationMessageFor(model => model.HAS_TWITTER_AUTH)
+                                </td>
+                            </tr>
+                            <tr>
+                                <td colspan="2">
+                                    <div id="TwitterAuthentication">
+                                        <table>
+                                            <tr>
+                                                <td class="form_label">@Html.LabelFor(model => model.TWITTER_KEY)</td>
+                                                <td>
+                                                    @Html.EditorFor(model => model.TWITTER_KEY)
+                                                    @Html.ValidationMessageFor(model => model.TWITTER_KEY)
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td class="form_label">@Html.LabelFor(model => model.TWITTER_SECRET)</td>
+                                                <td>
+                                                    @Html.EditorFor(model => model.TWITTER_SECRET)
+                                                    @Html.ValidationMessageFor(model => model.TWITTER_SECRET)
+                                                </td>
+                                            </tr>
+                                        </table>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td colspan="2">
+                                    @Html.EditorFor(model => model.HAS_FACEBOOK_AUTH)
+                                    @Html.LabelFor(model => model.HAS_FACEBOOK_AUTH) <a href="https://developers.facebook.com/apps" target="_blank">@ViewRes.Settings.Edit.GenerateCredentials</a>
+                                    @Html.ValidationMessageFor(model => model.HAS_FACEBOOK_AUTH)
+                                </td>
+                            </tr>
+                            <tr>
+                                <td colspan="2">
+                                    <div id="FacebookAuthentication">
+                                        <table>
+                                            <tr>
+                                                <td class="form_label">@Html.LabelFor(model => model.FACEBOOK_ID)</td>
+                                                <td>
+                                                    @Html.EditorFor(model => model.FACEBOOK_ID)
+                                                    @Html.ValidationMessageFor(model => model.FACEBOOK_ID)
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td class="form_label">@Html.LabelFor(model => model.FACEBOOK_SECRET)</td>
+                                                <td>
+                                                    @Html.EditorFor(model => model.FACEBOOK_SECRET)
+                                                    @Html.ValidationMessageFor(model => model.FACEBOOK_SECRET)
+                                                </td>
+                                            </tr>
+                                        </table>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td colspan="2">
+                                    @Html.EditorFor(model => model.HAS_GOOGLE_AUTH)
+                                    @Html.LabelFor(model => model.HAS_GOOGLE_AUTH)
+                                    @Html.ValidationMessageFor(model => model.HAS_GOOGLE_AUTH)
+                                </td>
+                            </tr>
+                            <tr>
+                                <td colspan="2">
+                                    <div id="GoogleAuthentication">
+                                        <table>
+                                            <tr>
+                                                <td class="form_label">@Html.LabelFor(model => model.GOOGLE_ID)</td>
+                                                <td>
+                                                    @Html.EditorFor(model => model.GOOGLE_ID)
+                                                    @Html.ValidationMessageFor(model => model.GOOGLE_ID)
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td class="form_label">@Html.LabelFor(model => model.GOOGLE_SECRET)</td>
+                                                <td>
+                                                    @Html.EditorFor(model => model.GOOGLE_SECRET)
+                                                    @Html.ValidationMessageFor(model => model.GOOGLE_SECRET)
+                                                </td>
+                                            </tr>
+                                        </table>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td colspan="2">
+                                    @Html.EditorFor(model => model.HAS_YAHOO_AUTH)
+                                    @Html.LabelFor(model => model.HAS_YAHOO_AUTH)
+                                    @Html.ValidationMessageFor(model => model.HAS_YAHOO_AUTH)
+                                </td>
+                            </tr>
+                            <tr>
+                                <td colspan="2">
+                                    @Html.EditorFor(model => model.HAS_MICROSOFT_AUTH)
+                                    @Html.LabelFor(model => model.HAS_MICROSOFT_AUTH) <a href="https://manage.dev.live.com/AddApplication.aspx" target="_blank">@ViewRes.Settings.Edit.GenerateCredentials</a>
+                                    @Html.ValidationMessageFor(model => model.HAS_MICROSOFT_AUTH)
+                                </td>
+                            </tr>
+                            <tr>
+                                <td colspan="2">
+                                    <div id="MicrosoftAuthentication">
+                                        <table>
+                                            <tr>
+                                                <td class="form_label">@Html.LabelFor(model => model.MICROSOFT_ID)</td>
+                                                <td>
+                                                    @Html.EditorFor(model => model.MICROSOFT_ID)
+                                                    @Html.ValidationMessageFor(model => model.MICROSOFT_ID)
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td class="form_label">@Html.LabelFor(model => model.MICROSOFT_SECRET)</td>
+                                                <td>
+                                                    @Html.EditorFor(model => model.MICROSOFT_SECRET)
+                                                    @Html.ValidationMessageFor(model => model.MICROSOFT_SECRET)
+                                                </td>
+                                            </tr>
+                                        </table>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td colspan="2">
+                                    @Html.EditorFor(model => model.HAS_LINKEDIN_AUTH)
+                                    @Html.LabelFor(model => model.HAS_LINKEDIN_AUTH) <a href="https://www.linkedin.com/secure/developer?newapp=" target="_blank">@ViewRes.Settings.Edit.GenerateCredentials</a>
+                                    @Html.ValidationMessageFor(model => model.HAS_LINKEDIN_AUTH)
+                                </td>
+                            </tr>
+                            <tr>
+                                <td colspan="2">
+                                    <div id="LinkedinAuthentication">
+                                        <table>
+                                            <tr>
+                                                <td class="form_label">@Html.LabelFor(model => model.LINKEDIN_KEY)</td>
+                                                <td>
+                                                    @Html.EditorFor(model => model.LINKEDIN_KEY)
+                                                    @Html.ValidationMessageFor(model => model.LINKEDIN_KEY)
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td class="form_label">@Html.LabelFor(model => model.LINKEDIN_SECRET)</td>
+                                                <td>
+                                                    @Html.EditorFor(model => model.LINKEDIN_SECRET)
+                                                    @Html.ValidationMessageFor(model => model.LINKEDIN_SECRET)
+                                                </td>
+                                            </tr>
+                                        </table>
+                                    </div>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td colspan="2">
+                                    @Html.EditorFor(model => model.HAS_AD_AUTH)
+                                    @Html.LabelFor(model => model.HAS_AD_AUTH)
+                                </td>
+                            </tr>
+                            <tr>
+                                <td colspan="2">
+                                    <div id="ActiveDirectoryAuthentication">
+                                        <table class="table">
+                                            <tr>
+                                                <td class="form_label">@Html.LabelFor(model => model.AD_DOMAIN_NAME)</td>
+                                                <td>
+                                                    @Html.EditorFor(model => model.AD_DOMAIN_NAME, new { htmlAttributes = new { @class = "form-control" } })
+                                                    @Html.ValidationMessageFor(model => model.AD_DOMAIN_NAME)
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td class="form_label">@Html.LabelFor(model => model.AD_CONTAINER)</td>
+                                                <td>@Html.EditorFor(model => model.AD_CONTAINER, new { htmlAttributes = new { @class = "form-control" } })</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="form_label">@Html.LabelFor(model => model.AD_CONTEXT_OPTIONS)</td>
+                                                <td>@Html.EditorFor(model => model.AD_CONTEXT_OPTIONS, new { htmlAttributes = new { @class = "form-control" } })</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="form_label">@Html.LabelFor(model => model.AD_STORE_USERNAME)</td>
+                                                <td>@Html.EditorFor(model => model.AD_STORE_USERNAME, new { htmlAttributes = new { @class = "form-control" } })</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="form_label">@Html.LabelFor(model => model.AD_STORE_PASSWORD)</td>
+                                                <td>@Html.PasswordFor(model => model.AD_STORE_PASSWORD, new { value = Model.AD_STORE_PASSWORD, @class = "form-control" })</td>
+                                            </tr>
+                                        </table>
+                                    </div>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+
+            @Html.HiddenFor(model => model.ID)
+        </div>
+    </div>
+    <p>
+        <input type="submit" class="btn btn-primary" value="@Resources.General.Save" />
+    </p>
+}
+
+@section featured {
+    <section class="featured">
+        <div class="content-wrapper" style="background-image: url('@Url.Content("~/Images/icons/system-settings.png")'); background-repeat:no-repeat; background-position:right top;">
+            <hgroup class="title">
+                <h1>@ViewBag.Title</h1>
+            </hgroup>
+        </div>
+    </section>
+}
+
+
+@section Scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+}

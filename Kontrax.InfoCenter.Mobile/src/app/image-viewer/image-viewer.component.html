@@ -1,0 +1,19 @@
+﻿<ion-header translucent>
+    <ion-toolbar color="primary">
+        <ion-title>{{name}}</ion-title>
+        <ion-buttons slot="end">
+            <ion-button text-center href="{{downloadurl}}" float-right><ion-icon name="download"></ion-icon> </ion-button>
+        </ion-buttons>
+    </ion-toolbar>
+</ion-header>
+<ion-content>
+    <div scrollY="true" scrollX="true">
+        <ion-img src='{{url}}'></ion-img>
+    </div>
+</ion-content>
+
+<ion-footer>
+    <ion-toolbar>
+        <ion-button color="light" expand="full" (click)="dismiss()" no-margin><ion-icon name="close-circle-outline" slot="icon-only"></ion-icon> Затвори</ion-button>
+    </ion-toolbar>
+</ion-footer>

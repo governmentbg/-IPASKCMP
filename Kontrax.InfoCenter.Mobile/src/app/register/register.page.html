@@ -1,0 +1,107 @@
+<ion-header>
+    <ion-toolbar color="primary">
+        <ion-title>Регистрация</ion-title>
+    </ion-toolbar>
+</ion-header>
+
+<ion-content padding>
+    <form [formGroup]="registerForm" (ngSubmit)="register()">
+        <ion-item>
+            <ion-label position="floating" color="medium">Потребителско име <span class="required">*</span></ion-label>
+            <ion-input type="text" formControlName="userName"></ion-input>
+        </ion-item>
+        <div class="validation-errors">
+            <ng-container *ngFor="let validation of validation_messages.username">
+                <div class="error-message" *ngIf="registerForm.get('userName').hasError(validation.type) && (registerForm.get('userName').dirty || registerForm.get('userName').touched)">
+                    <ion-icon name="information-circle-outline"></ion-icon> {{ validation.message }}
+                </div>
+            </ng-container>
+        </div>
+        <!--<ion-label *ngIf="submitted && registerForm.controls['userName'].hasError('required')" position="stacked" color="danger ion-item-padding">Полето е задължително</ion-label>-->
+        <ion-label *ngIf="registerForm.controls['userName'].hasError('busy')" position="stacked" color="danger ion-item-padding"><ion-icon name="information-circle-outline"></ion-icon> Потребителското име вече е използвано</ion-label>
+        <ion-item>
+            <ion-label position="floating" color="medium">Имена <span class="required">*</span></ion-label>
+            <ion-input type="text" formControlName="fullName"></ion-input>
+        </ion-item>
+        <ion-label *ngIf="submitted && registerForm.controls['fullName'].hasError('required')" position="stacked" color="danger ion-item-padding">Полето е задължително</ion-label>
+        <ion-item>
+            <ion-label position="floating" color="medium">E-mail <span class="required">*</span></ion-label>
+            <ion-input type="email" formControlName="email"></ion-input>
+        </ion-item>
+        <div class="validation-errors">
+            <ng-container *ngFor="let validation of validation_messages.email">
+                <div class="error-message" *ngIf="registerForm.get('email').hasError(validation.type) && (registerForm.get('email').dirty || registerForm.get('email').touched)">
+                    <ion-icon name="information-circle-outline"></ion-icon> {{ validation.message }}
+                </div>
+            </ng-container>
+        </div>
+        <!--<ion-label *ngIf="submitted && registerForm.controls['email'].hasError('required')" position="stacked" color="danger ion-item-padding">Полето е задължително</ion-label>
+        <ion-label *ngIf="submitted && registerForm.controls['email'].hasError('email')" position="stacked" color="danger ion-item-padding">Невалиден e-mail</ion-label>-->
+
+
+
+        <ion-item>
+            <ion-label position="floating" color="medium">Парола <span class="required">*</span></ion-label>
+            <ion-input type="password" formControlName="password"></ion-input>
+        </ion-item>
+        <div class="validation-errors">
+            <ng-container *ngFor="let validation of validation_messages.password">
+                <div class="error-message" *ngIf="registerForm.get('password').hasError(validation.type) && (registerForm.get('password').dirty || registerForm.get('password').touched)">
+                    <ion-icon name="information-circle-outline"></ion-icon> {{ validation.message }}
+                </div>
+            </ng-container>
+        </div>
+        <!--<ion-label *ngIf="submitted && registerForm.controls['password'].hasError('required')" position="stacked" color="danger ion-item-padding">Полето е задължително</ion-label>
+    <ion-label *ngIf="submitted && registerForm.controls['password'].hasError('minlength')" position="stacked" color="danger ion-item-padding">Паролата трябва да е поне 6 символа</ion-label>
+    <ion-label *ngIf="submitted && registerForm.controls['password'].hasError('maxlength')" position="stacked" color="danger ion-item-padding">Паролата трябва да е по малко от 100 символа</ion-label>-->
+        <ion-item>
+            <ion-label position="floating" color="medium">Потвърждаване на парола <span class="required">*</span></ion-label>
+            <ion-input type="password" formControlName="confirmPassword"></ion-input>
+        </ion-item>
+        <ion-label *ngIf="submitted && registerForm.controls['confirmPassword'].hasError('required')" position="stacked" color="danger ion-item-padding">Полето е задължително</ion-label>
+        <ion-label *ngIf="submitted && !registerForm.controls['confirmPassword'].hasError('required')
+                && (registerForm.controls['password'].value != registerForm.controls['confirmPassword'].value)"
+                   position="stacked" color="danger ion-item-padding">Паролата не съвпада</ion-label>
+        <ion-item>
+            <ion-label position="floating" color="medium">Телефон</ion-label>
+            <ion-input type="text" formControlName="phone"></ion-input>
+        </ion-item>
+        <p>
+            <ion-grid>
+                <ion-row>
+                    <ion-col [size]="10">
+                        <ion-item>
+                            <ion-checkbox color="secondary" slot="start" formControlName="agreeWithTos"></ion-checkbox>
+                            <ion-label text-wrap color="medium">Съгласен съм с Общите условия <span class="required">*</span></ion-label>
+                        </ion-item>
+                    </ion-col>
+                    <ion-col [size]="2">
+                        <ion-button fill="clear" (click)="openNewBrowser('https://call.sofia.bg/bg/Home/TermsOfUse')">
+                            <ion-icon slot="icon-only" name="information-circle-outline"></ion-icon>
+                        </ion-button>
+                    </ion-col>
+                </ion-row>
+            </ion-grid>
+        </p>
+        <ion-label *ngIf="submitted && registerForm.controls['agreeWithTos'].hasError('pattern')" text-wrap position="stacked" color="danger ion-item-padding">Трябва да се съгласите с Общите условия, за да продължите </ion-label>
+        <p tappable>
+            <ion-grid>
+                <ion-row>
+                    <ion-col [size]="10">
+                        <ion-item>
+                            <ion-checkbox slot="start" color="secondary" formControlName="userConsent"></ion-checkbox>
+                            <ion-label text-wrap color="medium">Съгласен съм с обработката на предоставените от мен данни <span class="required">*</span></ion-label>
+                        </ion-item>
+                    </ion-col>
+                    <ion-col [size]="2">
+                        <ion-button fill="clear" (click)="openNewBrowser('https://call.sofia.bg/bg/Account/PrivacyPolicy')">
+                            <ion-icon slot="icon-only" name="information-circle-outline"></ion-icon>
+                        </ion-button>
+                    </ion-col>
+                </ion-row>
+            </ion-grid>
+        </p>
+        <ion-label *ngIf="submitted && registerForm.controls['userConsent'].hasError('pattern')" text-wrap position="stacked" color="danger ion-item-padding">Трябва да се съгласите с условията за обработка на лични данни, за да продължите</ion-label>
+        <ion-button type="submit" color="primary" expand="full" [disabled]="loading">Регистриране</ion-button>
+    </form>
+</ion-content>

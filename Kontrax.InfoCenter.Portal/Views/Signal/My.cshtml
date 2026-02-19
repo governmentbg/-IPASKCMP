@@ -1,0 +1,58 @@
+﻿@model IEnumerable<Kontrax.InfoCenter.DAL.SIGNAL>
+
+@{
+    ViewBag.Title = ViewRes.Home.Index.Sofia_Municipality;
+}
+
+<script>
+    $(function () {
+        $("#signals").jqGrid({
+            url: '@Url.Action("MyJson")',
+            datatype: 'json',
+            mtype: 'POST',
+            jsonReader: { repeatitems: false, id: "ID" },
+            colModel: [{ name: 'TIMESTAMP', label: '@Kontrax.InfoCenter.DAL.Resources.Signal.TimeStamp', formatter: 'date', formatoptions: { srcformat: 'U' }, sortable: true, sorttype: 'date', width: 50 },
+                        { name: 'NAME', label: '@Kontrax.InfoCenter.DAL.Resources.Signal.ShortDescription', formatter: 'showlink', formatoptions: { baseLinkUrl: '@Url.Action("Details", "Signal")', showAction: '', target: '_blank' }, sortable: true },
+                        { name: 'STATUS', label: '@Kontrax.InfoCenter.DAL.Resources.Signal.Status', sortable: true, width: 80 },
+                        { name: 'ADDRESS', label: '@Kontrax.InfoCenter.DAL.Resources.Signal.Address', sortable: true },
+                        { name: 'SUBSCRIPTION_COUNT', label: 'Брой абонирани', formatter: 'integer', sortable: false, width: 40 },
+                        { name: 'NOTE_COUNT', label: 'Брой коментари', formatter: 'integer', sortable: false, width: 40 }],
+            pager: "#gridpager",
+            height: 'auto',
+            rowNum: 15,
+            toppager: true,
+            viewrecords: true,
+            shrinkToFit: true,
+            autowidth: true
+        });
+        $("#signals").jqGrid('navGrid', '#gridpager', { edit: false, add: false, del: false, search: false, view: false });
+    });
+</script>
+
+
+@section featured {
+    <section class="featured">
+        <div class="content-wrapper">
+            <hgroup class="title">
+                <h1>@ViewBag.Title.</h1>
+                <h2>Моите сигнали</h2>
+            </hgroup>
+        </div>
+    </section>
+}
+
+<p>
+    @Html.ActionLink(Resources.General.New, "Create", null, new { @class = "new" })
+</p>
+
+<table id="signals"></table>
+<div id="gridpager"></div>
+
+<script>
+    $(function () {
+        $(".details").button({ text: false, icons: { primary: "ui-icon-note" } });
+        $(".new").button({ text: true, icons: { primary: "ui-icon-document" } });
+        $(".delete").button({ text: false, icons: { primary: "ui-icon-trash" } });
+    });
+    
+</script>

@@ -1,0 +1,84 @@
+﻿@model Kontrax.InfoCenter.DAL.SCRIPT
+
+@{
+    ViewBag.Title = "Анкета";
+}
+
+@section featured {
+    <section class="featured">
+        <div class="content-wrapper">
+            <hgroup class="title">
+                <h1>@ViewBag.Title</h1>
+            </hgroup>
+        </div>
+    </section>
+}
+
+<p><a href="@Url.Action("Index")" class="btn btn-default"><i class="fa fa-backward"></i> @Resources.General.Back</a></p>
+<div class="panel panel-info">
+    <div class="panel-heading">
+        <div class="panel-title">Тип</div>
+    </div>
+    <div class="panel-body">
+
+        <table class="table">
+            <tr>
+                <td class="form_label">
+                    @Html.LabelFor(model => model.POSITION)
+                </td>
+                <td>
+                    @Html.DisplayFor(model => model.POSITION)
+                </td>
+            </tr>
+            <tr>
+                <td class="form_label">
+                    @Html.LabelFor(model => model.NAME)
+                </td>
+                <td>
+                    @Html.DisplayFor(model => model.NAME)
+                </td>
+            </tr>
+            <tr>
+                <td class="form_label">
+                    @Html.LabelFor(model => model.MARK)
+                </td>
+                <td>
+                    @Html.DisplayFor(model => model.MARK)
+                </td>
+            </tr>
+            <tr>
+                <td class="form_label">
+                    @Html.LabelFor(model => model.URL)
+                </td>
+                <td>
+                    @Html.DisplayFor(model => model.URL)
+                </td>
+            </tr>
+            <tr>
+                <td class="form_label">
+                    @Html.LabelFor(model => model.EFECTIVE)
+                </td>
+                <td>
+                    @Html.DisplayFor(model => model.EFECTIVE)
+                </td>
+            </tr>
+            <tr>
+                <td class="form_label">
+                    @Html.LabelFor(model => model.CREATION_DATE)
+                </td>
+                <td>
+                    @Html.DisplayFor(model => model.CREATION_DATE)
+                </td>
+            </tr>
+            <tr>
+                <td class="form_label">
+                    @Html.LabelFor(model => model.CREATED_BY)
+                </td>
+                <td>
+                    @Html.DisplayFor(model => model.CREATED_BY)
+                </td>
+            </tr>
+        </table>
+        <p><a href="@Url.Action("Edit", new { id = Model.ID })" class="btn btn-default"><i class="fa fa-edit"></i> Редакция</a> </p>
+    </div>
+</div>

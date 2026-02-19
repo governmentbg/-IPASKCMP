@@ -1,0 +1,13 @@
+﻿@model IEnumerable<Kontrax.InfoCenter.Portal.Models.AlertModel>
+
+@foreach (Kontrax.InfoCenter.Portal.Models.AlertModel alert in Model)
+{
+    var dismissableClass = alert.IsDismissable ? "alert-dismissable" : null;
+    <div class="alert alert-@alert.AlertStyle @dismissableClass">
+        @if (alert.IsDismissable)
+        {
+            <button type="button" class="close" data-dismiss="alert" aria-hidden="true">&times;</button>
+        }
+        @Html.Raw(alert.Message)
+    </div>
+}

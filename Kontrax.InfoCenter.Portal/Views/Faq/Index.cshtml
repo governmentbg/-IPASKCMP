@@ -1,0 +1,126 @@
+﻿@{
+    ViewBag.Title = "Index";
+}
+
+<h2>@ViewRes.Faq.Index.FAQ</h2>
+<script src="~/Scripts/jstree/jquery.jstree.js" ></script>
+<script type="text/javascript">
+    $(function () {
+        Refresh();
+        $('#btnSearch').click(function () {
+            var msg = $('#edtSearch').val();
+            if (msg != "")
+            {
+                $("#MainTree").jstree("search", msg);
+            }
+        });
+        $('#btnClear').click(function () {
+            $('#edtSearch').val("");
+            $("#MainTree").jstree("clear_search")
+
+        });
+    });
+
+
+    function Refresh() {
+        $('#MainTree').jstree({
+            "json_data": {
+                "ajax": {
+                    "url": "@Url.Action("GetTreeData")",
+                    "type": "POST",
+                    "dataType": "json",
+                    "contentType": "application/json charset=utf-8"
+                }
+            },
+            "themes": {
+                "theme": "default",
+                "dots": false,
+                "icons": true,
+                "url": "@Url.Content("~/Scripts/jstree/themes/default/style.css")"
+
+            },
+
+            "types": {
+                "types": {
+                    "folder": {
+                        "icon": {
+                            "image": "@Url.Content("~/Images/folder.png")"
+                        }
+                    },
+                    "file": {
+                        "icon": {
+                            "image": "@Url.Content("~/Images/file.png")"
+                        }
+                    },
+                    "app": {
+                        "icon": {
+                            "image": "@Url.Content("~/Images/app.png")"
+                        }
+                    },
+                    "chart": {
+                        "icon": {
+                            "image": "@Url.Content("~/Images/chart.png")"
+                        }
+                    },
+                    "doc": {
+                        "icon": {
+                            "image": "@Url.Content("~/Images/doc.png")"
+                        }
+                    },
+                    "film": {
+                        "icon": {
+                            "image": "@Url.Content("~/Images/film.png")"
+                        }
+                    },
+                    "html": {
+                        "icon": {
+                            "image": "@Url.Content("~/Images/html.png")"
+                        }
+                    },
+                    "img": {
+                        "icon": {
+                            "image": "@Url.Content("~/Images/img.png")"
+                        }
+                    },
+                    "music": {
+                        "icon": {
+                            "image": "@Url.Content("~/Images/music.png")"
+                        }
+                    },
+                    "pdf": {
+                        "icon": {
+                            "image": "@Url.Content("~/Images/pdf.png")"
+                        }
+                    },
+                    "txt": {
+                        "icon": {
+                            "image": "@Url.Content("~/Images/txt.png")"
+                        }
+                    }
+                }
+            },
+
+            "search": {
+                "case_insensitive": true,
+                "ajax": {
+                    "url": "/static/v.1.0pre/_docs/_search_result.json"
+                }
+            },
+
+            "plugins": ["themes", "json_data", "ui", "types", "search", "adv_search"]
+
+        }).bind("select_node.jstree", function (e, data) {
+            var url = data.rslt.obj.attr('url');
+            if (url != "") {
+                window.open(url, 'Download');
+            }
+        });
+    }
+
+</script>
+<input id="edtSearch" class="form-control"/>
+<button id="btnSearch" class="btn btn-default">@ViewRes.Faq.Index.Search</button>
+<button id="btnClear" class="btn btn-default">@ViewRes.Faq.Index.ClearSearch</button>
+<div id="MainTree">
+
+</div>

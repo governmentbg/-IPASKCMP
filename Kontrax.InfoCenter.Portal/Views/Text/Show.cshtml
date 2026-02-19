@@ -1,0 +1,10 @@
+﻿@model Kontrax.InfoCenter.Portal.Models.TextViewModel
+
+@{
+    ViewBag.Title = Model.Description;
+}
+
+<h2>@Html.DisplayFor(model => model.Description)</h2>
+
+@Html.Raw(Model.Value)
+

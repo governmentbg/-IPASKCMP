@@ -1,0 +1,197 @@
+﻿@model Kontrax.InfoCenter.DAL.SETTING
+
+@{
+    ViewBag.Title = @ViewRes.Settings.Details.Title;
+}
+
+@section featured {
+    <section class="featured">
+        <div class="content-wrapper" style="background-image: url('@Url.Content("~/Images/icons/system-settings.png")'); background-repeat:no-repeat; background-position:right top;">
+            <hgroup class="title">
+                <h1>@ViewBag.Title</h1>
+            </hgroup>
+        </div>
+    </section>
+}
+
+<div class="panel panel-info">
+    <div class="panel-heading">
+        <div class="panel-title">@ViewRes.Settings.Details.Title</div>
+    </div>
+    <div class="panel-body">
+
+        <table class="table">
+            <tr>
+                <td class="form_label">@Html.LabelFor(model => model.NAME)</td>
+                <td>@Html.DisplayFor(model => model.NAME)</td>
+            </tr>
+            <tr>
+                <td class="form_label">@Html.LabelFor(model => model.SERVER_URL)</td>
+                <td>@Html.DisplayFor(model => model.SERVER_URL)</td>
+            </tr>
+            <tr>
+                <td class="form_label">@Html.LabelFor(model => model.HOMEPAGE_DISP_SIGNALS)</td>
+                <td>@Html.DisplayFor(model => model.HOMEPAGE_DISP_SIGNALS)</td>
+            </tr>
+            <tr>
+                <td class="form_label">@Html.LabelFor(model => model.ShowStatsForDays)</td>
+                <td>@Html.DisplayFor(model => model.ShowStatsForDays)</td>
+            </tr>
+            <tr>
+                <td class="form_label">@Html.LabelFor(model => model.ACSTRE_INTEGRATION)</td>
+                <td>@Html.DisplayFor(model => model.ACSTRE_INTEGRATION)</td>
+            </tr>
+            <tr>
+                <td class="form_label">@Html.LabelFor(model => model.AllowNoLocationSignal)</td>
+                <td>@Html.DisplayFor(model => model.AllowNoLocationSignal)</td>
+            </tr>
+            <tr>
+                <td class="form_label">@Html.LabelFor(model => model.PREVIEW_ANSWERS)</td>
+                <td>@Html.DisplayFor(model => model.PREVIEW_ANSWERS)</td>
+            </tr>
+            <tr>
+                <td class="form_label">@Html.LabelFor(model => model.MAIL_FROM)</td>
+                <td>@Html.DisplayFor(model => model.MAIL_FROM)</td>
+            </tr>
+            <tr>
+                <td class="form_label">@Html.LabelFor(model => model.PHONE)</td>
+                <td>@Html.DisplayFor(model => model.PHONE)</td>
+            </tr>
+            <tr>
+                <td class="form_label">@Html.LabelFor(model => model.PhotoURL)</td>
+                <td>
+                    @if (!String.IsNullOrEmpty(Model.PhotoURL))
+                    {
+                        <img src="@Model.PhotoURL" width=200 style="max-height:195px;" />
+                    }
+                </td>
+            </tr>
+            <tr>
+                <td class="form_label">@Html.LabelFor(model => model.PhotoURLLink)</td>
+                <td>@Html.DisplayFor(model => model.PhotoURLLink)</td>
+            </tr>
+            <tr>
+                <td class="form_label">@Html.LabelFor(model => model.BannerServicesURL)</td>
+                <td>
+                    @if (!String.IsNullOrEmpty(Model.BannerServicesURL))
+                    {
+                        <img src="@Model.BannerServicesURL" style="max-width: 200px" />
+                    }
+                </td>
+            </tr>
+            <tr>
+                <td class="form_label">@Html.LabelFor(model => model.HAS_TWITTER_AUTH)</td>
+                <td>@Html.DisplayFor(model => model.HAS_TWITTER_AUTH)</td>
+            </tr>
+            <tr>
+                <th class="form_label">@Html.LabelFor(model => model.TWITTER_KEY)</th>
+                <td>@Html.DisplayFor(model => model.TWITTER_KEY)</td>
+            </tr>
+            <tr>
+                <td class="form_label">@Html.LabelFor(model => model.TWITTER_SECRET)</td>
+                <td>@Html.DisplayFor(model => model.TWITTER_SECRET)</td>
+            </tr>
+            <tr>
+                <td class="form_label">@Html.LabelFor(model => model.HAS_FACEBOOK_AUTH)</td>
+                <td>@Html.DisplayFor(model => model.HAS_FACEBOOK_AUTH)</td>
+            </tr>
+            <tr>
+                <td class="form_label">@Html.LabelFor(model => model.FACEBOOK_ID)</td>
+                <td>@Html.DisplayFor(model => model.FACEBOOK_ID)</td>
+            </tr>
+            <tr>
+                <td class="form_label">@Html.LabelFor(model => model.FACEBOOK_SECRET)</td>
+                <td>@Html.DisplayFor(model => model.FACEBOOK_SECRET)</td>
+            </tr>
+            <tr>
+                <td class="form_label">@Html.LabelFor(model => model.HAS_GOOGLE_AUTH)</td>
+                <td>@Html.DisplayFor(model => model.HAS_GOOGLE_AUTH)</td>
+            </tr>
+            <tr>
+                <td class="form_label">@Html.LabelFor(model => model.GOOGLE_ID)</td>
+                <td>@Html.DisplayFor(model => model.GOOGLE_ID)</td>
+            </tr>
+            <tr>
+                <td class="form_label">@Html.LabelFor(model => model.GOOGLE_SECRET)</td>
+                <td>@Html.DisplayFor(model => model.GOOGLE_SECRET)</td>
+            </tr>
+            <tr>
+                <td class="form_label">@Html.LabelFor(model => model.HAS_YAHOO_AUTH)</td>
+                <td>@Html.DisplayFor(model => model.HAS_YAHOO_AUTH)</td>
+            </tr>
+            <tr>
+                <td class="form_label">@Html.LabelFor(model => model.HAS_MICROSOFT_AUTH)</td>
+                <td>@Html.DisplayFor(model => model.HAS_MICROSOFT_AUTH)</td>
+            </tr>
+            <tr>
+                <td class="form_label">@Html.LabelFor(model => model.MICROSOFT_ID)</td>
+                <td>@Html.DisplayFor(model => model.MICROSOFT_ID)</td>
+            </tr>
+            <tr>
+                <td class="form_label">@Html.LabelFor(model => model.MICROSOFT_SECRET)</td>
+                <td>@Html.DisplayFor(model => model.MICROSOFT_SECRET)</td>
+            </tr>
+            <tr>
+                <td class="form_label">@Html.LabelFor(model => model.HAS_LINKEDIN_AUTH)</td>
+                <td>@Html.DisplayFor(model => model.HAS_LINKEDIN_AUTH)</td>
+            </tr>
+            <tr>
+                <td class="form_label">@Html.LabelFor(model => model.LINKEDIN_KEY)</td>
+                <td>@Html.DisplayFor(model => model.LINKEDIN_KEY)</td>
+            </tr>
+            <tr>
+                <td class="form_label">@Html.LabelFor(model => model.LINKEDIN_SECRET)</td>
+                <td>@Html.DisplayFor(model => model.LINKEDIN_SECRET)</td>
+            </tr>
+
+            <tr>
+                <td class="form_label">@Html.LabelFor(model => model.HAS_RECAPTCHA)</td>
+                <td>@Html.DisplayFor(model => model.HAS_RECAPTCHA)</td>
+            </tr>
+            <tr>
+                <td class="form_label">@Html.LabelFor(model => model.RECAPTCHA_PUBLIC_KEY)</td>
+                <td>@Html.DisplayFor(model => model.RECAPTCHA_PUBLIC_KEY)</td>
+            </tr>
+            <tr>
+                <td class="form_label">@Html.LabelFor(model => model.RECAPTCHA_PRIVATE_KEY)</td>
+                <td>@Html.DisplayFor(model => model.RECAPTCHA_PRIVATE_KEY)</td>
+            </tr>
+
+            <tr>
+                <td class="form_label">@Html.LabelFor(model => model.GOOGLE_MAPS_KEY)</td>
+                <td>@Html.DisplayFor(model => model.GOOGLE_MAPS_KEY)</td>
+            </tr>
+            <tr>
+                <td class="form_label">@Html.LabelFor(model => model.HAS_AD_AUTH)</td>
+                <td>@Html.DisplayFor(model => model.HAS_AD_AUTH)</td>
+            </tr>
+            <tr>
+                <td class="form_label">@Html.LabelFor(model => model.AD_DOMAIN_NAME)</td>
+                <td>@Html.DisplayFor(model => model.AD_DOMAIN_NAME)</td>
+            </tr>
+            <tr>
+                <td class="form_label">@Html.LabelFor(model => model.AD_CONTAINER)</td>
+                <td>@Html.DisplayFor(model => model.AD_CONTAINER)</td>
+            </tr>
+            <tr>
+                <td class="form_label">@Html.LabelFor(model => model.AD_CONTEXT_OPTIONS)</td>
+                <td>@Html.DisplayFor(model => model.AD_CONTEXT_OPTIONS)</td>
+            </tr>
+            <tr>
+                <td class="form_label">@Html.LabelFor(model => model.AD_STORE_USERNAME)</td>
+                <td>@Html.DisplayFor(model => model.AD_STORE_USERNAME)</td>
+            </tr>
+            <tr>
+                <td class="form_label">@Html.LabelFor(model => model.AD_STORE_PASSWORD)</td>
+                <td>@*@Html.DisplayFor(model => model.AD_STORE_PASSWORD)*@</td>
+            </tr>
+            <tr>
+                <td class="form_label">@Html.LabelFor(model => model.ShowPublicAttachedDocuments)</td>
+                <td>@Html.DisplayFor(model => model.ShowPublicAttachedDocuments)</td>
+            </tr>
+        </table>
+    </div>
+</div>
+<p>
+    <a href="@Url.Action("Edit")" class="btn btn-primary"><i class="fa fa-edit"></i> @Resources.General.Edit</a>
+</p>

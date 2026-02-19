@@ -1,0 +1,201 @@
+﻿@model Kontrax.InfoCenter.Portal.Models.UserProfile
+
+@{
+    ViewBag.Title = Resources.General.Edit;
+}
+
+@section featured {
+    <section class="featured">
+        <div class="content-wrapper">
+            <hgroup class="title">
+                <h1>@ViewBag.Title</h1>
+            </hgroup>
+        </div>
+    </section>
+}
+
+<script>
+        function changePassword()  {
+
+                $.getJSON('@Url.Action("ChangePassword")',
+                    { UserName: '@Model.UserName', newPassword: $("#newPassword").val() },
+                    function (data) {
+                        if (data) {
+                            toastr.success("@ViewRes.Account.Edit.PasswordChanged");
+                        }
+                        else {
+                            toastr.error("@ViewRes.Account.Edit.PasswordNotChanged");
+                        }
+                    }
+            );
+                $("#dialogChangePassword").modal('hide');
+        }
+
+    $(function () {
+        $("#AccountRoles").msDropdown({ enableCheckbox: true });
+
+        $("#panelChangePassword").toggle(!$("#IsDomainUser").is(":checked"));
+        $("#IsDomainUser").click(function () {
+            $("#panelChangePassword").toggle(!$("#IsDomainUser").is(":checked"));
+        });
+
+        $("#btnChangePassword").click(function (event) {
+            $("#dialogChangePassword").modal({ show: true });
+        event.preventDefault();
+    });
+
+    });
+
+
+</script>
+
+<div class="modal fade" id="dialogChangePassword" tabindex="-1" role="dialog" aria-labelledby="myModalLabel">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title" id="myModalLabel">@ViewRes.Account.Edit.ChangePassword</h4>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <div class="control-label">@ViewRes.Account.Edit.NewPassword</div>
+                    <div>
+                        <input type="password" id="newPassword" />
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" id="changePassword" onclick="changePassword()" data-dismiss="modal">Промени</button>
+                <button type="button" class="btn btn-default" data-dismiss="modal">Затвори</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<p>
+    <a href="@Url.Action("Index")" class="btn btn-default"><i class="fa fa-backward"></i> @Resources.General.Back</a>
+</p>
+
+@using (Html.BeginForm())
+{
+    @Html.ValidationSummary(true)
+
+    <div class="panel panel-info">
+        <div class="panel-heading">
+            <div class="panel-title">@ViewRes.Account.Edit.Title</div>
+        </div>
+
+        <div class="panel-body">
+            <div class="form-horizontal">
+                <div class="form-group">
+                    <div class="col-md-2 control-label">
+                        Роли
+                    </div>
+                    <div class="col-md-10">
+                        @Html.DropDownList("AccountRoles", (IEnumerable<SelectListItem>)ViewData["UserRoles"], new { multiple = "multiple" })
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="col-md-2 control-label">
+                        @Html.LabelFor(model => model.IsDisabled)
+                    </div>
+                    <div class="col-md-10">
+                        @Html.EditorFor(model => model.IsDisabled, new { htmlAttributes = new { @class = "form-control" } })
+                        @Html.ValidationMessageFor(model => model.IsDisabled)
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="col-md-2 control-label">
+                        @Html.LabelFor(model => model.IsDomainUser)
+                    </div>
+                    <div class="col-md-10">
+                        @Html.EditorFor(model => model.IsDomainUser, new { htmlAttributes = new { @class = "form-control" } })
+                        @Html.ValidationMessageFor(model => model.IsDomainUser)
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="col-md-2 control-label">
+                        @Html.LabelFor(model => model.UserName)
+                    </div>
+                    <div class="col-md-10">
+                        @Html.DisplayFor(model => model.UserName)
+                        @Html.ValidationMessageFor(model => model.UserName)
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="col-md-2 control-label">
+                        @Html.LabelFor(model => model.FullName)
+                    </div>
+                    <div class="col-md-10">
+                        @Html.EditorFor(model => model.FullName, new { htmlAttributes = new { @class = "form-control" } })
+                        @Html.ValidationMessageFor(model => model.FullName)
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="col-md-2 control-label">
+                        @Html.LabelFor(model => model.Email)
+                    </div>
+                    <div class="col-md-10">
+                        @Html.EditorFor(model => model.Email, new { htmlAttributes = new { @class = "form-control" } })
+                        @Html.ValidationMessageFor(model => model.Email)
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="col-md-2 control-label">
+                        @Html.LabelFor(model => model.Notification)
+                    </div>
+                    <div class="col-md-10">
+                        @Html.EditorFor(model => model.Notification, new { htmlAttributes = new { @class = "form-control" } })
+                        @Html.ValidationMessageFor(model => model.Notification)
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="col-md-2 control-label">
+                        @Html.LabelFor(model => model.PIN)
+                    </div>
+                    <div class="col-md-10">
+                        @Html.EditorFor(model => model.PIN, new { htmlAttributes = new { @class = "form-control" } })
+                        @Html.ValidationMessageFor(model => model.PIN)
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="col-md-2 control-label">
+                        Район
+                    </div>
+                    <div class="col-md-6">
+                        @Html.DropDownListFor(model => model.DistrictId, (IEnumerable<SelectListItem>)ViewData["Districts"], "Изберете", new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.DistrictId)
+                        <p class="help-block">
+                            Информацията за район се взима под внимание само за роля District
+                        </p>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="col-md-2 control-label">
+                        Възможност да добавя отговори
+                    </div>
+                    <div class="col-md-6">
+                        @Html.EditorFor(model => model.IsAllowedAddAnswers, new { htmlAttributes = new { @class = "form-control" } })
+                        @Html.ValidationMessageFor(model => model.IsAllowedAddAnswers)
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <div class="col-md-10 col-md-offset-2">
+                        <div id="panelChangePassword">
+                            <button class="btn btn-default" id="btnChangePassword"><i class="fa fa-edit"></i> @ViewRes.Account.Edit.ChangePassword</button>
+                        </div>
+                    </div>
+                </div>
+                @Html.HiddenFor(model => model.UserId)
+            </div>
+            <p>
+                <input type="submit" value="@Resources.General.Save" class="btn btn-primary" />
+            </p>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+}

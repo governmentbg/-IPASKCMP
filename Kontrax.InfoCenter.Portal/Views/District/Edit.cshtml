@@ -1,0 +1,394 @@
+﻿@*@model Kontrax.InfoCenter.DAL.DISTRICT*@
+@model Kontrax.InfoCenter.Portal.Models.District
+
+@{
+    ViewBag.Title = ViewRes.District.Edit.Title;
+}
+
+@section featured {
+    <section class="featured">
+        <div class="content-wrapper">
+            <hgroup class="title">
+                <h1>@ViewBag.Title</h1>
+            </hgroup>
+        </div>
+    </section>
+}
+
+<style type="text/css">
+    #Wrapper {
+        width: 90%;
+    }
+
+    #map-canvas {
+        height: 500px
+    }
+</style>
+<script type="text/javascript" src="@Url.Content("~/Scripts/knockout-3.4.2.js")"></script>
+<script type="text/javascript"
+        src="@Kontrax.InfoCenter.Portal.SystemSettings.GoogleMapsURL">
+</script>
+<!--[if lte IE 9 ]>
+    <script src="@Url.Content("~/Scripts/tinymce.4.5.8/tinymce.min.js")"></script>
+<![endif]-->
+@if (Request.UserAgent.Contains("MSIE 10.0"))
+{
+    <script src="@Url.Content("~/Scripts/tinymce.4.5.8/tinymce.min.js")"></script>
+}
+else
+{
+    <!--[if !IE]><!-->
+    <script src="~/Scripts/tinymce/tinymce.min.js"></script>
+    <!--<![endif]-->
+}
+
+<script type="text/javascript">
+
+        function District() {
+            var self = this;
+
+            self.area = ko.observable();
+            self.borders = ko.observable();
+            self.markers = ko.observableArray([]);
+            self.savePoints = function () {
+                var path = [];
+                $.map(self.markers(), function (val, i) {
+                    path.push(val.getPosition().toUrlValue(13));
+                });
+                $("#POINTS").val(ko.toJSON(path));
+                return false;
+            }
+
+            self.removePoint = function (marker) {
+                ko.utils.arrayRemoveItem(self.markers(), marker);
+                DrawPolyLine();
+                marker.setMap(null);
+            }
+
+            self.showPolygon = function () {
+                DrawPolygon();
+                self.area(google.maps.geometry.spherical.computeArea(district.getPath()));
+                self.borders(google.maps.geometry.spherical.computeLength(district.getPath()));
+            }
+
+            self.submit = function () {
+                self.savePoints();
+                return true;
+            }
+
+            self.toggle = function () {
+                $("#additional").toggle();
+            }
+
+            self.update = function () {
+                var parsed = JSON.parse($("#POINTS").val());
+
+                $.each(self.markers(), function (index, marker) {
+                    marker.setMap(null);
+                });
+                vm.markers.removeAll();
+                $.each(parsed, function (index, point) {
+                    var coordinates = point.split(",");
+                    placeMarker(new google.maps.LatLng(coordinates[0], coordinates[1]));
+                });
+                DrawPolyLine();
+            }
+        }
+
+        var vm = new District();
+
+        var markers = [];
+        var marker;
+        var map;
+        var district;
+
+        function DrawPolygon() {
+
+            if (district != null) {
+                district.setMap(null);
+            }
+            var path = [];
+            $.map(vm.markers(), function (val, i) {
+                path.push(val.getPosition());
+            });
+
+            district = new google.maps.Polygon({
+                path: path,
+                strokeColor: '#FF0000',
+                strokeWeight: 2,
+                strokeOpacity: 0.8,
+                fillColor: '#FF0000',
+                fillOpacity: 0.35
+            });
+
+            district.setMap(map);
+        }
+        function DrawPolyLine() {
+
+            if (district != null) {
+                district.setMap(null);
+            }
+            if (vm.markers().length > 0) {
+                var path = [];
+                $.map(vm.markers(), function (val, i) {
+                    path.push(val.getPosition());
+                });
+
+                path.push(vm.markers()[0].getPosition());
+
+                district = new google.maps.Polyline({
+                    path: path,
+                    strokeColor: '#FF0000',
+                    strokeWeight: 2,
+                    strokeOpacity: 0.8,
+                    geodesic: true
+                });
+
+                district.setMap(map);
+            }
+
+        }
+
+        function placeInsideMarker(location) {
+            var marker = new google.maps.Marker({
+                position: location,
+                draggable: true,
+                animation: google.maps.Animation.DROP,
+                map: map
+            });
+
+            google.maps.event.addListener(marker, 'rightclick', function () {
+                $("#markerDialog")
+                    .html("@ViewRes.District.Edit.ChooseWhatToDo" + marker.getPosition().toUrlValue(13))
+                    .dialog({
+                    resizable: false,
+                    height: 200,
+                    modal: true,
+                    buttons: {
+                        "@ViewRes.District.Edit.Remove": function () {
+                            vm.removePoint(marker);
+                            $(this).dialog("close");
+                        },
+                        "@ViewRes.District.Edit.Add": function () {
+                            var new_marker = placeInsideMarker(marker.getPosition());
+                            var index = vm.markers().indexOf(marker);
+                            vm.markers().splice(index, 0, new_marker);
+                            DrawPolyLine();
+                            $(this).dialog("close");
+                        },
+                        "@ViewRes.District.Edit.Cancel": function () {
+                            $(this).dialog("close");
+                        }
+                    }
+                });
+            });
+            google.maps.event.addListener(marker, 'drag', DrawPolyLine);
+            return marker;
+        }
+
+
+        function placeMarker(location) {
+            var marker = placeInsideMarker(location);
+
+            vm.markers().push(marker);
+            DrawPolyLine();
+        }
+
+        google.maps.Map.prototype.clearOverlays = function () {
+            for (var i = 0; i < vm.markers().length; i++) {
+                vm.markers()[i].setMap(null);
+            }
+            vm.markers([]);
+            DrawPolyLine();
+        }
+
+        $(function () {
+            ko.applyBindings(vm);
+            //google.maps.visualRefresh = true;
+
+            initialize();
+            $('#btnReset').click(function (event) {
+                event.preventDefault();
+                map.clearOverlays();
+                vm.area(0);
+            });
+
+            $.getJSON('@Url.Action("GetPoints")', { district: "@Model.ID" }, function (points) {
+
+                $.each(points, function (index, point) {
+                    placeMarker(new google.maps.LatLng( point.Lat, point.Lng));
+                });
+
+            });
+
+        });
+
+        function initialize() {
+
+            var mapOptions = {
+                center: sofia,
+                zoom: 12,
+                mapTypeId: google.maps.MapTypeId.ROADMAP,
+                styles: googleMapsStyles
+            };
+            map = new google.maps.Map(document.getElementById("map-canvas"),
+                mapOptions);
+
+
+            google.maps.event.addListener(map, 'click', function (event) {
+                placeMarker(event.latLng);
+              });
+
+            var strictBounds = new google.maps.LatLngBounds(
+              new google.maps.LatLng(42.4, 23.0),
+              new google.maps.LatLng(42.9, 23.7)
+            );
+        }
+
+</script>
+
+<div id="Wrapper">
+
+    <div id="markerDialog" title="Маркер" style="display:none">
+        Изберете какво да направите с текущия маркер
+    </div>
+
+    @using (Html.BeginForm("Edit", "District", FormMethod.Post, new { @data_bind = "submit: submit", enctype = "multipart/form-data" }))
+    {
+        @Html.AntiForgeryToken()
+        @Html.ValidationSummary(true)
+
+        <p>@Html.ActionLink(ViewRes.District.Edit.BackToList, "Index", null, new { @class = "list" })</p>
+
+        <div class="panel panel-info">
+            <div class="panel-heading">
+                <div class="panel-title">@ViewRes.District.Edit.SubTitle</div>
+            </div>
+            <div class="panel-body">
+                @Html.HiddenFor(model => model.ID)
+                <div class="form-horizontal">
+                    <div class="form-group">
+                        <div class="col-md-2">
+                            @Html.LabelFor(model => model.Name)
+                        </div>
+                        <div class="col-md-10">
+                            @Html.EditorFor(model => model.Name, new { htmlattributes = new { @class = "form-control" } })
+                            @Html.LocalizationFor(model => model.Name, Model.ID)
+                            @Html.ValidationMessageFor(model => model.Name)
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <div class="col-md-2">
+                            @Html.LabelFor(model => model.LocalizedName)
+                        </div>
+                        <div class="col-md-10">
+                            @Html.DisplayFor(model => model.LocalizedName)
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <div class="col-md-2">
+                            @Html.LabelFor(model => model.Effective)
+                        </div>
+                        <div class="col-md-10">
+                            @Html.EditorFor(model => model.Effective, new { htmlattributes = new { @class = "form-control" } })
+                            @Html.ValidationMessageFor(model => model.Effective)
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <div class="col-md-2">
+                            @Html.LabelFor(model => model.Code)
+                        </div>
+                        <div class="col-md-10">
+                            @Html.EditorFor(model => model.Code, new { htmlattributes = new { @class = "form-control" } })
+                            @Html.ValidationMessageFor(model => model.Code)
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <div class="col-md-2">
+                            @Html.LabelFor(model => model.Address)
+                        </div>
+                        <div class="col-md-10">
+                            @Html.EditorFor(model => model.Address, new { htmlattributes = new { @class = "form-control" } })
+                            @Html.ValidationMessageFor(model => model.Address)
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <div class="col-md-2">
+                            @Html.LabelFor(model => model.Zip)
+                        </div>
+                        <div class="col-md-10">
+                            @Html.EditorFor(model => model.Zip, new { htmlattributes = new { @class = "form-control" } })
+                            @Html.ValidationMessageFor(model => model.Zip)
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <div class="col-md-2">
+                            @Html.LabelFor(model => model.DistrictTypeId)
+                        </div>
+                        <div class="col-md-10">
+                            @Html.DropDownList("DistrictTypeId")
+                            @Html.ValidationMessageFor(model => model.DistrictTypeId)
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <div>
+                            <a href="#" data-bind="click: toggle">@ViewRes.District.Edit.AdditionalSettings</a>
+                            <div id="additional" style="display:none; padding-top:10px">
+                                <div>
+                                    <button id="btnShow" class="btn btn-default" data-bind="click: savePoints">@ViewRes.District.Edit.Nodes</button>
+                                    <button id="btnUpdate" class="btn btn-default" data-bind="click: update">@ViewRes.District.Edit.Refresh</button>
+                                </div>
+                                <textarea style="width:100%; height: 200px" name="POINTS" id="POINTS"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <p>
+                    <input type="submit" class="btn btn-primary" value="@ViewRes.District.Edit.Save" />
+                </p>
+            </div>
+        </div>
+
+    }
+
+    <div class="panel panel-info">
+        <div class="panel-heading">
+            <div class="panel-title">@ViewRes.District.Edit.Location</div>
+        </div>
+        <div class="panel-body">
+            <div id="map">
+                <div id="buttons">
+                    <button id="btnReset">@ViewRes.District.Edit.Clear</button>
+                    <button id="btnPolygon" data-bind="click: showPolygon">@ViewRes.District.Edit.Show</button>
+                </div>
+                <div id="Info">
+                    <table>
+                        <tr>
+                            <th>@ViewRes.District.Edit.CalculatedArea</th>
+                            <td><span data-bind="text: area"></span>m<sup>2</sup></td>
+                        </tr>
+                        <tr>
+                            <th>@ViewRes.District.Edit.BorderLength</th>
+                            <td><span data-bind="text: borders"></span>m</td>
+                        </tr>
+
+                    </table>
+
+                </div>
+                <div id="map-canvas"></div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    $(function () {
+        $(".list").button({ text: true, icons: { primary: "ui-icon-home" } });
+        $(".localization").button({ text: false, icons: { primary: "ui-icon-flag" } });
+    });
+</script>
+
+@section Scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+}

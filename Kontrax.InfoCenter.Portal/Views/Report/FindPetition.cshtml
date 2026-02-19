@@ -1,0 +1,399 @@
+﻿@model Kontrax.InfoCenter.Portal.Models.PetitionSearchModel
+
+@{
+    ViewBag.Title = ViewRes.Petition.Create.SearchTitle;
+}
+
+<script type="text/javascript" src="@Url.Content("~/Scripts/knockout-3.4.2.js")"></script>
+
+<script type="text/javascript">
+    function searchPetitions() {
+        $("#signals").jqGrid({
+            url: '@Url.Action("FindPetitionJson")',
+            datatype: 'json',
+            mtype: 'POST',
+            jsonReader: { repeatitems: false, id: "ID" },
+            colModel: [{ name: 'ID', label: 'Номер', formatter: 'integer', formatoptions: { thousandsSeparator: "" }, sortable: true },
+                        { name: 'TIMESTAMP', label: 'Време на подаване', formatter: 'date', formatoptions: { srcformat: 'U', newformat: 'd.m.Y h:i' }, sortable: true, sorttype: 'date', width: 65 },
+                        {
+                            name: 'PROBLEM',
+                            label: 'Проблем',
+                            formatter: function (cellvalue, options, rowObject) {
+                                return "<strong>" + rowObject.CATEGORY + "</strong> " + rowObject.SCRIPT;
+                            }
+                        },
+                        { name: 'NAME', label: '@Kontrax.InfoCenter.DAL.Resources.Signal.ShortDescription', formatter: 'showlink', formatoptions: { baseLinkUrl: '@Url.Action("Details", "Petition")', showAction: '', target: '_blank' }, sortable: true },
+                        {
+                            name: 'ADDRESS',
+                            label: '@ViewRes.Petition.Create.Address',
+                            formatter: function (cellvalue, options, rowObject) {
+                                return (rowObject.CITY == null ? rowObject.DISTRICT : rowObject.CITY) + ", " +
+                                       (rowObject.NEIGHBOURHOOD == null ? "" : rowObject.NEIGHBOURHOOD + ", ") +
+                                       (rowObject.RESIDENTIAL_DISTRICT == null ? "" : rowObject.RESIDENTIAL_DISTRICT + ", ") +
+                                       (rowObject.STREET == null ? "" : rowObject.STREET + " ") +
+                                       (rowObject.STREET_NO == null ? "" : '@Kontrax.InfoCenter.DAL.Resources.Signal.StreetNo' + " " + rowObject.STREET_NO + " ") +
+                                       (rowObject.BUILDING_NO == null ? "" : '@Kontrax.InfoCenter.DAL.Resources.Signal.BuildingNumber' + " " + rowObject.BUILDING_NO + ", ") +
+                                       (rowObject.ENTRANCE == null ? "" : '@Kontrax.InfoCenter.DAL.Resources.Signal.Entrance' + " " + rowObject.ENTRANCE + " ") +
+                                       (rowObject.FLOOR == null ? "" : '@Kontrax.InfoCenter.DAL.Resources.Signal.Floor' + " " + rowObject.FLOOR + " ") +
+                                       (rowObject.APARTMENT == null ? "" : '@Kontrax.InfoCenter.DAL.Resources.Signal.Apartment' + " " + rowObject.APARTMENT);
+                            },
+                            sortable: true
+                        },
+                        { name: 'STATUS', label: '@Kontrax.InfoCenter.DAL.Resources.Signal.Status', sortable: true, width: 80 }],
+            postData: { model: JSON.stringify(new SearchModel()) },
+            pager: "#gridpager",
+            height: 'auto',
+            rowNum: 15,
+            rowList: [15, 30, 50],
+            toppager: true,
+            viewrecords: true,
+            srinkToFit: true,
+            autowidth: true,
+            guiStyle: "bootstrap",
+            iconSet: "fontAwesome"
+        });
+        $("#signals").jqGrid('navGrid', '#gridpager', { edit: false, add: false, del: false, search: false, view: false });
+        $("#signals").jqGrid("setGridParam", { page: 1, postData: { model: JSON.stringify(new SearchModel()) } }).trigger("reloadGrid");
+    }
+
+    function District() {
+        var self = this;
+
+        self.area = ko.observable();
+        self.borders = ko.observable();
+        self.markers = ko.observableArray([]);
+
+        self.showPolygon = function () {
+            DrawPolygon();
+            self.area(google.maps.geometry.spherical.computeArea(district.getPath()));
+            self.borders(google.maps.geometry.spherical.computeLength(district.getPath()));
+        }
+    }
+
+    var vm = new District();
+
+    var district;
+    var signals = [];
+    var currentInfoWindow;
+
+    function SearchModel() {
+        this.StartDate = $("#StartDate").val();
+        this.EndDate = $("#EndDate").val();
+        this.CategoryID = $("#CategoryID").val();
+        this.Location = $("#Location").val();
+        this.StatusID = $("#StatusID").val();
+        this.AnswerStatusID = $("#AnswerStatusID").val();
+        this.LocationID = $("#LocationID").val();
+        this.Distance = $("#Distance").val();
+        this.DistrictID = $("#DistrictID").val();
+        this.ScriptID = $("#Script").val();
+        this.TownID = $("#TownID").val();
+        this.ID = $("#ID").val();
+        this.DocumentManagementID = $("#DocumentManagementID").val();
+        this.Name = $("#Name").val();
+        this.SubmitterName = $("#SubmitterName").val();
+        this.SubmitterEmail = $("#SubmitterEmail").val();
+        this.SubmitterPhone = $("#SubmitterPhone").val();
+
+        this.AnswerChangeBy = $("#AnswerChangeBy").val();
+        this.AnswerDateFrom = $("#AnswerDateFrom").val();
+        this.AnswerDateTo = $("#AnswerDateTo").val();
+
+        this.HistoryChangeBy = $("#HistoryChangeBy").val();
+        this.HistoryStateID = $("#HistoryStateID").val();
+        this.HistoryDateFrom = $("#HistoryDateFrom").val();
+        this.HistoryDateTo = $("#HistoryDateTo").val();
+
+        this.SearchBy = "ALL";
+    }
+
+    function infoCallback(infowindow, marker) {
+        return function () {
+            if (currentInfoWindow != null) {
+                currentInfoWindow.close();
+            }
+            currentInfoWindow = infowindow;
+            infowindow.open(map, marker);
+        };
+    }
+
+    $(function () {
+        $("#searchAccordion").accordion({ heightStyle: "content" });
+
+        $('#searchAccordion').keypress(function (e) {
+            if (e.keyCode == 13)
+                $("#submitSearch").click();
+        });
+
+        $("#searchAccordion").on("accordionactivate", function (event, ui) {
+            var index = $("#searchAccordion").accordion("option", "active");
+            if (index == 1) {
+                $("#DistrictID").val("");
+                $("#ID").val("");
+                $("#DocumentManagementID").val("");
+            }
+        });
+
+        ko.applyBindings(vm);
+
+        $("#StartDate").datepicker('option', 'numberOfMonths', 3);
+        $("#StartDate").datepicker('option', 'onClose', function (selectedDate) {
+            $("#EndDate").datepicker("option", "minDate", selectedDate);
+        });
+
+        $("#EndDate").datepicker('option', 'numberOfMonths', 3);
+        $("#EndDate").datepicker('option', 'onClose', function (selectedDate) {
+            $("#StartDate").datepicker("option", "maxDate", selectedDate);
+        });
+
+        $("#submitSearch").click(function () {
+            searchPetitions();
+            $("#model").val(JSON.stringify(new SearchModel()));
+            $("#export").show();
+        });
+
+        $("#CategoryID").change(function () {
+            var selected_category = $(this).val();
+
+            if (selected_category != null && selected_category.length > 0) {
+
+                $.getJSON('@Url.Action("GetScriptsForPetition")', { category: selected_category }, function (scripts) {
+                    var scriptsSelect = $('#Script');
+                    scriptsSelect.empty();
+                    scriptsSelect.append(
+                            $('<option/>')
+                                .attr('value', 0)
+                                .text('Всички')
+                        );
+                    $.each(scripts, function (index, script) {
+                        scriptsSelect.append(
+                            $('<option/>')
+                                .attr('value', script.ID)
+                                .text(script.Value)
+                        );
+                    });
+                    $("#Script").change();
+                });
+
+                $("#ScriptRow").show("slow");
+            }
+            else {
+                selected_category = 0;
+                $("#Script").empty();
+                $("#ScriptRow").hide("slow");
+            }
+        });
+
+        $("#CategoryID").change();
+
+        $("#Script").change(function () {
+            var selected_script = $("#Script").val();
+            $("#ScriptID").val(selected_script);
+        });
+
+        $(".new").button({ text: true });
+    });
+</script>
+
+
+<div id="dialog" title="Сигнал" style="display:none">
+    <div id="frame"></div>
+</div>
+
+
+@Html.ValidationSummary(true)
+<div style="width:100%;text-align: right;">@Html.ActionLink(ViewRes.Report.FindSignal.NewSearchButtonText, "FindPetition", null, new { @class = "new" }) </div>
+<div id="searchAccordion">
+    <h3>@ViewRes.Report.FindSignal.SearchByNumberTitle</h3>
+    <div class="form-horizontal">
+        @Html.LabelFor(model => model.ID, new { @class = "inline col-md-2" })
+        <div class="col-md-4">
+            @Html.TextBoxFor(model => model.ID, new { @class = "form-control" })
+            @Html.ValidationMessageFor(model => model.ID)
+        </div>
+
+        @Html.LabelFor(model => model.DocumentManagementID, new { @class = "control-label col-md-2" })
+        <div class="col-md-4">
+            @Html.TextBoxFor(model => model.DocumentManagementID, new { @class = "form-control" })
+            @Html.ValidationMessageFor(model => model.DocumentManagementID)
+        </div>
+
+    </div>
+    <h3>@ViewRes.Report.FindSignal.SearchByparameterTitle</h3>
+    <div id="tabMap" style="padding:0.5em">
+        <div class="panel panel-info">
+            <div class="panel-heading">
+                <div class="panel-title">@ViewRes.Report.FindSignal.SearchParametersTitle</div>
+            </div>
+            <div class="panel-body">
+                <div class="form-horizontal">
+
+                    <div class="form-group">
+                        <div>
+                            <div class="float-left" style="margin-left:10px;margin-right:10px;">
+                                @Html.LabelFor(model => model.StartDate, new { @class = "inline" })
+                                @Html.EditorFor(model => model.StartDate)
+                                @Html.ValidationMessageFor(model => model.StartDate)
+                            </div>
+                            <div class="float-left" style="margin-left:10px;margin-right:10px;">
+                                @Html.LabelFor(model => model.EndDate, new { @class = "inline" })
+                                @Html.EditorFor(model => model.EndDate)
+                                @Html.ValidationMessageFor(model => model.EndDate)
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <div class="col-md-2 control-label">@Html.LabelFor(model => model.Name)</div>
+                        <div class="col-md-10">
+                            @Html.EditorFor(model => model.Name, new { htmlattributes = new { @class = "form-control" } })
+                            @Html.ValidationMessageFor(model => model.Name)
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <div class="col-md-2 control-label">@Html.LabelFor(model => model.SubmitterName)</div>
+                        <div class="col-md-10">
+                            @Html.EditorFor(model => model.SubmitterName, new { htmlattributes = new { @class = "form-control" } })
+                            @Html.ValidationMessageFor(model => model.SubmitterName)
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <div class="col-md-2 control-label">@Html.LabelFor(model => model.SubmitterPhone)</div>
+                        <div class="col-md-10">
+                            @Html.EditorFor(model => model.SubmitterPhone, new { htmlattributes = new { @class = "form-control" } })
+                            @Html.ValidationMessageFor(model => model.SubmitterPhone)
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <div class="col-md-2 control-label">@Html.LabelFor(model => model.SubmitterEmail)</div>
+                        <div class="col-md-10">
+                            @Html.EditorFor(model => model.SubmitterEmail, new { htmlattributes = new { @class = "form-control" } })
+                            @Html.ValidationMessageFor(model => model.SubmitterEmail)
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <div class="col-md-2 control-label">@Html.LabelFor(model => model.StatusID)</div>
+                        <div class="col-md-10">
+                            @Html.DropDownList("StatusID", (IEnumerable<SelectListItem>)ViewData["StatusID"], "Всички")
+                            @Html.ValidationMessageFor(model => model.StatusID)
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <div class="col-md-2 control-label">@Html.LabelFor(model => model.CategoryID)</div>
+                        <div class="col-md-10">
+                            @Html.DropDownList("CategoryID", (IEnumerable<SelectListItem>)ViewData["CategoryID"], "Всички")
+                            @Html.ValidationMessageFor(model => model.CategoryID)
+                        </div>
+                    </div>
+                    <div class="form-group" id="ScriptRow">
+                        <div class="col-md-2 control-label">
+                            @Html.LabelFor(model => model.ScriptID)
+                        </div>
+                        <div class="col-md-10">
+                            <select id="Script" style="width: 300px;" class="form-control"></select>
+                            <div style="display:none">
+                                @Html.TextBoxFor(model => model.ScriptID)
+                            </div>
+                            @Html.ValidationMessageFor(model => model.ScriptID)
+                        </div>
+                    </div>
+                    <div>
+                        <h4>Отговори</h4>
+                    </div>
+                    <div class="form-group">
+                        <div>
+                            <div class="float-left" style="margin-left:10px;margin-right:10px;">
+                                @Html.LabelFor(model => model.AnswerDateFrom, new { @class = "inline" })
+                                @Html.EditorFor(model => model.AnswerDateFrom)
+                                @Html.ValidationMessageFor(model => model.AnswerDateFrom)
+                            </div>
+                            <div class="float-left" style="margin-left:10px;margin-right:10px;">
+                                @Html.LabelFor(model => model.AnswerDateTo, new { @class = "inline" })
+                                @Html.EditorFor(model => model.AnswerDateTo)
+                                @Html.ValidationMessageFor(model => model.AnswerDateTo)
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <div class="col-md-2 control-label">@Html.LabelFor(model => model.AnswerChangeBy)</div>
+                        <div class="col-md-10">
+                            @Html.EditorFor(model => model.AnswerChangeBy, new { htmlattributes = new { @class = "form-control" } })
+                            @Html.ValidationMessageFor(model => model.AnswerChangeBy)
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <div class="col-md-2 control-label">@Html.LabelFor(model => model.AnswerStatusID)</div>
+                        <div class="col-md-10">
+                            @Html.DropDownList("AnswerStatusID", (IEnumerable<SelectListItem>)ViewData["AnswerStatusID"], "Всички", htmlAttributes: new { @class = "form-control" })
+                            @Html.ValidationMessageFor(model => model.AnswerStatusID)
+                        </div>
+                    </div>
+                    <div>
+                        <h4>История</h4>
+                    </div>
+                    <div class="form-group">
+                        <div>
+                            <div class="float-left" style="margin-left:10px;margin-right:10px;">
+                                @Html.LabelFor(model => model.HistoryDateFrom, new { @class = "inline" })
+                                @Html.EditorFor(model => model.HistoryDateFrom)
+                                @Html.ValidationMessageFor(model => model.HistoryDateFrom)
+                            </div>
+                            <div class="float-left" style="margin-left:10px;margin-right:10px;">
+                                @Html.LabelFor(model => model.HistoryDateTo, new { @class = "inline" })
+                                @Html.EditorFor(model => model.HistoryDateTo)
+                                @Html.ValidationMessageFor(model => model.HistoryDateTo)
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <div class="col-md-2 control-label">@Html.LabelFor(model => model.HistoryChangeBy)</div>
+                        <div class="col-md-10">
+                            @Html.EditorFor(model => model.HistoryChangeBy, new { htmlattributes = new { @class = "form-control" } })
+                            @Html.ValidationMessageFor(model => model.HistoryChangeBy)
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <div class="col-md-2 control-label">@Html.LabelFor(model => model.HistoryStateID)</div>
+                        <div class="col-md-10">
+                            @Html.DropDownList("HistoryStateID", (IEnumerable<SelectListItem>)ViewData["HistoryStateID"], "Всички")
+                            @Html.ValidationMessageFor(model => model.HistoryStateID)
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+<p>
+    <input type="submit" class="btn btn-primary" id="submitSearch" value="@ViewRes.Report.FindSignal.SearchSubmitButtonText">
+</p>
+
+
+<div id="results">
+    <table id="signals"></table>
+    <div id="gridpager"></div>
+</div>
+
+@using (Html.BeginForm("GetPetitionsExport", "Report"))
+{
+    <input type="hidden" name="model" id="model" />
+    <p>
+        <input type="image" id="export" title="@ViewRes.Report.FindSignal.Export" value="@ViewRes.Report.FindSignal.Export" src="~/Images/excel.png" style="width:32px; background: none; border: 0px; display:none" />
+    </p>
+}
+
+@section Scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+}
+
+@section featured {
+    <section class="featured">
+        <div class="content-wrapper">
+            <hgroup class="title">
+                <h1>@ViewBag.Title</h1>
+                <h2>@ViewRes.Petition.Create.SearchSubTitel</h2>
+            </hgroup>
+        </div>
+    </section>
+}
+

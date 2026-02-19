@@ -1,0 +1,258 @@
+﻿@model Kontrax.InfoCenter.Portal.Models.InfoRequestSearchModel
+
+@{
+    ViewBag.Title = ViewRes.InfoRequest.Search.Title;
+}
+
+<script type="text/javascript" src="@Url.Content("~/Scripts/knockout-3.4.2.js")"></script>
+<script type="text/javascript">
+    function searchInfoRequests() {
+        $("#infoRequest").jqGrid({
+            url: '@Url.Action("FindInfoRequestJson")',
+            datatype: 'json',
+            mtype: 'POST',
+            jsonReader: { repeatitems: false, id: "ID" },
+            colModel: [{ name: 'ID', label: 'Номер', formatter: 'integer', formatoptions: { thousandsSeparator: "" }, sortable: true, width: 50 },
+                        { name: 'TIMESTAMP', label: 'Време на подаване', formatter: 'date', formatoptions: { srcformat: 'U' }, sortable: true, sorttype: 'date', width: 65 },
+                        {
+                            name: 'PROBLEM',
+                            label: 'Проблем',
+                            formatter: function (cellvalue, options, rowObject) {
+                                return "<strong>" + rowObject.CATEGORY + "</strong> " + rowObject.SCRIPT;
+                            }
+                        },
+                        { name: 'NAME', label: '@Kontrax.InfoCenter.DAL.Resources.Signal.ShortDescription', formatter: 'showlink', formatoptions: { baseLinkUrl: '@Url.Action("Details", "InfoRequest")', showAction: '', target: '_blank' }, sortable: true },
+                        { name: 'STATUS', label: '@Kontrax.InfoCenter.DAL.Resources.Signal.Status', sortable: true, width: 80 }
+                        @*{ name: 'ADDRESS', label: '@Kontrax.InfoCenter.DAL.Resources.Signal.Address', sortable: true }*@],
+            postData: { model: JSON.stringify(new SearchModel()) },
+            pager: "#gridpager",
+            height: 'auto',
+            rowNum: 15,
+            toppager: true,
+            viewrecords: true,
+            srinkToFit: true,
+            autowidth: true,
+            guiStyle: "bootstrap",
+            iconSet: "fontAwesome"
+        });
+        $("#infoRequest").jqGrid('navGrid', '#gridpager', { edit: false, add: false, del: false, search: false, view: false });
+        $("#infoRequest").jqGrid("setGridParam", { page: 1, postData: { model: JSON.stringify(new SearchModel()) } }).trigger("reloadGrid");
+    }
+
+    $(function () {
+        $("#searchAccordion").accordion({ heightStyle: "content" });
+
+        $('#searchAccordion').keypress(function (e) {
+            if (e.keyCode == 13)
+                $("#submitSearch").click();
+        });
+
+        $("#searchAccordion").on("accordionactivate", function (event, ui) {
+            var index = $("#searchAccordion").accordion("option", "active");
+            if (index == 1) {
+                $("#ID").val("");
+            }
+        });
+
+        $("#submitSearch").click(function(){
+            searchInfoRequests()
+            $("#model").val(JSON.stringify(new SearchModel()));
+            $("#export").show();
+        });
+
+        $("#CategoryID").change(function () {
+            var selected_category = $(this).val();
+
+            if (selected_category != null && selected_category.length > 0) {
+
+                $.getJSON('@Url.Action("GetScriptsForIR")', { category: selected_category }, function (scripts) {
+                    var scriptsSelect = $('#Script');
+                    scriptsSelect.empty();
+                    scriptsSelect.append(
+                            $('<option/>')
+                                .attr('value', 0)
+                                .text('Всички')
+                        );
+                    $.each(scripts, function (index, script) {
+                        scriptsSelect.append(
+                            $('<option/>')
+                                .attr('value', script.ID)
+                                .text(script.Value)
+                        );
+                    });
+                    $("#Script").change();
+                });
+                $("#ScriptRow").show("slow");
+            }
+            else
+            {
+                selected_category = 0;
+                $("#Script").empty();
+                $("#ScriptRow").hide("slow");
+            }
+
+            $(".new").button({ text: true });
+        });
+
+        $("#CategoryID").change();
+
+        $("#Script").change(function () {
+            var selected_script = $("#Script").val();
+            $("#ScriptID").val(selected_script);
+        });
+    });
+
+    function SearchModel() {
+        this.StartDate = $("#StartDate").val();
+        this.EndDate = $("#EndDate").val();
+        this.CategoryID = $("#CategoryID").val();
+        this.StatusID = $("#StatusID").val();
+        this.ScriptID = $("#Script").val();
+        this.Name = $("#Name").val();
+        this.SubmitterName = $("#SubmitterName").val();
+        this.SubmitterEmail = $("#SubmitterEmail").val();
+        this.SubmitterPhone = $("#SubmitterPhone").val();
+        this.ID = $("#ID").val();
+
+        this.SearchBy = "ALL";
+    }
+</script>
+
+
+@Html.ValidationSummary(true)
+<div style="width:100%;text-align: right;">@Html.ActionLink("Ново търсене", "FindInfoRequest", null, new { @class = "new" }) </div>
+<div id="searchAccordion">
+    <h3>@ViewRes.Report.FindSignal.SearchByNumberTitle</h3>
+    <div class="form-horizontal">
+        <div class="form-group pull-left">
+            @Html.LabelFor(model => model.ID, new { @class = "control-label col-md-2" })
+            <div class="col-md-10">
+                @Html.TextBoxFor(model => model.ID, new { @class = "form-control" })
+                @Html.ValidationMessageFor(model => model.ID)
+            </div>
+        </div>
+    </div>
+    <h3>@ViewRes.Report.FindSignal.SearchByparameterTitle</h3>
+    <div id="tabMap" style="padding:0.5em">
+        <div class="panel panel-info">
+            <div class="panel-heading">
+                <div class="panel-title">Параметри на търсенето</div>
+            </div>
+            <div class="panel-body">
+                <div class="form-horizontal">
+                    <div class="form-group">
+                        <div class="col-md-2 control-label">
+                            @Html.LabelFor(model => model.StartDate, new { @class = "inline" })
+                        </div>
+                        <div class="col-md-4">
+                            @Html.EditorFor(model => model.StartDate)
+                            @Html.ValidationMessageFor(model => model.StartDate)
+                        </div>
+                        <div class="col-md-2 control-label">
+                            @Html.LabelFor(model => model.EndDate, new { @class = "inline" })
+                        </div>
+                        <div class="col-md-4">
+                            @Html.EditorFor(model => model.EndDate)
+                            @Html.ValidationMessageFor(model => model.EndDate)
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="col-md-2 control-label">@Html.LabelFor(model => model.Name)</div>
+                    <div class="col-md-10">
+                        @Html.EditorFor(model => model.Name, new { htmlattributes = new { @class = "form-control" } })
+                        @Html.ValidationMessageFor(model => model.Name)
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="col-md-2">@Html.LabelFor(model => model.SubmitterName)</div>
+                    <div class="col-md-10">
+                        @Html.EditorFor(model => model.SubmitterName, new { htmlattributes = new { @class = "form-control" } })
+                        @Html.ValidationMessageFor(model => model.SubmitterName)
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="col-md-2">@Html.LabelFor(model => model.SubmitterPhone)</div>
+                    <div class="col-md-10">
+                        @Html.EditorFor(model => model.SubmitterPhone, new { htmlattributes = new { @class = "form-control" } })
+                        @Html.ValidationMessageFor(model => model.SubmitterPhone)
+                    </div>
+                </div>
+                <div class="form-group clearfix">
+                    <div class="col-md-2 control-label">
+                        @Html.LabelFor(model => model.SubmitterEmail)
+                    </div>
+                    <div class="col-md-10">
+                        @Html.EditorFor(model => model.SubmitterEmail, new { htmlattributes = new { @class = "form-control" } })
+                        @Html.ValidationMessageFor(model => model.SubmitterEmail)
+                    </div>
+                </div>
+                <div class="form-group clearfix">
+                    <div class="col-md-2 control-label">
+                        @Html.LabelFor(model => model.StatusID, new { @class = "inline" })
+                    </div>
+                    <div class="col-md-10">
+                        @Html.DropDownList("StatusID", (IEnumerable<SelectListItem>)ViewData["StatusID"], "Всички", new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.StatusID)
+                    </div>
+                </div>
+                <div class="form-group clearfix">
+                    <div class="col-md-2 control-label">
+                        @Html.LabelFor(model => model.CategoryID, new { @class = "inline" })
+                    </div>
+                    <div class="col-md-10">
+                        @Html.DropDownList("CategoryID", (IEnumerable<SelectListItem>)ViewData["CategoryID"], "Всички", new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.CategoryID)
+                    </div>
+                </div>
+                <div id="ScriptRow" class="form-group">
+                    <div class="col-md-2 control-label">
+                        @Html.LabelFor(model => model.ScriptID, new { @class = "inline" })
+                    </div>
+                    <div class="col-md-10">
+                        <select id="Script" class="form-control"></select>
+                        <div style="display:none">
+                            @Html.TextBoxFor(model => model.ScriptID)
+                        </div>
+                        @Html.ValidationMessageFor(model => model.ScriptID)
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+<p>
+    <button id="submitSearch" class="btn btn-primary">Търсене</button>
+</p>
+
+
+<div id="results">
+    <table id="infoRequest"></table>
+    <div id="gridpager"></div>
+</div>
+
+@using (Html.BeginForm("GetIRExport", "Report"))
+{
+    <input type="hidden" name="model" id="model" />
+    <p>
+        <input type="image" id="export" title="@ViewRes.Report.FindSignal.Export" value="@ViewRes.Report.FindSignal.Export" src="~/Images/excel.png" style="width:32px; background: none; border: 0px; display:none" />
+    </p>
+}
+
+@section Scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+}
+
+@section featured {
+    <section class="featured">
+        <div class="content-wrapper">
+            <hgroup class="title">
+                <h1>@ViewBag.Title</h1>
+                <h2>@ViewRes.InfoRequest.Search.SubTitel</h2>
+            </hgroup>
+        </div>
+    </section>
+}

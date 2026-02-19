@@ -1,0 +1,1096 @@
+﻿@model Kontrax.InfoCenter.DAL.SIGNAL
+
+@{
+    ViewBag.Title = ViewRes.Signal.Edit.Title;
+}
+
+@section featured {
+    <section class="featured">
+        <div class="content-wrapper text-right">
+            <h3>@ViewRes.Signal.Details.Signal №@Model.ID/ @Html.DisplayFor(model => model.TIMESTAMP)</h3>
+            <h4>@Html.DisplayFor(model => model.CATEGORY.LocalizedName.VALUE) / <i>@Html.DisplayFor(model => model.SCRIPT.NAME)</i></h4>
+        </div>
+    </section>
+}
+
+<style type="text/css">
+    #map-canvas {
+        height: 500px;
+    }
+</style>
+<script type="text/javascript" src="@Url.Content("~/Scripts/knockout-3.4.2.js")"></script>
+
+<script type="text/javascript"
+        src="@Kontrax.InfoCenter.Portal.SystemSettings.GoogleMapsURL">
+</script>
+
+<!--[if lte IE 9 ]>
+    <script src="@Url.Content("~/Scripts/tinymce.4.5.8/tinymce.min.js")"></script>
+<![endif]-->
+@if (Request.UserAgent.Contains("MSIE 10.0"))
+{
+    <script src="@Url.Content("~/Scripts/tinymce.4.5.8/tinymce.min.js")"></script>
+}
+else
+{
+    <!--[if !IE]><!-->
+    <script src="~/Scripts/tinymce/tinymce.min.js"></script>
+    <!--<![endif]-->
+}
+<script type="text/javascript" src="@Url.Content("~/Scripts/ko_file.js")"></script>
+<script type="text/javascript" src="@Url.Content("~/Scripts/knockout-jqueryui.min.js")"></script>
+<style type="text/css">
+    img.thumb {
+        max-width: 100px;
+        max-height: 100px;
+    }
+</style>
+
+<script type="text/javascript">
+    var geocoder;
+    var marker;
+    var map;
+    var vm = new imageListModel();
+
+
+    function SimpleSignalModel() {
+        var self = this;
+        self.Lat = ko.observable();
+        self.Lng = ko.observable();
+        self.Name = ko.observable("");
+        self.ID = ko.observable();
+        self.Category = ko.observable("");
+        self.Distance = ko.observable();
+        self.ImageID = ko.observable();
+        self.selected = ko.observable(false);
+        self.url = ko.observable("");
+    }
+
+    var Language = function (language) {
+        this.name = ko.observable(language.name);
+        this.confirm = ko.observable(language.confirm);
+    };
+
+
+    function Answer() {
+        var self = this;
+        self.locale = ko.observable("bg");
+        self.captionbg = ko.observable("Отговор");
+        self.captionen = ko.observable("Answer");
+        self.nextQuestion = ko.observable();
+        self.identifier = ko.observable("");
+        self.modifier = ko.observable("");
+        self.isSelected = ko.observable(false);
+        self.caption = ko.computed(function () {
+            if (self.locale() == "bg") return self.captionbg();
+            if (self.locale() == "en") return self.captionen();
+        });
+        self.captionText = ko.observable("");
+    }
+
+    function Question() {
+        var self = this;
+        self.locale = ko.observable("bg");
+        self.captionbg = ko.observable("Въпрос");
+        self.captionen = ko.observable("Question");
+        self.caption = ko.computed(function () {
+            if (self.locale() == "bg") return self.captionbg();
+            if (self.locale() == "en") return self.captionen();
+        });
+        self.type = ko.observable("combo");
+        self.guid = ko.observable("");
+        self.selectedAnswer = ko.observable();
+        self.answers = ko.observableArray([]);
+        self.isFinal = ko.observable(false);
+    }
+
+
+    function QuestionnaireViewModel() {
+        var self = this;
+
+        self.vm = new ko.observable(new imageListModel());
+        self.nearestSignals = new ko.observableArray();
+        self.gpsLocation = ko.observable();
+        self.district = ko.observable();
+        self.town = ko.observable();
+        self.isFinished = new ko.observable(false);
+
+        self.languagesList = [
+         {
+             name: "bg",
+             confirm: "Потвърди"
+         },
+         {
+             name: "en",
+             confirm: "Confirm"
+         }];
+
+        self.languages = ko.observableArray(
+        ko.utils.arrayMap(self.languagesList, function (i) {
+            return new Language(i);
+        }));
+        self.selectedLanguage = ko.observable();
+
+        self.changeLocale = function (locale) {
+            ko.utils.arrayForEach(self.totalQuestions(), function (question) {
+                question.locale(locale);
+                ko.utils.arrayForEach(question.answers(), function (answer) {
+                    answer.locale(locale);
+                });
+            });
+
+            self.selectedLanguage(self.findLanguageByLocale(locale));
+        }
+
+        self.findLanguageByLocale = function (locale) {
+            var match = ko.utils.arrayFirst(self.languages(), function (item) {
+                return locale === item.name();
+            });
+
+            return match;
+        }
+
+        //Setup observable properties
+        self.totalQuestions = new ko.observableArray();
+        self.currentQuestion = ko.observable();
+        self.results = ko.observable();
+        self.progress = new ko.observableArray();
+        self.linkedSignalID = new ko.observableArray();
+
+        self.linkedSignalID.subscribe(function (newValue) {
+            //if (newValue) {
+            if (newValue.length > 1) {
+                var item = self.linkedSignalID.pop();
+                self.linkedSignalID.removeAll();
+                self.linkedSignalID.push(item);
+            }
+            //}
+            //else {
+            //    self.linkedSignalID(null);
+            //}
+
+        });
+
+        self.findQuestionByGuid = function (guid) {
+            var match = ko.utils.arrayFirst(self.totalQuestions(), function (item) {
+                return guid === item.guid();
+            });
+
+            return match;
+        }
+
+        self.modifiers = new ko.computed(function () {
+            var code = [];
+            ko.utils.arrayForEach(self.progress(), function (question) {
+                if (question.modifier != undefined) {
+                    code.push(question.modifier);
+                }
+            });
+            return $.unique(code);
+        });
+
+        self.FullCode = ko.computed(function () {
+            var code = "";
+            ko.utils.arrayForEach(self.progress(), function (question) {
+                code += "." + question.identifier;
+            });
+            return code;
+        });
+
+        self.setGPSLocation = function (location) {
+            self.gpsLocation(location);
+            $.getJSON('@Url.Action("Contains", "District")', { point: self.gpsLocation(), code: 'DISTRICT' }, function (result) {
+                self.district(result);
+            });
+
+            $.getJSON('@Url.Action("Contains", "District")', { point: self.gpsLocation(), code: 'TOWN' }, function (result) {
+                self.town(result);
+            });
+
+            $.getJSON('@Url.Action("FindNearestSignalsJson", "Report")', { location: self.gpsLocation(), signalID: @Model.ID }, function (results) {
+                self.nearestSignals.removeAll();
+                var url = '@Url.Action("Details", "Signal", new { id = -1 })';
+                $.map(results, function (item) {
+                    if (item.ID != @Model.ID){
+                        var signal = new SimpleSignalModel();
+                    signal.ID = item.ID;
+                    signal.Lat = item.Lat;
+                    signal.Lng = item.Lng;
+                    signal.Name = item.Name;
+                    signal.Category = item.Category;
+                    signal.Distance = item.Distance;
+                    signal.ImageID = item.ImageID;
+                    signal.url = url.replace("-1", signal.ID);
+                    self.nearestSignals.push(signal);
+                }
+                })
+        });
+    }
+
+    self.onSubmit = function (formElement) {
+        self.results(ko.toJSON(self));
+        if ($('#CATEGORY_ID').val() == @Model.CATEGORY_ID && $('#SCRIPT_ID').val() == @Model.SCRIPT_ID)
+        {
+            // Същата категория и скрипт, така че проверяваме дали е незавършен, само ако е започнат
+            if (self.totalQuestions().length > 1 && self.progress().length > 0)
+            {
+                if (self.isFinished()) {
+                    return true;
+                }
+                else {
+                    alert("@ViewRes.Signal.Create.FinishQuestionnaire");
+                }
+            }
+            else {
+                return true;
+            }
+    }
+    else{
+        // Друга категория и скрипт, така че проверяваме дали е незавършен (стига да има въпроси)
+        if (self.totalQuestions().length > 1)
+        {
+            if (self.isFinished()) {
+                return true;
+            }
+            else {
+                alert("@ViewRes.Signal.Create.FinishQuestionnaire");
+            }
+        }
+        else {
+            return true;
+        }
+    }
+    }
+
+    self.selectQuestion = function (answer) {
+        var question = {};
+        var nextQuestionGuid = "";
+        switch (self.currentQuestion().type()) {
+            case 'textbox':
+                question = { question: self.currentQuestion().caption(), answer: answer.captionText(), guid: self.currentQuestion().guid, identifier: answer.identifier, modifier: answer.modifier };
+                self.progress.push(question);
+                nextQuestionGuid = answer.nextQuestion();
+                break;
+            case 'combo':
+                // Here answer is actually the whole question
+                question = { question: self.currentQuestion().caption, answer: answer.selectedAnswer().caption(), guid: self.currentQuestion().guid, identifier: answer.selectedAnswer().identifier(), modifier: answer.selectedAnswer().modifier() };
+                self.progress.push(question);
+                nextQuestionGuid = answer.selectedAnswer().nextQuestion();
+                break;
+            case 'radio':
+                // Here answer is actually the whole question
+                var i;
+                var result = "";
+                for (i = 0; i < answer.answers().length; i++) {
+                    if (answer.answers()[i].caption() == answer.selectedAnswer()) {
+                        result = answer.answers()[i].caption();
+                        identifier = answer.answers()[i].identifier();
+                        modifier = answer.answers()[i].modifier();
+                        nextQuestionGuid = answer.answers()[i].nextQuestion();
+                    }
+                }
+                question = { question: self.currentQuestion().caption, answer: result, guid: self.currentQuestion().guid, identifier: identifier, modifier: modifier };
+                self.progress.push(question);
+                break;
+            case 'checkbox':
+                var i;
+                var result = "";
+                for (i = 0; i < answer.answers().length; i++) {
+                    if (answer.answers()[i].isSelected()) {
+                        result += answer.answers()[i].caption() + "|";
+                    }
+                }
+                question = { question: self.currentQuestion().caption, answer: result, guid: self.currentQuestion().guid, identifier: answer.answers()[0].identifier(), modifier: answer.answers()[0].modifier() };
+                self.progress.push(question);
+                nextQuestionGuid = answer.answers()[0].nextQuestion();
+                break;
+            default:
+                question = { question: self.currentQuestion().caption, answer: answer.caption, guid: self.currentQuestion().guid, identifier: answer.identifier(), modifier: answer.modifier() };
+                self.progress.push(question);
+                nextQuestionGuid = answer.nextQuestion();
+                break;
+
+        }
+
+        var nextQuestion = self.findQuestionByGuid(nextQuestionGuid);
+        if (!nextQuestion.isFinal()) {
+            self.currentQuestion(nextQuestion);
+        }
+        else {
+            self.isFinished(true);
+        }
+    };
+    }
+
+    var qvm = new QuestionnaireViewModel();
+    qvm.changeLocale("@System.Threading.Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName");
+
+
+    $(function () {
+        if (isDarkMode) {
+            $(".select2").select2({
+                language: "bg",
+                theme: "dark"
+            });
+        }
+        else {
+            $(".select2").select2({
+                language: "bg"
+            });
+        }
+
+        ko.applyBindings(qvm);
+        //google.maps.visualRefresh = true;
+        qvm.linkedSignalID([@Model.ASSOC_SIGNAL_ID]);
+
+        @if (Model.LocationType == 0 && (Model.POLYGON != null || Model.POLYLINE != null)) {
+                <text>initialize();</text>
+            }
+
+
+        $.getJSON('@Url.Action("GetLocation")', { id: "@Model.ID" }, function (point) {
+            placeMarker(new google.maps.LatLng(point.Lat, point.Lng));
+        });
+
+        tinymce.init({
+            selector: '#DESCRIPTION',
+            language: "@System.Threading.Thread.CurrentThread.CurrentCulture.Name.Replace("-","_")",
+            theme: "modern",
+            plugins: "paste",
+            paste_as_text: true,
+            mobile: {
+                theme: 'mobile',
+                toolbar: ['undo', 'bold', 'italic', 'underline', 'link', 'styleselect']
+            },
+            branding: false
+        });
+
+        $("#address").autocomplete({
+            //This bit uses the geocoder to fetch address values
+            source: function (request, response) {
+                geocoder.geocode({ 'address': request.term, 'region': 'BG'  }, function (results, status) {
+                    response($.map(results, function (item) {
+                        return {
+                            label: item.formatted_address,
+                            value: item.formatted_address,
+                            latitude: item.geometry.location.lat(),
+                            longitude: item.geometry.location.lng()
+                        }
+                    }));
+                })
+            },
+            //This bit is executed upon selection of an address
+            select: function (event, ui) {
+                $("#latitude").val(ui.item.latitude);
+                $("#longitude").val(ui.item.longitude);
+                var location = new google.maps.LatLng(ui.item.latitude, ui.item.longitude);
+                placeMarker(location)
+                //marker.setPosition(location);
+                qvm.setGPSLocation(marker.getPosition().toUrlValue(13));
+                map.setCenter(location);
+            }
+        });
+
+        $("#CATEGORY_ID").change(function () {
+            SetScript(null);
+        });
+
+        $("#CATEGORY_ID").change();
+
+        $("#Script").on('change', ChangeScript);
+        SetScript(@Model.SCRIPT_ID);
+
+    });
+
+    function SetScript(val) {
+        var selected_category = $("#CATEGORY_ID").val();
+        @if (Model.LocationType == 0) {
+            <text>
+            $.ajax(
+                {url: '@Url.Action("GetScripts")',
+                    datatype: 'json',
+                    async: false,
+                    data: { category: selected_category },
+                    success: function (scripts) {
+                        var scriptsSelect = $('#Script');
+                        scriptsSelect.empty();
+                        $.each(scripts, function (index, script) {
+                            scriptsSelect.append(
+                                $('<option/>')
+                                    .attr('value', script.ID)
+                                    .text(script.Value)
+                            );
+                        });
+                        if (val != undefined) {
+                            $("#Script").val(val);
+                            $("#SCRIPT_ID").val(val);
+                        }
+                        $("#Script").change();
+                    }
+                });
+            </text>
+       }
+       else
+       {
+            <text>
+            $.ajax(
+               {url: '@Url.Action("GetScriptsWithoutAddress")',
+                    datatype: 'json',
+                    async: false,
+                    data: { category: selected_category },
+                    success: function (scripts) {
+                        var scriptsSelect = $('#Script');
+                        scriptsSelect.empty();
+                        $.each(scripts, function (index, script) {
+                            scriptsSelect.append(
+                                $('<option/>')
+                                    .attr('value', script.ID)
+                                    .text(script.Value)
+                            );
+                        });
+                        if (val != undefined) {
+                            $("#Script").val(val);
+                            $("#SCRIPT_ID").val(val);
+                        }
+                        $("#Script").change();
+                    }
+                });
+            </text>
+       }
+    }
+
+    function ChangeScript() {
+        var selected_script = $("#Script").val();
+        $("#SCRIPT_ID").val(selected_script);
+        if (selected_script != null) {
+
+            $.ajax
+                            ({
+                                url: '@Url.Action("GetScript", "Script")',
+                                dataType: 'json',
+                                contentType: 'application/json; charset=utf-8',
+                                async: false,
+                                data: { script_id: selected_script },
+                                success: function (data) {
+                                    qvm.currentQuestion(null);
+                                    qvm.progress([]);
+                                    qvm.isFinished(false);
+
+                                    var questions = eval(data);
+                                    if (questions.length > 0) {
+                                        var totalQuestions = [];
+                                        $.map(questions, function (question) {
+                                            var q = new Question();
+                                            q.guid(question.guid);
+                                            q.captionbg(question.captionbg);
+                                            q.captionen(question.captionen);
+                                            q.type(question.type);
+                                            q.isFinal(question.isFinal);
+
+                                            $.map(question.answers, function (answer) {
+                                                var a = new Answer();
+                                                a.captionbg(answer.captionbg);
+                                                a.captionen(answer.captionen);
+                                                a.nextQuestion(answer.nextQuestion);
+                                                a.identifier(answer.identifier)
+                                                a.modifier(answer.modifier)
+                                                q.answers.push(a);
+                                            });
+
+                                            totalQuestions.push(q);
+                                        });
+                                        qvm.totalQuestions(totalQuestions);
+
+                                        qvm.currentQuestion(qvm.totalQuestions()[0]);
+                                        qvm.progress([]);
+                                        qvm.changeLocale("@System.Threading.Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName");
+                                    }
+                                    else {
+                                        qvm.currentQuestion(null);
+                                        qvm.progress([]);
+                                        qvm.isFinished(false);
+                                    }
+
+                                }
+                            });
+        }
+        else {
+            qvm.currentQuestion(null);
+            qvm.progress([]);
+        }
+
+
+    };
+
+
+    function initialize() {
+        geocoder = new google.maps.Geocoder();
+
+        var mapOptions = {
+            center: sofia,
+            zoom: 12,
+            minZoom: minZoomLevel,
+            mapTypeId: google.maps.MapTypeId.ROADMAP,
+            styles: googleMapsStyles
+        };
+        map = new google.maps.Map(document.getElementById("map-canvas"),
+            mapOptions);
+
+        // Listen for the dragend event
+        google.maps.event.addListener(map, 'dragend', boundsControl);
+
+    }
+
+    function extractFromAdress(components, type) {
+        for (var i = 0; i < components.length; i++)
+            for (var j = 0; j < components[i].types.length; j++)
+                if (components[i].types[j] == type) return components[i].long_name;
+        return "";
+    }
+
+    function geocode() {
+        geocoder.geocode({ 'latLng': marker.getPosition() }, function (results, status) {
+            if (status == google.maps.GeocoderStatus.OK) {
+                if (results[0]) {
+                    var postCode = extractFromAdress(results[0].address_components, "postal_code");
+                    var street = extractFromAdress(results[0].address_components, "route");
+                    var town = extractFromAdress(results[0].address_components, "locality");
+                    var sublocality = extractFromAdress(results[0].address_components, "sublocality");
+                    if (sublocality == null || sublocality.length == 0) {
+                        sublocality = town;
+                    }
+                    var street_number = extractFromAdress(results[0].address_components, "street_number");
+                    var neighbourhood = extractFromAdress(results[0].address_components, "neighborhood");
+                    if ((neighbourhood == null || neighbourhood.length == 0) && results[1]) {
+                        neighbourhood = extractFromAdress(results[1].address_components, "neighborhood");
+                    }
+
+                    $('#address').val(results[0].formatted_address);
+                    $('#CITY').val(sublocality);
+                    $('#NEIGHBOURHOOD').val(neighbourhood);
+                    $('#STREET').val(street);
+                    $('#STREET_NO').val(street_number);
+                }
+            }
+        });
+
+    }
+
+    function placeMarker(location) {
+        if (marker == null) {
+            marker = new google.maps.Marker({
+                position: location,
+                animation: google.maps.Animation.DROP,
+                map: map
+            });
+        }
+        else {
+            marker.setPosition(location);
+        }
+        qvm.setGPSLocation(marker.getPosition().toUrlValue(13));
+    }
+
+
+    function codeAddress() {
+        var address = document.getElementById('address').value;
+        geocoder.geocode({ 'address': address }, function (results, status) {
+            if (status == google.maps.GeocoderStatus.OK) {
+                map.setCenter(results[0].geometry.location);
+                marker.setPosition(results[0].geometry.location);
+                qvm.setGPSLocation(marker.getPosition().toUrlValue(13));
+            } else {
+                alert('Geocode was not successful for the following reason: ' + status);
+            }
+        });
+    }
+
+</script>
+
+<div>
+    @using (Html.BeginForm("Edit", "Signal", FormMethod.Post, new { enctype = "multipart/form-data", defaultbutton = "nonexistent", data_bind = "submit:onSubmit" }))
+    {
+        @Html.ValidationSummary(true)
+
+        if (Model.LocationType == 0)
+        {
+            <text>
+                <div class="panel panel-info">
+                    <div class="panel-heading">
+                        <div class="panel-title">@ViewRes.Signal.Create.Location <span class="required">*</span></div>
+                    </div>
+                    <div class="panel-body">
+                        <i class="fa fa-question-circle pull-right" data-toggle="tooltip" title="@Resources.Help.LocationSectionTooltip"></i>
+                        <div id="AddressPanel" style="margin-left:0;margin-right:0;">
+                            @Html.TextBoxFor(model => model.ADDRESS, new { @class = "form-control", @readonly = "readonly" })
+                        </div>
+                        @{
+                            System.Globalization.NumberFormatInfo nfi = new System.Globalization.NumberFormatInfo();
+                            nfi.NumberDecimalSeparator = ".";
+                        }
+                        @if (Model.POLYGON == null && Model.POLYLINE == null)
+                        {
+                            <iframe width="100%"
+                                    height="500"
+                                    frameborder="0" style="border:0"
+                                    src="https://www.google.com/maps/embed/v1/place?key=@Kontrax.InfoCenter.Portal.SystemSettings.Settings.GOOGLE_MAPS_KEY
+                            &q=@Model.LOCATION.Latitude.Value.ToString(nfi),@Model.LOCATION.Longitude.Value.ToString(nfi)&zoom=17&language=@System.Threading.Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName" allowfullscreen></iframe>
+
+                        }
+                        else
+                        {
+                            <div id="map">
+                                <div id="map-canvas"></div>
+                            </div>
+                        }
+                            <div class="content-wrapper clear-fix">
+                                <div class="float-left" style="margin-right:20px;">
+                                    <label for="GPSLOCATION">@ViewRes.Signal.Create.Coordinates</label>
+                                    <input id="GPSLOCATION" name="GPSLOCATION" type="text" class="form-control" data-bind="value: gpsLocation" readonly="readonly" />
+                                </div>
+                                <div class="float-left" style="margin-right: 20px;">
+                                    <label>@ViewRes.Signal.Create.District</label>
+                                    @Html.DropDownList("DISTRICT_ID", null, new { @class = "form-control" })
+                                </div>
+                                <div class="float-left" style="margin-right: 20px;">
+                                    <label>@ViewRes.Signal.Create.Town</label>
+                                    <input id="town" type="text" data-bind="value: town" class="form-control" readonly="readonly" />
+                                </div>
+                            </div>
+
+                        </div>
+                </div>
+
+                <div class="panel panel-info">
+                    <div class="panel-heading">
+                        <div class="panel-title">@ViewRes.Signal.Edit.Address</div>
+                    </div>
+                    <div class="panel-body">
+                        <i class="fa fa-question-circle pull-right" data-toggle="tooltip" title="@Resources.Help.AddressSectionTooltip"></i>
+                        <div class="alert alert-warning small" role="alert">
+                            <i class="fa fa-info-circle"></i> @Resources.Help.AddressInfo
+                        </div>
+                        <div class="form-horizontal">
+                            <div class="form-group">
+                                <div class="col-md-2">
+                                    @Html.LabelFor(model => model.CITY)
+                                </div>
+                                <div class="col-md-10">
+                                    @Html.TextBoxFor(model => model.CITY, new { @class = "form-control" })
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <div class="col-md-2">
+                                    @Html.LabelFor(model => model.NEIGHBOURHOOD)
+                                </div>
+                                <div class="col-md-10">
+                                    @Html.TextBoxFor(model => model.NEIGHBOURHOOD, new { @class = "form-control" })
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <div class="col-md-2">
+                                    @Html.LabelFor(model => model.RESIDENTIAL_DISTRICT)
+                                </div>
+                                <div class="col-md-10">
+                                    @Html.TextBoxFor(model => model.RESIDENTIAL_DISTRICT, new { @class = "form-control" })
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <div class="col-md-2">
+                                    @Html.LabelFor(model => model.STREET)
+                                </div>
+                                <div class="col-md-10">
+                                    @Html.TextBoxFor(model => model.STREET, new { @class = "form-control" })
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <div class="col-md-2">
+                                    @Html.LabelFor(model => model.STREET_NO)
+                                </div>
+                                <div class="col-md-1">
+                                    @Html.TextBoxFor(model => model.STREET_NO, new { @class = "form-control", style = "width:50px;" })
+                                </div>
+                                <div class="col-md-1">
+                                    @Html.LabelFor(model => model.BUILDING_NO)
+                                </div>
+                                <div class="col-md-1">
+                                    @Html.TextBoxFor(model => model.BUILDING_NO, new { @class = "form-control", style = "width:50px;" })
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <div class="col-md-2">
+                                    @Html.LabelFor(model => model.ENTRANCE)
+                                </div>
+                                <div class="col-md-1">
+                                    @Html.TextBoxFor(model => model.ENTRANCE, new { @class = "form-control", style = "width:50px;" })
+                                </div>
+                                <div class="col-md-1">
+                                    @Html.LabelFor(model => model.FLOOR)
+                                    <i class="fa fa-question-circle pull-left" data-toggle="tooltip" title="@Resources.Help.FloorTooltip"></i>
+                                </div>
+                                <div class="col-md-1">
+                                    @Html.TextBoxFor(model => model.FLOOR, new { @class = "form-control pull-left", style = "width:50px;" })
+                                </div>
+                                <div class="col-md-1">
+                                    @Html.LabelFor(model => model.APARTMENT)
+                                    <i class="fa fa-question-circle pull-left" data-toggle="tooltip" title="@Resources.Help.ApartmentTooltip"></i>
+                                </div>
+                                <div class="col-md-1">
+                                    @Html.TextBoxFor(model => model.APARTMENT, new { @class = "form-control pull-left", style = "width:50px;" })
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ko if: nearestSignals().length > 0-->
+                <div class="panel panel-info">
+                    <div class="panel-heading">
+                        <div class="panel-title">@ViewRes.Signal.Create.NearestSignals</div>
+                    </div>
+                    <div class="panel-body">
+                        <div class="clear-fix float-right">
+                            @*<span class="ui-icon ui-icon-context-help help-info" data-bind="tooltip: { position: { my: 'center bottom-10', at: 'center top', using: function (position, feedback) { $(this).css(position); $('<div>').addClass('arrow').addClass(feedback.vertical).addClass(feedback.horizontal).appendTo(this); } } }" title="@Resources.Help.SimilarSignalSectionTooltip"></span>*@
+                        </div>
+                        <div class="ui-state-highlight ui-corner-all" style="margin-top:10px; padding: 0.7em; font-size: 0.8em;">
+                            <span style="float: left; margin-right: .3em;" class="ui-icon ui-icon-info"></span>
+                            @Resources.Help.CheckForSimilarSignal
+                        </div>
+                        <div id="NearestSignals">
+                            <table style="width:100%;">
+                                <thead>
+                                    <tr class="ui-widget-header">
+                                        <th>Свържи</th>
+                                        <th>@ViewRes.Signal.Create.NearestDescription</th>
+                                        <th>@ViewRes.Signal.Create.NearestCategory</th>
+                                        <th>@ViewRes.Signal.Create.NearestDistance</th>
+                                    </tr>
+                                </thead>
+                                <tbody data-bind="foreach: nearestSignals">
+                                    <tr>
+                                        <th><input type="checkbox" data-bind="attr: { 'id': ID }, value: ID, checked: $root.linkedSignalID" class="regular-checkbox" /><label class="checkbox" data-bind="    attr: { 'for': +ID }"></label></th>
+                                        <td><a data-bind="attr: { href: url }, text: Name" target="_blank"></a></td>
+                                        <td><span data-bind="text: Category"></span></td>
+                                        <td><span data-bind="text: Distance"></span> m</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <!-- /ko -->
+            </text>
+        }
+
+
+        <div class="panel panel-info">
+            <div class="panel-heading">
+                <div class="panel-title">@ViewRes.Signal.Create.Description</div>
+            </div>
+            <div class="panel-body">
+                <div class="form-horizontal">
+                    <div class="form-group">
+                        <div class="col-md-2">
+                            @Html.LabelForRequired(model => model.NAME)
+                            <i class="fa fa-question-circle pull-left" data-toggle="tooltip" title="@Resources.Help.SignalDescriptionSectionTooltip"></i>
+                        </div>
+                        <div class="col-md-10">
+                            @Html.TextBoxFor(model => model.NAME, new { @class = "form-control pull-left" })
+                            @Html.ValidationMessageFor(model => model.NAME)
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <div class="col-md-2">
+                            <label for="txtComment">@Html.DisplayNameFor(model => model.DESCRIPTION)</label>
+                        </div>
+                        <div class="col-md-10">
+                            <div id="Comment">
+                                @Html.TextAreaFor(model => model.DESCRIPTION, new { style = "width:100%" })
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <div class="col-md-2">
+                            @Html.LabelForRequired(model => model.CATEGORY_ID)
+                            <i class="fa fa-question-circle pull-left" data-toggle="tooltip" title="@Resources.Help.CategoryTooltip"></i>
+                        </div>
+                        <div class="col-md-10">
+                            @Html.DropDownListFor(model => model.CATEGORY_ID, null, new { @class = "form-control pull-left select2" })
+                            @Html.ValidationMessageFor(model => model.CATEGORY_ID)
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <div class="col-md-2">
+                            @Html.LabelForRequired(model => model.SCRIPT_ID)
+                            <i class="fa fa-question-circle pull-left" data-toggle="tooltip" title="@Resources.Help.ScriptTooltip"></i>
+                        </div>
+                        <div class="col-md-10">
+                            <select id="Script" class="form-control select2"></select>
+                            <div style="display:block">
+                                @Html.HiddenFor(model => model.SCRIPT_ID)
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        if (Model.Surveys.Count > 0)
+        {
+            <div class="panel panel-info">
+                <div class="panel-heading">
+                    <div class="panel-title">@ViewRes.Signal.Edit.AdditionalInformation</div>
+                </div>
+                <div class="panel-body">
+                    <style>
+                        .questionnaire p {
+                            margin: 0px;
+                        }
+                    </style>
+                    <div class="display-field">
+                        <table class="questionnaire">
+                            @foreach (var item in Model.Surveys.OrderByDescending(i => i.StartDateTime).First().Survey_Answer)
+                            {
+                                <tr>
+                                    <th>@Html.Raw(item.Question)</th>
+                                    <td>@item.Answer</td>
+                                </tr>
+                            }
+                        </table>
+                    </div>
+                </div>
+            </div>
+        }
+
+        <!-- ko if: totalQuestions().length > 1-->
+        <div class="panel panel-info">
+            <div class="panel-heading">
+                <div class="panel-title">@ViewRes.Signal.Edit.Questionnaire <span class="required">*</span></div>
+            </div>
+            <div class="panel-body">
+                @*<div class="clear-fix float-right"><span class="ui-icon ui-icon-context-help help-info" data-bind="tooltip: { position: { my: 'center bottom-10', at: 'center top', using: function (position, feedback) { $(this).css(position); $('<div>').addClass('arrow').addClass(feedback.vertical).addClass(feedback.horizontal).appendTo(this); } } }" title="@Resources.Help.QuestionnarieSectionTooltip"></span></div>*@
+                <div title="Въпросник">
+                    <div data-bind="foreach: progress" id="AnsweredQuestions">
+                        <div>
+                            За въпрос
+                            <span data-bind="html: question"></span>
+                            избрахте
+                            <b data-bind="text: answer"></b>
+                        </div>
+                    </div>
+
+                    <!-- ko if: isFinished()==false -->
+                    <div data-bind="with: currentQuestion" id="CurrentQuestion">
+                        <div data-bind="html: caption"></div>
+                        <!-- ko if: type()=='combo' -->
+                        <select class="form-control" data-bind="options: answers, optionsText: 'caption', value: selectedAnswer"></select>
+                        <button class="btn btn-default" data-bind="click: $root.selectQuestion"><span data-bind="text: $root.selectedLanguage().confirm" /></button>
+                        <!-- /ko -->
+                        <!-- ko if: type()=='button' -->
+                        <ul data-bind="foreach: answers">
+                            <li>
+                                <button class="btn btn-default" data-bind="text: caption, click: $root.selectQuestion" style="width:300px;"></button>
+                            </li>
+                        </ul>
+                        <!-- /ko -->
+                        <!-- ko if: type()=='radio' -->
+                        <div data-bind="foreach: answers">
+                            <input type="radio" data-bind="attr: { value: caption }, checked: $parent.selectedAnswer" name="answer"><span data-bind="    text: caption"></span>
+                            <br />
+                        </div>
+                        <button class="btn btn-default" data-bind="click: $root.selectQuestion, visible: selectedAnswer() != null"><span data-bind="text: $root.selectedLanguage().confirm" /></button>
+                        <!-- /ko -->
+                        <!-- ko if: type()=='checkbox' -->
+                        <div data-bind="foreach: answers">
+                            <input type="checkbox" data-bind="checked: isSelected"><span data-bind="    text: caption"></span>
+                        </div>
+                        <button class="btn btn-default" data-bind="click: $root.selectQuestion"><span data-bind="text: $root.selectedLanguage().confirm" /></button>
+                        <!-- /ko -->
+                        <!-- ko if: type()=='textbox' -->
+                        <div data-bind="foreach: answers">
+                            <input type="text" data-bind="value: captionText" />
+                            <button class="btn btn-default" data-bind="click: $root.selectQuestion"><span data-bind="text: $root.selectedLanguage().confirm" /></button>
+                        </div>
+
+                        <!-- /ko -->
+
+                    </div>
+                    <!-- /ko -->
+                </div>
+            </div>
+        </div>
+        <!-- /ko -->
+
+        <div class="panel panel-info">
+            <div class="panel-heading">
+                <div class="panel-title">@ViewRes.Signal.Create.Submitter</div>
+            </div>
+            <div class="panel-body">
+                <div class="form-horizontal">
+                    <div class="form-group">
+                        <div class="col-md-2">
+                            @Html.LabelForRequired(model => model.SUBMITTER.NAME)
+                            <i class="fa fa-question-circle pull-left" data-toggle="tooltip" title="@Resources.Help.SubmitterSectionTooltip"></i>
+                        </div>
+                        <div class="col-md-10">
+                            @Html.EditorFor(model => model.SUBMITTER.NAME, new { htmlAttributes = new { @class = "form-control float-left" } })
+                            @Html.ValidationMessageFor(model => model.SUBMITTER.NAME)
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <div class="col-md-2">
+                            @Html.LabelForRequired(model => model.SUBMITTER.PHONE)
+                            <i class="fa fa-question-circle pull-left" data-toggle="tooltip" title="@Resources.Help.PhoneNumberTooltip"></i>
+                        </div>
+                        <div class="col-md-10">
+                            @Html.EditorFor(model => model.SUBMITTER.PHONE, new { htmlAttributes = new { @class = "form-control float-left" } })
+                            @Html.ValidationMessageFor(model => model.SUBMITTER.PHONE)
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <div class="col-md-2">
+                            @Html.LabelForRequired(model => model.SUBMITTER.EMAIL)
+                        </div>
+                        <div class="col-md-10">
+                            @Html.EditorFor(model => model.SUBMITTER.EMAIL, new { htmlAttributes = new { @class = "form-control" } })
+                            @Html.ValidationMessageFor(model => model.SUBMITTER.EMAIL)
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        if (Model.IMAGEs.Count > 0)
+        {
+            <div class="panel panel-info">
+                <div class="panel-heading">
+                    <div class="panel-title">@ViewRes.Signal.Details.AttachedFiles</div>
+                </div>
+                <div class="panel-body">
+
+                    @foreach (var image in Model.IMAGEs)
+                    {
+                        <div class="pull-left" style="width:120px; display:inline; min-height:50px;">
+                            <!-- Button trigger modal -->
+                            <a href="#modal-@image.ID" role="button" data-toggle="modal" data-target="#modal-@image.ID">
+                                <img src="@Url.Action("Thumbnail", "Image", new { id = image.ID })" style="display:block;" />
+                            </a>
+                            <span>@image.DESCRIPTION</span>
+                        </div>
+
+                        <!-- Modal -->
+                        <div class="modal fade" id="modal-@image.ID" tabindex="-1" role="dialog" aria-labelledby="myModalLabel">
+                            <div class="modal-dialog modal-lg" role="document">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                                        <h4 class="modal-title" id="myModalLabel">@image.FILENAME</h4>
+                                    </div>
+                                    <div class="modal-body">
+                                        <!-- large image -->
+                                        <img class="img-responsive" src="@Url.Action("Index", "Image", new { id = image.ID })" />
+                                        <p>@image.DESCRIPTION</p>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <a href="@Url.Action("Download", "Image", new { id = image.ID })" class="btn btn-default"><i class="fa fa-download"></i> @ViewRes.Signal.Details.DownloadLink</a>
+                                        @if (User.IsAdminGroup())
+                                        {
+                                            <a href="@Url.Action("Remove", "Image", new { id = image.ID })" class="btn btn-danger"><i class="fa fa-remove"></i> @ViewRes.Signal.Details.RemoveLink</a>
+                                        }
+                                        <button type="button" class="btn btn-primary" data-dismiss="modal">Затвори</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+
+
+        <div class="panel panel-info">
+            <div class="panel-heading">
+                <div class="panel-title">@ViewRes.Signal.Create.AttachedFiles</div>
+            </div>
+            <div class="panel-body">
+                <i class="fa fa-question-circle pull-right" data-toggle="tooltip" title="@Resources.Help.AttachmentSectionTooltip"></i>
+                <div>
+                    <button data-bind="click: vm().addSlot" class="btn btn-default"><img src="@Url.Content("~/images/KnobAdd.png")" alt="@ViewRes.Signal.Create.AddDocument" title="@ViewRes.Signal.Create.AddDocument" /> @ViewRes.Signal.Create.AddDocument</button>
+                    <table>
+                        <tbody data-bind="foreach: { data: vm().images, beforeRemove: vm().beforeRemoveSlot, afterAdd: vm().afterAddSlot }">
+                            <tr>
+                                <td>
+                                    <a href="#" data-bind="click: $root.vm().removeSlot"><img src="@Url.Content("~/images/KnobRemove.png")" alt="Премахни" title="Премахни" /></a>
+                                </td>
+                                <td>
+                                    <input type="file" name="files" class="form-control" accept="image/*,application/pdf,text/plain" data-bind="attr: { id: Name}, file: imageFile, fileObjectURL: imageObjectURL, fileBinaryData: imageBinary" />
+                                </td>
+                                <td>
+                                    <input type="text" class="form-control" data-bind="attr: { id: Name, name:'desc' + Name() }, value: imageDescription" />
+                                    @*<div class="ui-icon ui-icon-context-help help-info" data-bind="tooltip: { position: { my: 'center bottom-10', at: 'center top', using: function (position, feedback) { $(this).css(position); $('<div>').addClass('arrow').addClass(feedback.vertical).addClass(feedback.horizontal).appendTo(this); } } }" title="@Resources.Help.AttachmentDescriptionTooltip"></div>*@
+                                    <div data-bind="if: imageObjectURL">
+                                        <input type="hidden" data-bind="attr: { name: 'hidden' + Name() }, value: imageFile().name + '|' + imageDescription() " />
+                                    </div>
+                                </td>
+                                <td>
+                                    <div data-bind="if: imageObjectURL">
+                                        <img class="thumb" data-bind="attr: { src: imageObjectURL }" />
+                                    </div>
+                                </td>
+                                <td>
+                                    <div data-bind="if: imageObjectURL">
+                                        <span style="font-style: italic" data-bind="text: fileSizeHuman" />
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="panel panel-info">
+            <div class="panel-heading">
+                <div class="panel-title">@ViewRes.Signal.Create.Valuation</div>
+            </div>
+            <div class="panel-body">
+                <div class="form-horizontal">
+                    <div class="form-group">
+                        <div class="col-md-2">
+                            @Html.LabelForRequired(model => model.FREQUENCY_ID)
+                        </div>
+                        <div class="col-md-10">
+                            @Html.DropDownList("FREQUENCY_ID", null, new { @class = "form-control" })
+                            @Html.ValidationMessageFor(model => model.FREQUENCY_ID)
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <div class="col-md-2">
+                            @Html.LabelForRequired(model => model.CRITICAL_ID)
+                        </div>
+                        <div class="col-md-10">
+                            @Html.DropDownList("CRITICAL_ID", null, new { @class = "form-control" })
+                            @Html.ValidationMessageFor(model => model.CRITICAL_ID)
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <div class="col-md-2">
+                            @Html.LabelForRequired(model => model.RELIABILITY_ID)
+                        </div>
+                        <div class="col-md-10">
+                            @Html.DropDownList("RELIABILITY_ID", null, new { @class = "form-control" })
+                            @Html.ValidationMessageFor(model => model.RELIABILITY_ID)
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        @Html.HiddenFor(model => model.CID)
+        @Html.HiddenFor(model => model.ASSOC_SIGNAL_ID, new { data_bind = "value:linkedSignalID" })
+        <input type="hidden" id="results" name="results" data-bind="value: results" />
+
+        <div class="text-center">
+            <input type="submit" value="@ViewRes.Signal.Edit.SubmitButtonText" class="btn btn-primary" />
+        </div>
+    }
+
+</div>

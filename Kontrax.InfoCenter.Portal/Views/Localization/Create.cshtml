@@ -1,0 +1,86 @@
+﻿@model Kontrax.InfoCenter.DAL.LOCALIZATION
+
+@{
+    ViewBag.Title = ViewRes.Localization.Create.Title;
+}
+
+@section featured {
+    <section class="featured">
+        <div class="content-wrapper">
+            <hgroup class="title">
+                <h1>@ViewBag.Title.</h1>
+                <h2>@ViewRes.Localization.Create.SubTitle</h2>
+            </hgroup>
+        </div>
+    </section>
+}
+
+<p>
+    @Html.ActionLink(ViewRes.Localization.Create.BackButtonText, "Index", new { returnUrl = ViewBag.ReturnUrl }, new { @class = "list" })
+</p>
+
+@using (Html.BeginForm(new { returnUrl = ViewBag.ReturnUrl }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+
+    <div class="panel panel-info">
+        <div class="panel-heading">
+            <div class="panel-title">@ViewBag.Title</div>
+        </div>
+        <div class="panel-body">
+            <div class="editor-label">
+                @Html.LabelFor(model => model.LOCALE)
+            </div>
+            <div class="editor-field">
+                @Html.TextBoxFor(model => model.LOCALE, new { @readonly = true, @class = "text-box single-line form-control" })
+                @Html.ValidationMessageFor(model => model.LOCALE)
+            </div>
+            <div class="editor-label">
+                @*@Html.LabelFor(model => model.TABLE)*@
+            </div>
+            <div class="editor-field">
+                @Html.HiddenFor(model => model.TABLE)
+                @*@Html.EditorFor(model => model.TABLE)*@
+                @Html.ValidationMessageFor(model => model.TABLE)
+            </div>
+            <div class="editor-label">
+                @*@Html.LabelFor(model => model.COLUMN)*@
+            </div>
+            <div class="editor-field">
+                @Html.HiddenFor(model => model.COLUMN)
+                @*@Html.EditorFor(model => model.COLUMN)*@
+                @Html.ValidationMessageFor(model => model.COLUMN)
+            </div>
+            <div class="editor-label">
+                @*@Html.LabelFor(model => model.KEY)*@
+            </div>
+            <div class="editor-field">
+                @Html.HiddenFor(model => model.KEY)
+                @*@Html.EditorFor(model => model.KEY)*@
+                @Html.ValidationMessageFor(model => model.KEY)
+            </div>
+            <div class="editor-label">
+                @Html.LabelFor(model => model.VALUE)
+            </div>
+            <div class="editor-field">
+                @Html.EditorFor(model => model.VALUE, new { htmlattributes = new { @class = "form-control" } })
+                @Html.ValidationMessageFor(model => model.VALUE)
+            </div>
+            <p>
+                <input type="submit" class="btn btn-primary" value="@ViewRes.Localization.Create.SubmitButtonText" />
+            </p>
+        </div>
+    </div>
+
+}
+
+<script>
+    $(function () {
+        $(".list").button({ text: true, icons: { primary: "ui-icon-home" } });
+    });
+</script>
+
+@section Scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+}

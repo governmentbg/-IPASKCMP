@@ -1,0 +1,111 @@
+﻿@model Kontrax.InfoCenter.Portal.Models.Category
+
+@{
+    ViewBag.Title = ViewRes.Category.Edit.Title;
+}
+
+@section featured {
+    <section class="featured">
+        <div class="content-wrapper">
+            <hgroup class="title">
+                <h1>@ViewBag.Title</h1>
+            </hgroup>
+        </div>
+    </section>
+}
+
+@using (Html.BeginForm())
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+
+    <p><a href="@Url.Action("Index")" class="btn btn-default"><i class="fa fa-backward"></i> @ViewRes.Category.Edit.btnBack</a></p>
+
+    <div class="panel panel-info">
+        <div class="panel-heading">
+            <div class="panel-title">@ViewRes.Category.Edit.SubTitle</div>
+        </div>
+        <div class="panel-body">
+
+            @Html.HiddenFor(model => model.ID)
+            <div class="form-horizontal">
+                <div class="form-group">
+                    <div class="col-md-2">
+                        @Html.LabelFor(model => model.Name)
+                    </div>
+                    <div class="col-md-10">
+                        @Html.EditorFor(model => model.Name, new { htmlattributes = new { @class = "form-control" } })
+                        @Html.LocalizationFor(model => model.Name, Model.ID)
+                        @Html.ValidationMessageFor(model => model.Name)
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="col-md-2">
+                        @Html.LabelFor(model => model.LocalizedName)
+                    </div>
+                    <div class="col-md-10">
+                        @Html.DisplayFor(model => model.LocalizedName)
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="col-md-2">
+                        @Html.LabelFor(model => model.Position)
+                    </div>
+                    <div class="col-md-10">
+                        @Html.EditorFor(model => model.Position, new { htmlattributes = new { @class = "form-control" } })
+                        @Html.LocalizationFor(model => model.Position, Model.ID)
+                        @Html.ValidationMessageFor(model => model.Position)
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="col-md-2">
+                        @Html.LabelFor(model => model.Code)
+                    </div>
+                    <div class="col-md-10">
+                        @Html.DropDownList("Code", null, new { @class = "form-control icons_select2" })
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="col-md-2">
+                        @Html.LabelFor(model => model.Color)
+                    </div>
+                    <div class="col-md-10">
+                        @Html.EditorFor(model => model.Color, new { htmlattributes = new { @class = "form-control", type = "color", style = "width:300px;" } })
+                        @Html.ValidationMessageFor(model => model.Code)
+                    </div>
+                </div>
+
+                    <div class="form-group">
+                        <div class="col-md-2">
+                            @Html.LabelFor(model => model.Effective)
+                        </div>
+                        <div class="col-md-10">
+                            @Html.EditorFor(model => model.Effective)
+                            @Html.ValidationMessageFor(model => model.Effective)
+                        </div>
+                    </div>
+                </div>
+            <p><input type="submit" class="btn btn-primary" value=@ViewRes.Category.Edit.btnSave /></p>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+
+    <script>
+        function iformat(icon) {
+            var originalOption = icon.element;
+            return $('<span><i class="fa ' + icon.text + '"></i> ' + icon.text + '</span>');
+        }
+
+        $(function () {
+            $('.icons_select2').select2({
+                width: "100%",
+                templateSelection: iformat,
+                templateResult: iformat,
+                allowHtml: true
+            });
+        });
+    </script>
+}

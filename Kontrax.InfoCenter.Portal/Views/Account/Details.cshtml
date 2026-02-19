@@ -1,0 +1,108 @@
+﻿@model Kontrax.InfoCenter.Portal.Models.UserViewModel
+
+@{
+    ViewBag.Title = Resources.General.Details;
+}
+
+@section featured {
+    <section class="featured">
+        <div class="content-wrapper">
+            <hgroup class="title">
+                <h1>@ViewBag.Title</h1>
+            </hgroup>
+        </div>
+    </section>
+}
+
+<p>
+    <a href="@Url.Action("Index")" class="btn btn-default"><i class="fa fa-backward"></i> @Resources.General.Back</a>
+</p>
+<div class="panel panel-info">
+    <div class="panel-heading">
+        <div class="panel-title">Потребителски профил</div>
+    </div>
+    <div>
+        <table class="table">
+            <tr>
+                <td class="form_label">
+                    @Html.LabelFor(model => model.User.IsDisabled)
+                </td>
+                <td>
+                    @Html.DisplayFor(model => model.User.IsDisabled)
+                </td>
+            </tr>
+            <tr>
+                <td class="form_label">
+                    @Html.LabelFor(model => model.User.IsDomainUser)
+                </td>
+                <td>
+                    @Html.DisplayFor(model => model.User.IsDomainUser)
+                </td>
+            </tr>
+            <tr>
+                <td class="form_label">
+                    @Html.LabelFor(model => model.User.UserName)
+                </td>
+                <td>
+                    @Html.DisplayFor(model => model.User.UserName)
+                </td>
+            </tr>
+            <tr>
+                <td class="form_label">
+                    @Html.LabelFor(model => model.User.FullName)
+                </td>
+                <td>
+                    @Html.DisplayFor(model => model.User.FullName)
+                </td>
+            </tr>
+            <tr>
+                <td class="form_label">
+                    @Html.LabelFor(model => model.User.Email)
+                </td>
+                <td>
+                    @Html.DisplayFor(model => model.User.Email)
+                </td>
+            </tr>
+            <tr>
+                <td class="form_label">
+                    @Html.LabelFor(model => model.User.Notification)
+                </td>
+                <td>
+                    @Html.DisplayFor(model => model.User.Notification)
+                </td>
+            </tr>
+            <tr>
+                <td class="form_label">
+                    @Html.LabelFor(model => model.User.PIN)
+                </td>
+                <td>
+                    @Html.DisplayFor(model => model.User.PIN)
+                </td>
+            </tr>
+        </table>
+        
+        @if (Model.ExternalLogins != null && Model.ExternalLogins.Count() > 0)
+        {
+        <table class="table">
+            <thead>
+                <tr>
+                    <th colspan="2">Външни услуги за автентикация</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var externalLogin in Model.ExternalLogins)
+                {
+                <tr>
+                    <td><i class="fa fa-@externalLogin.Provider"></i> @externalLogin.ProviderDisplayName</td>
+                    <td>@externalLogin.ProviderUserId</td>
+                </tr>
+                }
+            </tbody>
+        </table>
+        }
+    </div>
+    <div class="panel-footer">
+        <p><a class="btn btn-default" href="@Url.Action("Edit", new { id = Model.User.UserId })"><i class="fa fa-edit"></i> @Resources.General.Edit</a></p>
+    </div>
+</div>
+

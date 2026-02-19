@@ -1,0 +1,48 @@
+﻿<ion-header>
+    <ion-toolbar color="primary">
+        <ion-buttons slot="start">
+            <ion-menu-button></ion-menu-button>
+        </ion-buttons>
+        <ion-title>
+            Новини
+        </ion-title>
+    </ion-toolbar>
+</ion-header>
+
+<ion-content>
+            <ion-card (click)="goToMessage(message.id)" *ngFor="let message of messages" class="ion-activatable ripple-parent">
+                <div class="ion-text-center">
+                    <img src="/assets/images/splash.png" style="max-height: 100px" />
+                </div>
+                <ion-card-header>
+                    <ion-card-subtitle class="ion-text-center">
+                        {{ message.validFrom | date : 'dd.MM.yyyy'}}         
+                        <div><ion-chip disabled outline [color]="message.severityColor">
+                            <ion-icon [name]="message.icon"></ion-icon>
+                            <ion-label>{{ message.severityInfo }}</ion-label>
+                        </ion-chip>
+                        <ion-chip disabled *ngIf="message.district" outline>
+                            <ion-icon name="locate-outline"></ion-icon>
+                            <ion-label>{{ message.district }}</ion-label>
+                        </ion-chip>
+                        </div>
+                    </ion-card-subtitle>
+                    <ion-card-title class="ion-text-center">{{ message.title }}</ion-card-title>
+                </ion-card-header>
+
+                <ion-card-content>
+
+                </ion-card-content>
+            </ion-card>
+
+
+        <div *ngIf="!loading && messages.length < 1" class="ion-text-center">
+            <h2>Няма новини</h2>
+        </div>
+
+    <ion-infinite-scroll (ionInfinite)="loadMessages($event)">
+        <ion-infinite-scroll-content loadingSpinner="bubbles"
+                                     loadingText="Зареждане на новини...">
+        </ion-infinite-scroll-content>
+    </ion-infinite-scroll>
+</ion-content>

@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="3.0" xmlns:edmx="http://schemas.microsoft.com/ado/2009/11/edmx">
+ <!-- EF Designer content (DO NOT EDIT MANUALLY BELOW HERE) -->
+  <edmx:Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
+    <!-- Diagram content (shape and connector positions) -->
+    <edmx:Diagrams>
+      <Diagram DiagramId="c42169dcd15a47f3bea9ba596aa7e384" Name="MainDiagram" ZoomLevel="52">
+        <EntityTypeShape EntityType="InfoCenterModel.DOMAIN" Width="1.5" PointX="0.75" PointY="1.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="InfoCenterModel.ELMAH_Error" Width="1.5" PointX="0.75" PointY="4.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="InfoCenterModel.ITEM" Width="1.5" PointX="3" PointY="1.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="InfoCenterModel.SCRIPT" Width="1.5" PointX="2.75" PointY="4.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="InfoCenterModel.SIGNAL" Width="1.5" PointX="4.75" PointY="4.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="InfoCenterModel.Survey" Width="1.5" PointX="5.25" PointY="1" IsExpanded="true" />
+        <EntityTypeShape EntityType="InfoCenterModel.Survey_Answer" Width="1.5" PointX="7.5" PointY="1.25" IsExpanded="true" />
+        <AssociationConnector Association="InfoCenterModel.FK_ITEMS_DOMAIN" ManuallyRouted="false" />
+        <AssociationConnector Association="InfoCenterModel.FK_Survey_Answer_Survey" ManuallyRouted="false" />
+        <EntityTypeShape EntityType="InfoCenterModel.CATEGORY" Width="1.5" PointX="4.625" PointY="20.25" />
+        <AssociationConnector Association="InfoCenterModel.FK_SIGNAL_CATEGORY" />
+        <EntityTypeShape EntityType="InfoCenterModel.STATUS" Width="1.5" PointX="7" PointY="12.25" />
+        <EntityTypeShape EntityType="InfoCenterModel.STATUS_HISTORY" Width="1.5" PointX="7.6526633667073511" PointY="4.1883624513579356" />
+        <AssociationConnector Association="InfoCenterModel.FK_SIGNAL_STATUS" />
+        <AssociationConnector Association="InfoCenterModel.FK_STATUS_HISTORY_SIGNAL" />
+        <AssociationConnector Association="InfoCenterModel.FK_STATUS_HISTORY_STATUS" />
+        <EntityTypeShape EntityType="InfoCenterModel.DISTRICT" Width="1.5" PointX="1.75" PointY="18.25" />
+        <EntityTypeShape EntityType="InfoCenterModel.DISTRICT_POINT" Width="1.5" PointX="1.2240624563880556" PointY="10.407904674489007" />
+        <EntityTypeShape EntityType="InfoCenterModel.UserProfile" Width="1.5" PointX="9.875" PointY="6" />
+        <AssociationConnector Association="InfoCenterModel.FK_DISTRICT_POINT_DISTRICT" />
+        <AssociationConnector Association="InfoCenterModel.FK_SIGNAL_UserProfile" />
+        <EntityTypeShape EntityType="InfoCenterModel.INFO_REQUEST" Width="1.5" PointX="7.73049424389866" PointY="14.699299685051338" />
+        <AssociationConnector Association="InfoCenterModel.FK_INFO_REQUEST_CATEGORY" />
+        <AssociationConnector Association="InfoCenterModel.FK_INFO_REQUEST_STATUS" />
+        <AssociationConnector Association="InfoCenterModel.FK_INFO_REQUEST_UserProfile" />
+        <EntityTypeShape EntityType="InfoCenterModel.NOTE" Width="1.5" PointX="10" PointY="18.5" />
+        <AssociationConnector Association="InfoCenterModel.FK_NOTE_SIGNAL" />
+        <AssociationConnector Association="InfoCenterModel.FK_NOTE_UserProfile" />
+        <AssociationConnector Association="InfoCenterModel.FK_SCRIPT_CATEGORY" />
+        <AssociationConnector Association="InfoCenterModel.FK_SIGNAL_DISTRICT" />
+        <EntityTypeShape EntityType="InfoCenterModel.IMAGE" Width="1.5" PointX="8.75" PointY="22" />
+        <AssociationConnector Association="InfoCenterModel.FK_IMAGE_SIGNAL" />
+        <AssociationConnector Association="InfoCenterModel.FK_INFO_REQUEST_SCRIPT" />
+        <AssociationConnector Association="InfoCenterModel.FK_SIGNAL_SCRIPT" />
+        <EntityTypeShape EntityType="InfoCenterModel.FREQUENCY_RULES" Width="1.5" PointX="13.75" PointY="12.25" />
+        <EntityTypeShape EntityType="InfoCenterModel.SEVERITY" Width="1.5" PointX="10.875" PointY="12.375" />
+        <AssociationConnector Association="InfoCenterModel.FK_FREQUENCY_RULES_SEVERITY" />
+        <AssociationConnector Association="InfoCenterModel.FK_INFO_REQUEST_SEVERITY_FREQUENCY" />
+        <AssociationConnector Association="InfoCenterModel.FK_INFO_REQUEST_SEVERITY_RELIABILITY" />
+        <AssociationConnector Association="InfoCenterModel.FK_SIGNAL_SEVERITY_CRITICAL" />
+        <AssociationConnector Association="InfoCenterModel.FK_SIGNAL_SEVERITY_FREQUENCY" />
+        <AssociationConnector Association="InfoCenterModel.FK_SIGNAL_SEVERITY_RELIABILITY" />
+        <EntityTypeShape EntityType="InfoCenterModel.DISTRICT_TYPE" Width="1.5" PointX="6.1750276191975129" PointY="22.553129966628333" />
+        <AssociationConnector Association="InfoCenterModel.FK_DISTRICT_DISTRICT_TYPE" />
+        <AssociationConnector Association="InfoCenterModel.FK_SIGNAL_TOWN" />
+        <EntityTypeShape EntityType="InfoCenterModel.SETTING" Width="1.5" PointX="3.5" PointY="23.25" />
+        <AssociationConnector Association="InfoCenterModel.FK_SIGNAL_SIGNAL" />
+        <EntityTypeShape EntityType="InfoCenterModel.SUBSCRIPTION" Width="1.5" PointX="8.75" PointY="10.5" />
+        <AssociationConnector Association="InfoCenterModel.FK_SUBSCRIPTION_SIGNAL" />
+        <AssociationConnector Association="InfoCenterModel.FK_SUBSCRIPTION_UserProfile" />
+        <AssociationConnector Association="InfoCenterModel.FK_Survey_SIGNAL" />
+        <EntityTypeShape EntityType="InfoCenterModel.INFOREQUEST_NOTE" Width="1.5" PointX="11.625" PointY="2.75" />
+        <AssociationConnector Association="InfoCenterModel.FK_INFOREQUEST_NOTE_INFO_REQUEST" />
+        <AssociationConnector Association="InfoCenterModel.FK_INFOREQUEST_NOTE_UserProfile" />
+        <EntityTypeShape EntityType="InfoCenterModel.INFOREQUEST_SUBSCRIPTION" Width="1.875" PointX="3.125" PointY="33" />
+        <AssociationConnector Association="InfoCenterModel.FK_INFOREQUEST_SUBSCRIPTION_INFO_REQUEST" />
+        <AssociationConnector Association="InfoCenterModel.FK_INFOREQUEST_SUBSCRIPTION_UserProfile" />
+        <EntityTypeShape EntityType="InfoCenterModel.IR_STATUS_HISTORY" Width="1.5" PointX="13" PointY="6.25" />
+        <AssociationConnector Association="InfoCenterModel.FK_IR_STATUS_HISTORY_INFO_REQUEST" />
+        <AssociationConnector Association="InfoCenterModel.FK_IR_STATUS_HISTORY_STATUS" />
+        <EntityTypeShape EntityType="InfoCenterModel.LOCALIZATION" Width="1.5" PointX="0.5" PointY="22.375" />
+        <EntityTypeShape EntityType="InfoCenterModel.CLERK_ANSWER" Width="1.5" PointX="11.625" PointY="25.5" />
+        <EntityTypeShape EntityType="InfoCenterModel.CLERK_FILE" Width="1.5" PointX="14.625" PointY="27" />
+        <AssociationConnector Association="InfoCenterModel.FK_CLERK_ANSWER_SIGNAL" />
+        <AssociationConnector Association="InfoCenterModel.FK_CLERK_FILES_CLERK_ANSWER" />
+        <EntityTypeShape EntityType="InfoCenterModel.LOCALE" Width="1.5" PointX="14.375" PointY="1" />
+        <EntityTypeShape EntityType="InfoCenterModel.Text" Width="1.5" PointX="16.625" PointY="0.875" />
+        <AssociationConnector Association="InfoCenterModel.FK_Text_LOCALE" />
+        <EntityTypeShape EntityType="InfoCenterModel.ANSWER_STATUS" Width="1.5" PointX="13" PointY="23.125" />
+        <AssociationConnector Association="InfoCenterModel.FK_CLERK_ANSWER_ANSWER_STATUS" />
+        <EntityTypeShape EntityType="InfoCenterModel.PETITION" Width="1.5" PointX="16.125" PointY="9.75" />
+        <EntityTypeShape EntityType="InfoCenterModel.PETITION_ANSWER" Width="1.5" PointX="18.375" PointY="10.5" />
+        <EntityTypeShape EntityType="InfoCenterModel.PETITION_ANSWER_FILES" Width="1.5" PointX="20.625" PointY="11.25" />
+        <EntityTypeShape EntityType="InfoCenterModel.PETITION_STATUS" Width="1.5" PointX="13.875" PointY="15.75" />
+        <EntityTypeShape EntityType="InfoCenterModel.PETITION_STATUS_HISTORY" Width="1.5" PointX="21.375" PointY="14.375" />
+        <AssociationConnector Association="InfoCenterModel.FK_PETITION_CATEGORY" />
+        <AssociationConnector Association="InfoCenterModel.FK_PETITION_DISTRICT" />
+        <AssociationConnector Association="InfoCenterModel.FK_PETITION_ANSWER_PETITION" />
+        <AssociationConnector Association="InfoCenterModel.FK_PETITION_PETITION_STATUS" />
+        <AssociationConnector Association="InfoCenterModel.FK_PETITION_SCRIPT" />
+        <AssociationConnector Association="InfoCenterModel.FK_PETITION_STATUS_HISTORY_PETITION" />
+        <AssociationConnector Association="InfoCenterModel.FK_PETITION_UserProfile" />
+        <AssociationConnector Association="InfoCenterModel.FK_PETITION_ANSWER_FILES_PETITION_ANSWER" />
+        <AssociationConnector Association="InfoCenterModel.FK_PETITION_STATUS_HISTORY_PETITION_STATUS" />
+        <EntityTypeShape EntityType="InfoCenterModel.ATTACHMENT" Width="1.5" PointX="18.375" PointY="15.5" />
+        <AssociationConnector Association="InfoCenterModel.FK_FILES_PETITION" />
+        <EntityTypeShape EntityType="InfoCenterModel.PETITION_SURVEY" Width="1.5" PointX="18.375" PointY="6.5" />
+        <EntityTypeShape EntityType="InfoCenterModel.PETITION_SURVEY_ANSWER" Width="1.5" PointX="20.625" PointY="6.625" />
+        <AssociationConnector Association="InfoCenterModel.FK_PETITION_SURVEY_PETITION" />
+        <AssociationConnector Association="InfoCenterModel.FK_PETITION_SURVEY_ANSWER_PETITION_SURVEY" />
+        <EntityTypeShape EntityType="InfoCenterModel.PETITION_NOTE" Width="1.5" PointX="23.375" PointY="10.875" />
+        <AssociationConnector Association="InfoCenterModel.FK_PETITION_NOTE_PETITION" />
+        <AssociationConnector Association="InfoCenterModel.FK_PETITION_NOTE_UserProfile" />
+        <AssociationConnector Association="InfoCenterModel.FK_PETITION_ANSWER_ANSWER_STATUS" />
+        <EntityTypeShape EntityType="InfoCenterModel.MESSAGE" Width="1.5" PointX="13.125" PointY="18.5" />
+        <AssociationConnector Association="InfoCenterModel.FK_MESSAGE_DISTRICT" />
+        <AssociationConnector Association="InfoCenterModel.FK_MESSAGE_UserProfile" />
+        <EntityTypeShape EntityType="InfoCenterModel.VACCINATION" Width="1.5" PointX="23.375" PointY="3.375" />
+        <AssociationConnector Association="InfoCenterModel.FK_VACCINATION_Petition" />
+        <AssociationConnector Association="InfoCenterModel.FK_VACCINATION_UserProfile" />
+        <EntityTypeShape EntityType="InfoCenterModel.Feedback" Width="1.5" PointX="12.125" PointY="0.75" />
+        <AssociationConnector Association="InfoCenterModel.FK_UserProfile" />
+        <AssociationConnector Association="InfoCenterModel.FK_SIGNAL_ASSIGNED_USER" />
+        </Diagram>
+    </edmx:Diagrams>
+  </edmx:Designer>
+</edmx:Edmx>

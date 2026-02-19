@@ -1,0 +1,384 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ApplicationName" xml:space="preserve">
+    <value>Контактен център</value>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>Редакция</value>
+  </data>
+  <data name="LogIn" xml:space="preserve">
+    <value>Вход</value>
+  </data>
+  <data name="Menu_Aboutus" xml:space="preserve">
+    <value>За нас</value>
+  </data>
+  <data name="Menu_Accounts" xml:space="preserve">
+    <value>Потребители</value>
+  </data>
+  <data name="Menu_Administration" xml:space="preserve">
+    <value>Администрация</value>
+  </data>
+  <data name="Menu_All" xml:space="preserve">
+    <value>Всички</value>
+  </data>
+  <data name="Menu_All_InfoRequests" xml:space="preserve">
+    <value>Заявки за информация</value>
+  </data>
+  <data name="Menu_All_Signals" xml:space="preserve">
+    <value>Анкети</value>
+  </data>
+  <data name="Menu_Categories" xml:space="preserve">
+    <value>Категории</value>
+  </data>
+  <data name="Menu_Contacts" xml:space="preserve">
+    <value>Контакти</value>
+  </data>
+  <data name="Menu_Create_Signal" xml:space="preserve">
+    <value>Подай сигнал</value>
+  </data>
+  <data name="Menu_Districts" xml:space="preserve">
+    <value>Райони</value>
+  </data>
+  <data name="Menu_Errors" xml:space="preserve">
+    <value>Грешки</value>
+  </data>
+  <data name="Menu_FAQ" xml:space="preserve">
+    <value>Файлов справочник</value>
+  </data>
+  <data name="Menu_Home" xml:space="preserve">
+    <value>Начало</value>
+  </data>
+  <data name="Menu_Information" xml:space="preserve">
+    <value>Информация</value>
+  </data>
+  <data name="Menu_Info_Request" xml:space="preserve">
+    <value>Задай въпрос</value>
+  </data>
+  <data name="Menu_Script" xml:space="preserve">
+    <value>Тип</value>
+  </data>
+  <data name="Menu_Search" xml:space="preserve">
+    <value>Търсене</value>
+  </data>
+  <data name="Menu_SearchInfoRequest" xml:space="preserve">
+    <value>Въпроси</value>
+  </data>
+  <data name="Menu_SearchSignal" xml:space="preserve">
+    <value>Сигнал</value>
+  </data>
+  <data name="Menu_Settings" xml:space="preserve">
+    <value>Настройки</value>
+  </data>
+  <data name="Menu_Submit" xml:space="preserve">
+    <value>Подай</value>
+  </data>
+  <data name="Profile_Logoff" xml:space="preserve">
+    <value>Изход</value>
+  </data>
+  <data name="Profile_Manage" xml:space="preserve">
+    <value>Смяна на парола</value>
+  </data>
+  <data name="Profile_MySignals" xml:space="preserve">
+    <value>Подадени от мен</value>
+  </data>
+  <data name="Profile_MySubscriptions" xml:space="preserve">
+    <value>Моите абонаменти</value>
+  </data>
+  <data name="Registration" xml:space="preserve">
+    <value>Регистрация</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Запази</value>
+  </data>
+  <data name="Menu_InternalInformation" xml:space="preserve">
+    <value>СО Wiki</value>
+  </data>
+  <data name="Back" xml:space="preserve">
+    <value>Обратно към списъка</value>
+  </data>
+  <data name="New" xml:space="preserve">
+    <value>Създай нов</value>
+  </data>
+  <data name="Close" xml:space="preserve">
+    <value>Затвори</value>
+  </data>
+  <data name="GetLink" xml:space="preserve">
+    <value>Вземи връзка</value>
+  </data>
+  <data name="UserInRoles" xml:space="preserve">
+    <value>Вие сте </value>
+  </data>
+  <data name="Menu_Register" xml:space="preserve">
+    <value>Регистрирай</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Изтриване</value>
+  </data>
+  <data name="Details" xml:space="preserve">
+    <value>Детайли</value>
+  </data>
+  <data name="ConnectedLines" xml:space="preserve">
+    <value>Начертаване на линия</value>
+  </data>
+  <data name="Marker" xml:space="preserve">
+    <value>Добавяне на маркер</value>
+  </data>
+  <data name="Menu_Help" xml:space="preserve">
+    <value>Помощ</value>
+  </data>
+  <data name="Menu_Help_HowToSubmitSignal" xml:space="preserve">
+    <value>Как да регистрирате сигнал</value>
+  </data>
+  <data name="Shape" xml:space="preserve">
+    <value>Начертаване на фигура</value>
+  </data>
+  <data name="StopDrawing" xml:space="preserve">
+    <value>Спиране на чертаенето</value>
+  </data>
+  <data name="Menu_Help_HowToSubmitInfoRequest" xml:space="preserve">
+    <value>Как да регистрирате въпрос</value>
+  </data>
+  <data name="Menu_WaitingList" xml:space="preserve">
+    <value>Чакащи сигнали</value>
+  </data>
+  <data name="TermsOfUse" xml:space="preserve">
+    <value>Общи условия</value>
+  </data>
+  <data name="AddAnswer" xml:space="preserve">
+    <value>Добави отговор</value>
+  </data>
+  <data name="PrivacyPolicy" xml:space="preserve">
+    <value>Декларация за поверителност</value>
+  </data>
+  <data name="Search" xml:space="preserve">
+    <value>Търси</value>
+  </data>
+  <data name="CaptchaInput" xml:space="preserve">
+    <value>Въведете кода от картинката</value>
+  </data>
+  <data name="CaptchaIsRequired" xml:space="preserve">
+    <value>Полето за  CAPTCHA е задължително</value>
+  </data>
+  <data name="CaptchaRefresh" xml:space="preserve">
+    <value>Опресни</value>
+  </data>
+  <data name="EmptyCaptcha" xml:space="preserve">
+    <value>Кода за проверка трябва да бъде попълнен</value>
+  </data>
+  <data name="IncorrectCaptcha" xml:space="preserve">
+    <value>Невалиден код за проверка</value>
+  </data>
+  <data name="btnTrack" xml:space="preserve">
+    <value>Търсене</value>
+  </data>
+  <data name="ApplicationDeveloper" xml:space="preserve">
+    <value>Контракс АД</value>
+  </data>
+  <data name="TermsOfUseLink" xml:space="preserve">
+    <value>Общите условия</value>
+  </data>
+  <data name="TermsRequired" xml:space="preserve">
+    <value>Задължително попълване на данни</value>
+  </data>
+  <data name="Menu_Help_HowUseCC" xml:space="preserve">
+    <value>Как да ползвате електронната страница</value>
+  </data>
+  <data name="PleaseChoose" xml:space="preserve">
+    <value>Моля, изберете...</value>
+  </data>
+  <data name="Profile_EditProfile" xml:space="preserve">
+    <value>Профил</value>
+  </data>
+  <data name="Menu_Help_ExtWiki" xml:space="preserve">
+    <value>Често задавани въпроси</value>
+  </data>
+  <data name="Create" xml:space="preserve">
+    <value>Създай</value>
+  </data>
+  <data name="Menu_Texts" xml:space="preserve">
+    <value>Статични текстове</value>
+  </data>
+  <data name="Approve" xml:space="preserve">
+    <value>Активирай</value>
+  </data>
+  <data name="Reject" xml:space="preserve">
+    <value>Блокирай</value>
+  </data>
+  <data name="Menu_Petition" xml:space="preserve">
+    <value>Подай заявление по ЗДОИ,жалба или друго</value>
+  </data>
+  <data name="Menu_SearchPetition" xml:space="preserve">
+    <value>Писма, жалби и др.</value>
+  </data>
+  <data name="Index" xml:space="preserve">
+    <value>Списък</value>
+  </data>
+  <data name="Menu_Help_HowToSubmitPetition" xml:space="preserve">
+    <value>Как да регистрирате писмо, жалба и др.</value>
+  </data>
+  <data name="FieldMustBeDate" xml:space="preserve">
+    <value>Полето {0} трябва да е дата.</value>
+  </data>
+  <data name="FieldMustBeDate1" xml:space="preserve">
+    <value>Field {0} must be date.</value>
+  </data>
+  <data name="FieldMustBeNumeric" xml:space="preserve">
+    <value>Полето {0} трябва да е число.</value>
+  </data>
+  <data name="FieldMustBeNumeric1" xml:space="preserve">
+    <value>Field {0} must be numeric.</value>
+  </data>
+  <data name="PropertyValueInvalid" xml:space="preserve">
+    <value>Стойност '{0}' не е валидна за {1}.</value>
+  </data>
+  <data name="PropertyValueInvalid1" xml:space="preserve">
+    <value>Propery value '{0}' is not valid for {1}.</value>
+  </data>
+  <data name="PropertyValueRequired" xml:space="preserve">
+    <value>Необходима е стойност.</value>
+  </data>
+  <data name="PropertyValueRequired1" xml:space="preserve">
+    <value>Value is required.</value>
+  </data>
+  <data name="RangeAttribute_ValidationError" xml:space="preserve">
+    <value>Полето {0} трябва да е между {1} и {2}.</value>
+  </data>
+  <data name="RangeAttribute_ValidationError1" xml:space="preserve">
+    <value>Filed {0} must be between {1} and {2}.</value>
+  </data>
+  <data name="RegexAttribute_ValidationError" xml:space="preserve">
+    <value>Полето {0} трябва да отговаря на израза '{1}'</value>
+  </data>
+  <data name="RegexAttribute_ValidationError1" xml:space="preserve">
+    <value>Field {0} must follow expresion '{1}'</value>
+  </data>
+  <data name="RequiredAttribute_ValidationError" xml:space="preserve">
+    <value>Полето {0} е задължително</value>
+  </data>
+  <data name="RequiredAttribute_ValidationError1" xml:space="preserve">
+    <value>Field {0} is required</value>
+  </data>
+  <data name="StringLengthAttribute_ValidationError" xml:space="preserve">
+    <value>Полето {0} трябва да е текст с дължина до {1} знака</value>
+  </data>
+  <data name="StringLengthAttribute_ValidationError1" xml:space="preserve">
+    <value>Field {0} must be text with length up to {1} characters</value>
+  </data>
+</root>

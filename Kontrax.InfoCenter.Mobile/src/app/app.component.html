@@ -1,0 +1,82 @@
+<ion-app [class.dark-theme]="dark">
+    <ion-split-pane contentId="main">
+        <ion-menu contentId="main">
+            <ion-header>
+                <ion-toolbar color="secondary">
+                    <ion-title>Меню</ion-title>
+                </ion-toolbar>
+            </ion-header>
+            <ion-content>
+                <ion-list lines="none">
+                    <ion-menu-toggle auto-hide="false">
+                        <ion-item [routerDirection]="'forward'" [routerLink]="'/home'">
+                            <ion-icon slot="start" size="small" name="paper-plane"></ion-icon>
+                            <ion-label>Моите сигнали</ion-label>
+                        </ion-item>
+                    </ion-menu-toggle>
+                    <ion-menu-toggle autoHide="false">
+                        <ion-item [routerDirection]="'root'" [routerLink]="'/signal/map'">
+                            <ion-icon slot="start" size="small" name="map"></ion-icon>
+                            <ion-label>Карта</ion-label>
+                        </ion-item>
+                    </ion-menu-toggle>
+                    <ion-menu-toggle autoHide="false">
+                        <ion-item [routerDirection]="'root'" [routerLink]="'/message/list'">
+                            <ion-icon slot="start" size="small" name="newspaper-outline"></ion-icon>
+                            <ion-label>Новини</ion-label>
+                        </ion-item>
+                    </ion-menu-toggle>
+                    <ion-menu-toggle autoHide="false">
+                        <ion-item [routerDirection]="'root'" [routerLink]="'/signal/category'">
+                            <ion-icon slot="start" size="small" name="add-circle"></ion-icon>
+                            <ion-label>Нов сигнал</ion-label>
+                        </ion-item>
+                    </ion-menu-toggle>
+
+                    <ion-item-divider>
+                        <ion-label>Настройки</ion-label>
+                    </ion-item-divider>
+
+                    <ion-menu-toggle autoHide="false">
+                        <ion-item [routerDirection]="'forward'" [routerLink]="'/settings/account'">
+                            <ion-icon slot="start" size="small" name="person"></ion-icon>
+                            <ion-label>Потребителски данни</ion-label>
+                        </ion-item>
+                    </ion-menu-toggle>
+                    <ion-menu-toggle autoHide="false">
+                        <ion-item [routerDirection]="'forward'" [routerLink]="'/settings/change-password'">
+                            <ion-icon slot="start" size="small" name="lock-closed"></ion-icon>
+                            <ion-label>Смяна на парола</ion-label>
+                        </ion-item>
+                    </ion-menu-toggle>
+                    <ion-menu-toggle autoHide="false">
+                        <ion-item>
+                            <ion-icon slot="start" size="small" name="moon-outline"></ion-icon>
+                            <ion-label>Тъмен режим</ion-label>
+                            <ion-toggle [(ngModel)]="dark" (ionChange)="setMode()"></ion-toggle>
+                        </ion-item>
+                    </ion-menu-toggle>
+                    <ion-menu-toggle autoHide="false">
+                        <ion-item [routerDirection]="'forward'" [routerLink]="'/about'">
+                            <ion-icon slot="start" size="small" name="help-circle"></ion-icon>
+                            <ion-label>Относно</ion-label>
+                        </ion-item>
+                    </ion-menu-toggle>
+                    <ion-menu-toggle autoHide="false">
+                        <ion-item (click)="logout()">
+                            <ion-icon slot="start" size="small" name="log-out"></ion-icon>
+                            <ion-label>Изход от акаунт</ion-label>
+                        </ion-item>
+                    </ion-menu-toggle>
+                </ion-list>
+            </ion-content>
+            <ion-footer>
+                <ion-button href="tel:+35970017310" expand="full">
+                    <ion-icon slot="start" size="small" name="call" color="success"></ion-icon>
+                    <ion-label>Обаждане</ion-label>
+                </ion-button>
+            </ion-footer>
+        </ion-menu>
+        <ion-router-outlet id="main" ></ion-router-outlet>
+    </ion-split-pane>
+</ion-app>

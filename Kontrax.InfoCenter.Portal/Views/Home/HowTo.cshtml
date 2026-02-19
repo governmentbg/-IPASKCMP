@@ -1,0 +1,31 @@
+﻿@{
+    Layout = null;
+}
+<script>
+    $(function () {
+        $("#howto").accordion({ icons: false });
+    });
+</script>
+
+<style>
+    #howto.ui-accordion .ui-accordion-header {
+        cursor: default;
+    }
+</style>
+
+<div id="howto">
+    <h3>@ViewRes.Home.HowTo.Title</h3>
+    <div class="text-right" style="padding:3px;">
+        @ViewRes.Home.HowTo.ByPhone
+        <p>
+            <img src="@Url.Content("~/images/icons/phone.png")" style="position:relative; top:10px"/>&nbsp;<span style="font-size:16pt">@Kontrax.InfoCenter.Portal.SystemSettings.Settings.PHONE</span>
+        </p>
+        @ViewRes.Home.HowTo.OnWeb
+        <p>
+            @Html.ActionLink(@ViewRes.Home.HowTo.Submit, "Create", "Signal", null, new { @class="btn", @style="background-image:"})
+        </p>
+        <p>
+            @Html.ActionLink(@ViewRes.Home.HowTo.SubmitInfoRequest, "Create", "InfoRequest", null, new { @class="btn"})
+        </p>
+    </div>
+</div>

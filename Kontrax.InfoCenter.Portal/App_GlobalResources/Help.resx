@@ -1,0 +1,225 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AddressInfo" xml:space="preserve">
+    <value>Попълнете точен адрес на сигнала в случаите, когато посоченият на картата адрес не отговоря напълно на търсения. При необходимост - уточнете/ коригирайте/ допълнете. На този адрес ще бъде заведен подадения от Вас сигнал.</value>
+  </data>
+  <data name="AddressSectionTooltip" xml:space="preserve">
+    <value>Попълнете полетата в случаите, когато посоченият на картата адрес не отговаря напълно на търсения.</value>
+  </data>
+  <data name="ApartmentTooltip" xml:space="preserve">
+    <value>Въведете номера на апартамента, на която се намира търсения адрес (напр. "45" или "45А")</value>
+  </data>
+  <data name="AttachmentDescriptionTooltip" xml:space="preserve">
+    <value>Въведете допълнително описание към прикаченото съдържание ако е необходимо.</value>
+  </data>
+  <data name="AttachmentSectionTooltip" xml:space="preserve">
+    <value>Може да прикачите до 5 файла (текстови, снимки и др.) с общ размер до 20МВ</value>
+  </data>
+  <data name="BildingStreetTooltip" xml:space="preserve">
+    <value>Въвеждането на информация в полетата „ж.к.” ИЛИ „Бул./Ул./Пл.” е задължително.</value>
+  </data>
+  <data name="BuildingNumberTooltip" xml:space="preserve">
+    <value>Въведете номера на сградата, на която се намира търсения адрес (напр. "12" или "12А")</value>
+  </data>
+  <data name="CategoryTooltip" xml:space="preserve">
+    <value>Изберете категория на проблема</value>
+  </data>
+  <data name="CheckForSimilarSignal" xml:space="preserve">
+    <value>Моля, проверете дали въвеждания от Вас сигнал не съответства на вече подаден такъв. В случай на намерен сходен сигнал, моля той да бъде посочен от Вас.</value>
+  </data>
+  <data name="CityTooltip" xml:space="preserve">
+    <value>Въведете наименованието на населеното място, в което се намира търсеният адрес (напр. "София").</value>
+  </data>
+  <data name="DescriptionTooltip" xml:space="preserve">
+    <value>Въведете кратко, но ясно описание</value>
+  </data>
+  <data name="DistrictTooltip" xml:space="preserve">
+    <value>Посочете района, в който се намира търсеният адрес (напр. "Център").</value>
+  </data>
+  <data name="EmailTooltip" xml:space="preserve">
+    <value>Въведете електронен адрес на подателя.</value>
+  </data>
+  <data name="EntranceTooltip" xml:space="preserve">
+    <value>Попълват се в случаите, когато проблемът е свързан с част от сграда.</value>
+  </data>
+  <data name="FloorTooltip" xml:space="preserve">
+    <value>Попълват се в случаите, когато проблемът е свързан с част от сграда.</value>
+  </data>
+  <data name="FullDescriptionTooltip" xml:space="preserve">
+    <value>Въведете подробно описание на проблема</value>
+  </data>
+  <data name="IRSubmitterInfo" xml:space="preserve">
+    <value>Имената, Е-мейлът и телефонът Ви са необходими за връзка с Вас по повод въпроса Ви и няма да бъдат показвани публично или предоставяни на трети страни. Ако сте регистриран потребител можете да промените данните в случай, че са различни от въведените</value>
+  </data>
+  <data name="LocationSectionTooltip" xml:space="preserve">
+    <value>Посочете местоположението на проблема на картата. В случай, че не можете да откриете адреса на картата, въведете в полето търсения адрес във формат напр. "ул. Тинтява 13, София".</value>
+  </data>
+  <data name="NeighbourhoodTooltip" xml:space="preserve">
+    <value>Въведете наименованието на жилищния комплекс, в който се намира търсеният адрес (напр. "Илинден";).</value>
+  </data>
+  <data name="NotificationPhoneNumberTooltip" xml:space="preserve">
+    <value>Въведете телефонен номер (мобилен или фиксиран) за уведомление. Това поле се попълва само в случаите, когато телефонът за уведомление е различен от телефона на подателя.</value>
+  </data>
+  <data name="NotificationTooltip" xml:space="preserve">
+    <value>Посочете дали желаете да се изпращат уведомления при промени, свързани с проблема.</value>
+  </data>
+  <data name="NumberTooltip" xml:space="preserve">
+    <value>Въвеждането на информация в полетата „№” ИЛИ „Блок №” е задължително.</value>
+  </data>
+  <data name="PetitionAttachmentSectionTooltip" xml:space="preserve">
+    <value>Посочете допълнително съдържание, което да бъде прикачено към жалбата. Разрешено е прикачване на следните видове съдържание - снимка, видео.</value>
+  </data>
+  <data name="PetitionSubmiterTooltip" xml:space="preserve">
+    <value>Редакцията на тези данни става през вашият профил.</value>
+  </data>
+  <data name="PetitionSubmitterSectionTooltip" xml:space="preserve">
+    <value>Попълнете информация за подателя на жалбата.</value>
+  </data>
+  <data name="PhoneNumberTooltip" xml:space="preserve">
+    <value>Въведете телефонен номер (мобилен или фиксиран) на подателя състоящ се само от цифри или да започва с +</value>
+  </data>
+  <data name="QuestionnarieSectionTooltip" xml:space="preserve">
+    <value>Попълнете въпросника.</value>
+  </data>
+  <data name="ScriptTooltip" xml:space="preserve">
+    <value>Изберете тип на проблема</value>
+  </data>
+  <data name="SignalDescriptionSectionTooltip" xml:space="preserve">
+    <value>Попълнете изчерпателно и ясно описание на проблема.</value>
+  </data>
+  <data name="SimilarSignalSectionTooltip" xml:space="preserve">
+    <value>Посочете сигнал, в случаите, когато той е сходен или съвпада с описвания от Вас проблем.</value>
+  </data>
+  <data name="StreetNameTooltip" xml:space="preserve">
+    <value>Въведете наименованието на улицата, на която се намира търсеният адрес (напр. "Тинтява").</value>
+  </data>
+  <data name="StreetNumberTooltip" xml:space="preserve">
+    <value>Въведете номера на улицата, на която се намира търсения адрес (напр. "12" или "12А")</value>
+  </data>
+  <data name="SubmitterInfo" xml:space="preserve">
+    <value>Eлектронна поща и/или телефон са необходими за връзка с Вас по повод сигнала. При условие, че не предоставите тези данни съществува вероятност сигналът Ви да бъде отхвърлен, поради липса на достатъчно информация за идентифициране на проблема. Ако сте регистриран потребител, системата предоставя възможност за промяна на данните в случай, че са различни от въведените.</value>
+  </data>
+  <data name="SubmitterNameTooltip" xml:space="preserve">
+    <value>Въведете пълното име на подателя</value>
+  </data>
+  <data name="SubmitterSectionTooltip" xml:space="preserve">
+    <value>Попълнете информация за подателя на сигнала.</value>
+  </data>
+</root>

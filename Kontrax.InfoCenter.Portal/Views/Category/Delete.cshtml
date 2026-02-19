@@ -1,0 +1,48 @@
+﻿@model Kontrax.InfoCenter.DAL.CATEGORY
+
+@{
+    ViewBag.Title = ViewRes.Category.Delete.Title;
+}
+
+@section featured {
+    <section class="featured">
+        <div class="content-wrapper">
+            <hgroup class="title">
+                <h1>@ViewBag.Title.</h1>
+                <h2>@ViewRes.Category.Delete.Msg</h2>
+            </hgroup>
+        </div>
+    </section>
+}
+
+@using (Html.BeginForm()) {
+    @Html.AntiForgeryToken()
+
+    <p><a href="@Url.Action("Index")" class="btn btn-default"><i class="fa fa-backward"></i> @ViewRes.Category.Delete.btnBack</a></p>
+    <div class="panel panel-info">
+        <div class="panel-heading">
+            <div class="panel-title">@ViewRes.Category.Delete.SubTitle</div>
+        </div>
+        <div class="panel-body">
+            <table class="table">
+                <tr>
+                    <td class="form_label">
+                        @Html.LabelFor(model => model.POSITION)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(model => model.POSITION)
+                    </td>
+                </tr>
+                <tr>
+                    <td class="form_label">
+                        @Html.LabelFor(model => model.NAME)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(model => model.NAME)
+                    </td>
+                </tr>
+            </table>
+        </div>
+    </div>
+    <p><input type="submit" class="btn btn-primary" value=@ViewRes.Category.Delete.btnDelete /></p>
+}
