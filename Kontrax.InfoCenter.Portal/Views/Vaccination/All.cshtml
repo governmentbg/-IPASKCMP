@@ -1,0 +1,131 @@
+﻿@model IEnumerable<Kontrax.InfoCenter.Models.VaccinationViewModel>
+
+@{
+    ViewBag.Title = "Всички заявки";
+}
+
+<h2>Всички заявки</h2>
+
+
+<table class="table">
+    <tr>
+        <th>
+            @Html.DisplayNameFor(model => model.FullName)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.RepresentativeType)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.CompanyName)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.EIK)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.ContactName)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.Phone)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.Email)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.Employees)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.Comirnaty)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.Vaxzevrial)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.Jansen)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.Moderna)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.HasAppropriatePremises)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.PremisesAddress)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.HasComputer)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.HasPrinter)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.HasFridge)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.StartDate)
+        </th>
+        <th></th>
+    </tr>
+
+@foreach (var item in Model) {
+    <tr>
+        <td>
+            @Html.DisplayFor(modelItem => item.FullName)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.RepresentativeType)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.CompanyName)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.EIK)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.ContactName)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.Phone)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.Email)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.Employees)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.Comirnaty)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.Vaxzevrial)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.Jansen)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.Moderna)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.HasAppropriatePremises)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.PremisesAddress)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.HasComputer)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.HasPrinter)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.HasFridge)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.StartDate)
+        </td>
+        <td>
+            @Html.ActionLink("Детайли", "Details", new { id=item.Id })
+        </td>
+    </tr>
+}
+
+</table>

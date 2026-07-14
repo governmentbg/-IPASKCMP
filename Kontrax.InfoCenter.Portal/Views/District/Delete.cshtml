@@ -1,0 +1,69 @@
+﻿@model Kontrax.InfoCenter.DAL.DISTRICT
+
+@{
+    ViewBag.Title = ViewRes.District.Delete.Title;
+}
+
+@section featured {
+    <section class="featured">
+        <div class="content-wrapper">
+            <hgroup class="title">
+                <h1>@ViewBag.Title.</h1>
+                <h2>@ViewRes.District.Delete.Msg</h2>
+            </hgroup>
+        </div>
+    </section>
+}
+@using (Html.BeginForm()) {
+    @Html.AntiForgeryToken()
+
+    <p>@Html.ActionLink(ViewRes.District.Delete.btnBack, "Index", null, new { @class = "list" })</p>
+    <div class="panel panel-info">
+        <div class="panel-heading">
+            <div class="panel-title">@ViewRes.District.Delete.SubTitle</div>
+        </div>
+        <div class="panel-body">
+        <table>
+            <tr>
+                <td class="form_label">
+                     @Html.LabelFor(model => model.NAME)
+                </td>
+                <td>
+                    @Html.DisplayFor(model => model.NAME)
+                </td>
+            </tr>
+            <tr>
+                <td class="form_label">
+                     @Html.LabelFor(model => model.CODE)
+                </td>
+                <td>
+                    @Html.DisplayFor(model => model.CODE)
+                </td>
+            </tr>
+            <tr>
+                <td class="form_label" style="width: 200px;">
+                     @Html.LabelFor(model => model.ADDRESS)
+                </td>
+                <td>
+                    @Html.DisplayFor(model => model.ADDRESS)
+                </td>
+            </tr>
+            <tr>
+                <td class="form_label">
+                     @Html.LabelFor(model => model.ZIP)
+                </td>
+                <td>
+                    @Html.DisplayFor(model => model.ZIP)
+                </td>
+            </tr>
+        </table>
+        <p><input type="submit" class="btn btn-primary" value=@ViewRes.District.Delete.btnDelete /></p>
+</div>
+    </div>
+}
+
+<script>
+    $(function () {
+        $(".list").button({ text: true, icons: { primary: "ui-icon-home" } });
+    });
+</script>

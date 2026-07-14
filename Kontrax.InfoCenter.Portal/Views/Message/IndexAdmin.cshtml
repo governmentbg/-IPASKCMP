@@ -1,0 +1,106 @@
+﻿@model IEnumerable<Kontrax.InfoCenter.Models.MessageViewModel>
+
+    @{
+        ViewBag.Title = "Списък със съобщения";
+    }
+
+    @section featured {
+        <section class="featured">
+            <div class="content-wrapper">
+                <hgroup class="title">
+                    <h1>@ViewBag.Title</h1>
+                </hgroup>
+            </div>
+        </section>
+    }
+
+    <p>
+        <a href="@Url.Action("Create")" class="btn btn-default"><i class="fa fa-plus"></i> @Resources.General.New</a>
+    </p>
+
+    <table class="table">
+        <tr>
+            <th>
+                @Html.DisplayNameFor(model => model.Title)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Severity)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.ValidFrom)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.ValidTo)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.IsValid)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.District)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.User)
+            </th>
+            <th></th>
+        </tr>
+
+        @foreach (var item in Model)
+        {
+            string severity = "info";
+            string severityText = "информация";
+            string icon = "fa-info-circle";
+            switch (item.Severity)
+            {
+                case 1:
+                    severity = "info";
+                    severityText = "Информация";
+                    icon = "fa-info-circle";
+                    break;
+                case 2:
+                    severity = "warning";
+                    severityText = "Предупреждение";
+                    icon = "fa-warning";
+                    break;
+                case 3:
+                    severity = "danger";
+                    severityText = "Важно";
+                    icon = "fa-times-circle";
+                    break;
+                case 4:
+                    severity = "success";
+                    severityText = "Успех";
+                    icon = "fa-check-circle-o";
+                    break;
+            }
+
+            <tr class="text-@severity bg-@severity">
+                <td>
+                    @Html.DisplayFor(modelItem => item.Title)
+                </td>
+                <td >
+                    <span><i class="fa @icon"></i> @severityText</span>
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.ValidFrom)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.ValidTo)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.IsValid)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.District)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.User)
+                </td>
+                <td>
+                    <a class="btn btn-default" href='@Url.Action("Edit", new { id = item.Id })'><i class="fa fa-edit"></i></a>
+                    <a class="btn btn-default" href='@Url.Action("Details", new { id = item.Id })'><i class="fa fa-info"></i></a>
+                    <a class="btn btn-danger" href='@Url.Action("Delete", new { id = item.Id })'><i class="fa fa-trash"></i></a>
+                </td>
+            </tr>
+        }
+
+    </table>

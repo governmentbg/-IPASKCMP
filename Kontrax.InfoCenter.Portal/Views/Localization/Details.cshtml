@@ -1,0 +1,50 @@
+﻿@model Kontrax.InfoCenter.DAL.LOCALIZATION
+
+@{
+    ViewBag.Title = "Details";
+}
+
+<h2>Details</h2>
+
+<fieldset class="ui-widget ui-widget-content">
+    <legend>LOCALIZATION</legend>
+
+    <div class="display-label">
+         @Html.DisplayNameFor(model => model.LOCALE)
+    </div>
+    <div class="display-field">
+        @Html.DisplayFor(model => model.LOCALE)
+    </div>
+
+    <div class="display-label">
+         @Html.DisplayNameFor(model => model.TABLE)
+    </div>
+    <div class="display-field">
+        @Html.DisplayFor(model => model.TABLE)
+    </div>
+
+    <div class="display-label">
+         @Html.DisplayNameFor(model => model.COLUMN)
+    </div>
+    <div class="display-field">
+        @Html.DisplayFor(model => model.COLUMN)
+    </div>
+
+    <div class="display-label">
+         @Html.DisplayNameFor(model => model.KEY)
+    </div>
+    <div class="display-field">
+        @Html.DisplayFor(model => model.KEY)
+    </div>
+
+    <div class="display-label">
+         @Html.DisplayNameFor(model => model.VALUE)
+    </div>
+    <div class="display-field">
+        @Html.DisplayFor(model => model.VALUE)
+    </div>
+</fieldset>
+<p>
+    @Html.ActionLink("Редакция", "Edit", new { /* id=Model.PrimaryKey */ }) |
+    <a href="@Url.Action("Index")" class="btn btn-default"><i class="fa fa-backward"></i> @Resources.General.Back</a>
+</p>

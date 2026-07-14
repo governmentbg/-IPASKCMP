@@ -1,0 +1,78 @@
+<ion-header>
+    <ion-toolbar color="primary">
+        <ion-buttons slot="start">
+            <ion-back-button defaultHref="home"></ion-back-button>
+        </ion-buttons>
+        <ion-title>Въпросник</ion-title>
+    </ion-toolbar>
+</ion-header>
+
+<ion-content padding>
+    <div *ngIf="!isFinalized">
+        <div *ngIf="currentQuestion.type == 'combo'">
+            <ion-item>
+                <ion-label text-wrap position="stacked" color="medium" [innerHTML]="currentQuestion.captionbg"></ion-label>
+                <ion-select (ionChange)="comboChanged($event)" [okText]="'Добре'" [cancelText]="'Отказ'" [interface]="'popover'" [(ngModel)]="comboValue">
+                    <ion-select-option *ngFor="let answer of currentQuestion.answers; index as i" value="{{i}}" [selected]="answer.isSelected">
+                        {{ answer.captionbg }}
+                    </ion-select-option>
+                </ion-select>
+            </ion-item>
+            <ion-label color="danger ion-item-padding" position="stacked" *ngIf="requiredError">Полето е задължително</ion-label>
+        </div>
+        <div *ngIf="currentQuestion.type == 'textbox'">
+            <ion-item>
+                <ion-label text-wrap position="floating" color="medium" [innerHTML]="currentQuestion.captionbg"> <span class="required">*</span></ion-label>
+                <ion-input (ionChange)="textboxChanged($event)"></ion-input>
+            </ion-item>
+            <ion-label color="danger ion-item-padding" position="stacked" *ngIf="requiredError">Полето е задължително</ion-label>
+        </div>
+        <ion-list *ngIf="currentQuestion.type == 'radio'">
+            <ion-radio-group (ionChange)="radionChanged($event)">
+                <ion-list-header [innerHTML]="currentQuestion.captionbg"> <span class="required">*</span></ion-list-header>
+                <ion-item *ngFor="let answer of currentQuestion.answers; index as i">
+                    <ion-label text-wrap color="medium" [innerHTML]="answer.captionbg"></ion-label>
+                    <ion-radio value="{{i}}"></ion-radio> <!-- TODO: isSelected -->
+                </ion-item>
+                <ion-label color="danger ion-item-padding" position="stacked" *ngIf="requiredError">Полето е задължително</ion-label>
+            </ion-radio-group>
+        </ion-list>
+        <ion-list *ngIf="currentQuestion.type == 'checkbox'">
+            <ion-list-header [innerHTML]="currentQuestion.captionbg"> <span class="required">*</span></ion-list-header>
+            <ion-item *ngFor="let answer of currentQuestion.answers">
+                <ion-label text-wrap color="medium">{{ answer.captionbg }}</ion-label>
+                <ion-checkbox color="secondary" [checked]="answer.isSelected" (ionChange)="checkBoxChanged($event, answer)"></ion-checkbox> <!-- TODO: [(ngModel)]="answer.isSelected" stopped working afte beta.16 -->
+            </ion-item>
+            <ion-label color="danger ion-item-padding" position="stacked" *ngIf="requiredError">Полето е задължително</ion-label>
+        </ion-list>
+        <ion-list *ngIf="currentQuestion.type == 'button'">
+            <ion-list-header [innerHTML]="currentQuestion.captionbg"></ion-list-header>
+            <!--<ion-item *ngFor="let answer of currentQuestion.answers">-->
+            <ion-button color="secondary" expand="full" *ngFor="let answer of currentQuestion.answers" (click)="buttonClicked(answer)">{{ answer.captionbg }}</ion-button>
+            <!--</ion-item>-->
+        </ion-list>
+    </div>
+    <div *ngIf="isFinalized">
+        <ion-card  id="surveyCard">
+            <ion-card-header>
+                <ion-card-title><ion-icon name="help-circle-outline"></ion-icon> Въпросник</ion-card-title>
+            </ion-card-header>
+            <ion-card-content>
+                <ion-list>
+                    <ion-item *ngFor="let surveyanswer of survey.answers">
+                        <ion-label>
+                            <h3 ion-text [innerHTML]="surveyanswer.question" color="primary" text-wrap></h3>
+                            <p ion-text color="secondary" text-wrap>{{ surveyanswer.answer }}</p>
+                        </ion-label>
+                    </ion-item>
+                </ion-list>
+            </ion-card-content>
+        </ion-card>
+    </div>
+</ion-content>
+<ion-footer>
+    <ion-button color="primary" expand="full" *ngIf="currentQuestion.type != 'button'" (click)="goForward()">
+        <ion-icon name="arrow-forward-circle-outline" slot="end"></ion-icon>
+        <ion-label>Напред</ion-label>
+    </ion-button>
+</ion-footer>

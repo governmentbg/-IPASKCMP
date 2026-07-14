@@ -1,0 +1,349 @@
+﻿@using Recaptcha.Web.Mvc;
+@using CaptchaMvc.HtmlHelpers;
+@model Kontrax.InfoCenter.Models.VaccinationModel
+
+@{
+    ViewBag.Title = "Заявление за ваксинация";
+}
+
+<style>
+    .text-box.single-line,
+    .text-box.single-line.password {
+        width: 100%;
+    }
+
+    .number-width {
+        width: 100px !important;
+    }
+
+    .text-width {
+        width: 300px !important;
+    }
+
+    .outline {
+        color: white !important;
+        text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000;
+    }
+</style>
+
+<link rel="stylesheet" type="text/css" href="~/Scripts/timepicker/jquery.timepicker.min.css">
+
+
+@section featured {
+    <section class="featured">
+        <div class="content-wrapper outline" style="background-image:url('@Url.Content("~/images/vaccines.jpg")'); background-size:cover;">
+            <div class="text-right">
+                ДО
+                <br />
+                КМЕТА НА СТОЛИЧНА ОБЩИНА
+            </div>
+            <hgroup class="title text-center">
+                <h1 class="text-center outline">Заявление за ваксинация</h1>
+            </hgroup>
+        </div>
+    </section>
+}
+
+
+@using (Html.BeginForm())
+{
+    @Html.AntiForgeryToken()
+
+    <div style="width:100%">
+        <hr />
+        @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+        <div class="form-group">
+            <div>
+                @Html.LabelForRequired(model => model.FullName)
+            </div>
+            <div>
+                @Html.EditorFor(model => model.FullName, new { htmlAttributes = new { @class = "form-control" } })
+                @Html.ValidationMessageFor(model => model.FullName, "", new { @class = "text-danger" })
+            </div>
+        </div>
+
+        <div class="form-group">
+            <div>
+                В качеството ми на:
+            </div>
+            <div>
+                <select name="RepresentativeType" class="form-control">
+                    <option value="1">Управител</option>
+                    <option value="2">Упълномощен представител</option>
+                </select>
+                @Html.ValidationMessageFor(model => model.RepresentativeType, "", new { @class = "text-danger" })
+            </div>
+        </div>
+
+        <div class="form-group">
+            <div>
+                @Html.LabelForRequired(model => model.CompanyName)
+            </div>
+            <div>
+                @Html.EditorFor(model => model.CompanyName, new { htmlAttributes = new { @class = "form-control" } })
+                <p class="help-block text-center">/наименование на дружеството/предприятието/организация/</p>
+                @Html.ValidationMessageFor(model => model.CompanyName, "", new { @class = "text-danger" })
+            </div>
+        </div>
+
+        <div class="form-group">
+            <div>
+                @Html.LabelForRequired(model => model.EIK)
+            </div>
+            <div>
+                @Html.EditorFor(model => model.EIK, new { htmlAttributes = new { @class = "form-control text-width" } })
+                @Html.ValidationMessageFor(model => model.EIK, "", new { @class = "text-danger" })
+            </div>
+        </div>
+
+        <div class="form-group">
+            <div>
+                @Html.LabelForRequired(model => model.ContactName)
+            </div>
+            <div>
+                @Html.EditorFor(model => model.ContactName, new { htmlAttributes = new { @class = "form-control" } })
+                @Html.ValidationMessageFor(model => model.ContactName, "", new { @class = "text-danger" })
+            </div>
+        </div>
+
+        <div class="form-group">
+            <div>
+                @Html.LabelForRequired(model => model.Phone)
+            </div>
+            <div>
+                @Html.EditorFor(model => model.Phone, new { htmlAttributes = new { @class = "form-control text-width" } })
+                @Html.ValidationMessageFor(model => model.Phone, "", new { @class = "text-danger" })
+            </div>
+        </div>
+
+        <div class="form-group">
+            <div>
+                @Html.LabelForRequired(model => model.Email)
+            </div>
+            <div>
+                @Html.EditorFor(model => model.Email, new { htmlAttributes = new { @class = "form-control text-width" } })
+                @Html.ValidationMessageFor(model => model.Email, "", new { @class = "text-danger" })
+            </div>
+        </div>
+
+        <div>
+            УВАЖАЕМА Г-ЖО КМЕТ,
+            <br />
+            С настоящото заявявам Мобилен екип за извършване на ваксинация на място в представляваното от мен дружество/предприятие/организация.
+        </div>
+
+        <div class="form-group">
+            <div>
+                Общ брой на желаещите ваксина:
+            </div>
+            <div>
+                @Html.EditorFor(model => model.Employees, new { htmlAttributes = new { @class = "form-control number-width" } })
+                @Html.ValidationMessageFor(model => model.Employees, "", new { @class = "text-danger" })
+            </div>
+        </div>
+
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Вид ваксина</th>
+                    <th>Comirnaty/Pfizer vaccine</th>
+                    <th>Vaxzevria1 (previously Covid-19 Vaccine AstraZeneca)</th>
+                    <th>Covid-19 Vaccine Janssen</th>
+                    <th>Covid-19 Vaccine Moderna</th>
+                </tr>
+                <tr>
+                    <th></th>
+                    <th><img class="img-responsive center-block" src="~/Images/pfizer.png"/></th>
+                    <th><img class="img-responsive center-block" src="~/Images/AstraZeneca.png" /></th>
+                    <th><img class="img-responsive center-block" src="~/Images/Jannsen.png" /></th>
+                    <th><img class="img-responsive center-block" src="~/Images/moderna.png" /></th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>брой ваксини от вид</td>
+                    <td class="text-center">
+                        @Html.EditorFor(model => model.Comirnaty, new { htmlAttributes = new { @class = "form-control number-width center-block" } })
+                        @Html.ValidationMessageFor(model => model.Comirnaty, "", new { @class = "text-danger" })
+                    </td>
+                    <td class="text-center">
+                        @Html.EditorFor(model => model.Vaxzevrial, new { htmlAttributes = new { @class = "form-control number-width center-block" } })
+                        @Html.ValidationMessageFor(model => model.Vaxzevrial, "", new { @class = "text-danger" })
+                    </td>
+                    <td class="text-center">
+                        @Html.EditorFor(model => model.Jansen, new { htmlAttributes = new { @class = "form-control number-width center-block" } })
+                        @Html.ValidationMessageFor(model => model.Jansen, "", new { @class = "text-danger" })
+                    </td>
+                    <td class="text-center">
+                        @Html.EditorFor(model => model.Moderna, new { htmlAttributes = new { @class = "form-control number-width center-block" } })
+                        @Html.ValidationMessageFor(model => model.Moderna, "", new { @class = "text-danger" })
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="form-group">
+            <div>
+                Разполагате ли с подходящо помещение за извършване на ваксинационната кампания?
+            </div>
+            <div>
+                <div class="radio">
+                    <label class="radio-inline">
+                        <input type="radio" name="HasAppropriatePremises" id="inlineRadio1" value="true"> Да
+                    </label>
+                    <label class="radio-inline">
+                        <input type="radio" name="HasAppropriatePremises" id="inlineRadio2" value="false"> Не
+                    </label>
+                </div>
+                @Html.ValidationMessageFor(model => model.HasAppropriatePremises, "", new { @class = "text-danger" })
+            </div>
+        </div>
+
+        <div class="form-group">
+            <div>
+                @Html.LabelForRequired(model => model.PremisesAddress)
+            </div>
+            <div>
+                @Html.EditorFor(model => model.PremisesAddress, new { htmlAttributes = new { @class = "form-control" } })
+                @Html.ValidationMessageFor(model => model.PremisesAddress, "", new { @class = "text-danger" })
+            </div>
+        </div>
+
+        <div class="form-group">
+            <div>
+                Разполагате ли с компютър в близост до помещението, което предлагате за извършване на ваксинацията?
+            </div>
+            <div>
+                <div class="radio">
+                    <label class="radio-inline">
+                        <input type="radio" name="HasComputer" id="inlineRadio1" value="true"> Да
+                    </label>
+                    <label class="radio-inline">
+                        <input type="radio" name="HasComputer" id="inlineRadio2" value="false"> Не
+                    </label>
+                </div>
+                @Html.ValidationMessageFor(model => model.HasComputer, "", new { @class = "text-danger" })
+            </div>
+        </div>
+
+        <div class="form-group">
+            <div>
+                Разполагате ли с принтер в близост до помещението, което предлагате за извършване на ваксинацията?
+            </div>
+            <div>
+                <div class="radio">
+                    <label class="radio-inline">
+                        <input type="radio" name="HasPrinter" id="inlineRadio1" value="true"> Да
+                    </label>
+                    <label class="radio-inline">
+                        <input type="radio" name="HasPrinter" id="inlineRadio2" value="false"> Не
+                    </label>
+                </div>
+                @Html.ValidationMessageFor(model => model.HasPrinter, "", new { @class = "text-danger" })
+            </div>
+        </div>
+
+        <div class="form-group">
+            <div>
+                Разполагате ли с хладилник в близост до помещението, което предлагате за извършване на ваксинацията?
+            </div>
+            <div>
+                <div class="radio">
+                    <label class="radio-inline">
+                        <input type="radio" name="HasFridge" id="inlineRadio1" value="true"> Да
+                    </label>
+                    <label class="radio-inline">
+                        <input type="radio" name="HasFridge" id="inlineRadio2" value="false"> Не
+                    </label>
+                </div>
+                @Html.ValidationMessageFor(model => model.HasFridge, "", new { @class = "text-danger" })
+            </div>
+        </div>
+
+        <div class="form-group">
+            <div>
+                @Html.LabelForRequired(model => model.StartDate)
+            </div>
+            <div class="row">
+                <div class="col-md-2">
+                    @Html.EditorFor(model => model.StartDate, new { htmlAttributes = new { @class = "form-control" } })
+                </div>
+                <div class="col-md-4">
+                    @Html.EditorFor(model => model.Time, new { htmlAttributes = new { @class = "timepicker" } })
+                </div>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <div>
+                @Html.LabelForRequired(model => model.AdditionalInformation)
+            </div>
+            <div>
+                @Html.EditorFor(model => model.AdditionalInformation, new { htmlAttributes = new { @class = "form-control" } })
+                @Html.ValidationMessageFor(model => model.AdditionalInformation, "", new { @class = "text-danger" })
+            </div>
+        </div>
+        <div class="form-group row">
+            @if (!Request.IsAuthenticated)
+            {
+                <div class="col-md-offset-3 col-md-6 text-center" style="border:1px black solid;">
+                    <span style="font-style: italic; font-size: 8pt">@ViewRes.Signal.Create.RegisteredUsersNoCaptcha</span>
+                    @if (Kontrax.InfoCenter.Portal.SystemSettings.Settings.HAS_RECAPTCHA)
+                    {
+                        @Html.Recaptcha(publicKey: Kontrax.InfoCenter.Portal.SystemSettings.Settings.RECAPTCHA_PUBLIC_KEY, theme: Recaptcha.Web.RecaptchaTheme.Clean)
+                    }
+                    else
+                    {
+                        var captcha = Html.Captcha(Resources.General.CaptchaRefresh, Resources.General.CaptchaInput, 5, Resources.General.CaptchaIsRequired, false);
+                        @captcha
+                        @Html.ValidationMessage(captcha.BuildInfo.InputElementId)
+                    }
+
+                </div>
+            }
+        </div>
+
+        <div class="form-group">
+            <div class="text-center">
+                <input type="submit" value="Създай" class="btn btn-lg btn-primary" />
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script src="~/Scripts/timepicker/jquery.timepicker.min.js"></script>
+    @Scripts.Render("~/bundles/jqueryval")
+    <!--[if lte IE 9 ]>
+        <script src="@Url.Content("~/Scripts/tinymce.4.5.8/tinymce.min.js")"></script>
+    <![endif]-->
+    @if (Request.UserAgent.Contains("MSIE 10.0"))
+    {
+        <script src="@Url.Content("~/Scripts/tinymce.4.5.8/tinymce.min.js")"></script>
+    }
+    else
+    {
+        <!--[if !IE]><!-->
+        <script src="~/Scripts/tinymce/tinymce.min.js"></script>
+        <!--<![endif]-->
+    }
+
+    <script>
+        $(function () {
+            tinymce.init({
+                selector: '#AdditionalInformation',
+                language: "@System.Threading.Thread.CurrentThread.CurrentCulture.Name.Replace("-", "_")",
+                theme: "modern",
+                plugins: 'print preview paste importcss searchreplace autolink autosave save directionality code visualblocks visualchars fullscreen image link media template codesample table charmap hr pagebreak nonbreaking anchor toc insertdatetime advlist lists wordcount imagetools textpattern noneditable help charmap emoticons',
+                branding: false
+            });
+
+            $('.timepicker').timepicker({
+                'timeFormat': 'H:i',
+                'minTime': '8:00',
+                'maxTime': '18:00' });
+
+
+        })
+    </script>
+}

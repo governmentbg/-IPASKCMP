@@ -1,0 +1,11 @@
+﻿<div style="position:relative;float:left;padding:3px 3px 0px 3px">
+    <a href="@Url.Action("ChangeCulture", "Account",
+        new { lang = (int)InfoCenter.Culture.en, returnUrl =
+        this.Request.RawUrl
+        })" class = "culture-link"><img src='@Url.Content("~/Images/lang/en.png")' alt="English"/></a>
+
+    <a href="@Url.Action("ChangeCulture", "Account",
+        new { lang = (int)InfoCenter.Culture.bg, returnUrl =
+        this.Request.RawUrl
+        })" class = "culture-link"><img src='@Url.Content("~/Images/lang/bg.png")' alt="Български"/></a>
+</div>

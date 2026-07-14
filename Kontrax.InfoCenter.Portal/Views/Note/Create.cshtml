@@ -1,0 +1,48 @@
+﻿@model Kontrax.InfoCenter.Portal.Models.NoteModel
+
+@{
+    Layout = null;
+}
+<!--[if lte IE 9 ]>
+    <script src="@Url.Content("~/Scripts/tinymce.4.5.8/tinymce.min.js")"></script>
+<![endif]-->
+@if (Request.UserAgent.Contains("MSIE 10.0"))
+{
+    <script src="@Url.Content("~/Scripts/tinymce.4.5.8/tinymce.min.js")"></script>
+}
+else
+{
+    <!--[if !IE]><!-->
+    <script src="~/Scripts/tinymce/tinymce.min.js"></script>
+    <!--<![endif]-->
+}
+@using (Ajax.BeginForm(new AjaxOptions() { UpdateTargetId = "comments", HttpMethod = "Post" }))
+{
+    @Html.ValidationSummary(true)
+
+    <div class="panel panel-info">
+        <div class="panel-heading">
+            <div class="panel-title">Бележка</div>
+        </div>
+        <div class="panel-body">
+            @Html.TextAreaFor(model => model.Description)
+
+            <p>
+                <input type="submit" value="@Resources.General.Create" />
+            </p>
+        </div>
+    </div>
+}
+
+<div id="comments"></div>
+
+<script>
+    $(function () {
+        tinymce.init({
+            selector: '#Description',
+            language: "@System.Threading.Thread.CurrentThread.CurrentCulture.Name.Replace("-", "_")",
+            theme: "modern",
+            branding: false
+        });
+    })
+</script>

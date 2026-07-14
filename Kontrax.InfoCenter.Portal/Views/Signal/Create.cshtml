@@ -1,0 +1,1912 @@
+﻿@using Recaptcha.Web.Mvc;
+@using CaptchaMvc.HtmlHelpers;
+@model Kontrax.InfoCenter.DAL.SIGNAL
+
+@{
+    ViewBag.Title = ViewRes.Signal.Create.Title;
+}
+
+@section featured {
+    <section class="featured">
+        <div class="content-wrapper">
+            <hgroup class="title" id="signalTitle" style="scroll-margin-top: 130px;">
+                <h1>@ViewBag.Title</h1>
+            </hgroup>
+        </div>
+        <div class="alert alert-warning small" role="alert">
+            <i class="fa fa-info-circle"></i> Подадените данни по сигнала, с изключение на тези от рубрика "Подател", подлежат на публикуване.
+        </div>
+    </section>
+}
+
+<style type="text/css">
+    #map-canvas {
+        height: 500px;
+    }
+
+    .widthSmallEdit {
+        width: 75px;
+    }
+
+    .mapButton {
+        position: absolute;
+        top: 0px;
+        left: 411px;
+        z-index: 10;
+        font: bold 11px Arial;
+        text-decoration: none;
+        background-color: #EEEEEE;
+        color: #333333;
+        padding: 2px 6px 2px 6px;
+        /*border-top: 1px solid #CCCCCC;
+        border-right: 1px solid #333333;
+        border-bottom: 1px solid #333333;
+        border-left: 1px solid #CCCCCC;*/
+        cursor: pointer;
+    }
+
+    #legend {
+        background: white;
+        padding: 10px;
+        margin: 5px;
+        display: none;
+        border: 1px black solid;
+    }
+
+        [data-theme='dark'] #legend {
+            background: #303030 !important
+        }
+
+    #fsAdditionalInformation {
+        display: none;
+    }
+
+    div.overlay {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        width: 100%;
+        height: 100%;
+        background-color: #fff;
+        opacity: 0.7;
+        z-index: 1;
+    }
+
+    div.overlay.standard { background: #fff url(@Url.Content("~/images/ajax-loader.gif")) no-repeat 50% 50%; }
+
+</style>
+@Scripts.Render("~/bundles/knockout")
+<script type="text/javascript"
+        src="@Kontrax.InfoCenter.Portal.SystemSettings.GoogleMapsURL&libraries=drawing">
+</script>
+
+<!--[if lte IE 9 ]>
+    <script src="@Url.Content("~/Scripts/tinymce.4.5.8/tinymce.min.js")"></script>
+<![endif]-->
+@if (Request.UserAgent.Contains("MSIE 10.0"))
+{
+    <script src="@Url.Content("~/Scripts/tinymce.4.5.8/tinymce.min.js")"></script>
+}
+else
+{
+    <!--[if !IE]><!-->
+    <script src="~/Scripts/tinymce.4.9.11/tinymce.min.js"></script>
+    <!--<![endif]-->
+}
+
+<script type="text/javascript" src="@Url.Content("~/Scripts/ko_file.js?v=1")"></script>
+<script type="text/javascript" src="@Url.Content("~/Scripts/exif.js")"></script>
+<script src="~/Scripts/knockout-file-bindings.js"></script>
+<link rel="stylesheet" type="text/css" href="~/Content/knockout-file-bindings.css" />
+<style type="text/css">
+    img.thumb {
+        max-width: 100px;
+        max-height: 100px;
+    }
+</style>
+
+<script type="text/javascript">
+    function scrollToElement(id) {
+        const element = document.getElementById(id);
+        if (element) {
+            element.scrollIntoView({
+                behavior: 'smooth', // Smooth scrolling
+                block: 'start'      // Align the top of the div with the top of the viewport
+            });
+        }
+    }
+    // Here's a custom Knockout binding that makes elements shown/hidden via jQuery's fadeIn()/fadeOut() methods
+    // Could be stored in a separate utility library
+    ko.bindingHandlers.fadeVisible = {
+        init: function (element, valueAccessor) {
+            // Initially set the element to be instantly visible/hidden depending on the value
+            var value = valueAccessor();
+            $(element).toggle(ko.utils.unwrapObservable(value)); // Use "unwrapObservable" so we can handle values that may or may not be observable
+        },
+        update: function (element, valueAccessor) {
+            // Whenever the value subsequently changes, slowly fade the element in or out
+            var value = valueAccessor();
+            ko.utils.unwrapObservable(value) ? $(element).fadeIn() : $(element).fadeOut();
+        }
+    };
+
+    if (typeof String.prototype.startsWith != 'function') {
+        String.prototype.startsWith = function (str) {
+            return this.slice(0, str.length) == str;
+        };
+    }
+
+    var geocoder;
+    var marker;
+    var map;
+    var vm = new imageListModel();
+
+
+    function SimpleSignalModel() {
+        var self = this;
+        self.Lat = ko.observable();
+        self.Lng = ko.observable();
+        self.Name = ko.observable("");
+        self.ID = ko.observable();
+        self.Category = ko.observable("");
+        self.Distance = ko.observable();
+        self.ImageID = ko.observable();
+        self.selected = ko.observable(false);
+        self.url = ko.observable("");
+    }
+
+    var Language = function (language) {
+        this.name = ko.observable(language.name);
+        this.confirm = ko.observable(language.confirm);
+    };
+
+
+    function Answer() {
+        var self = this;
+        self.locale = ko.observable("bg");
+        self.captionbg = ko.observable("Отговор");
+        self.captionen = ko.observable("Answer");
+        self.nextQuestion = ko.observable();
+        self.identifier = ko.observable("");
+        self.modifier = ko.observable("");
+        self.isSelected = ko.observable(false);
+        self.caption = ko.computed(function () {
+            if (self.locale() == "bg") return self.captionbg();
+            if (self.locale() == "en") return self.captionen();
+        });
+        self.captionText = ko.observable("");
+    }
+
+    function Question() {
+        var self = this;
+        self.locale = ko.observable("bg");
+        self.captionbg = ko.observable("Въпрос");
+        self.captionen = ko.observable("Question");
+        self.caption = ko.computed(function () {
+            if (self.locale() == "bg") return self.captionbg();
+            if (self.locale() == "en") return self.captionen();
+        });
+        self.type = ko.observable("combo");
+        self.guid = ko.observable("");
+        self.selectedAnswer = ko.observable();
+        self.answers = ko.observableArray([]);
+        self.isFinal = ko.observable(false);
+    }
+
+    function QuestionnaireViewModel() {
+        var self = this;
+
+        self.vm = new ko.observable(new imageListModel());
+        self.nearestSignals = new ko.observableArray();
+        self.gpsLocation = ko.observable();
+        self.polyline = ko.observable();
+        self.polygon = ko.observable();
+        self.district = ko.observable();
+        self.town = ko.observable();
+        self.isFinished = new ko.observable(false);
+        self.LocationType = ko.observable('0');
+
+        self.languagesList = [
+        {
+            name: "bg",
+            confirm: "Потвърди"
+        },
+        {
+            name: "en",
+            confirm: "Confirm"
+        }];
+
+        self.languages = ko.observableArray(
+        ko.utils.arrayMap(self.languagesList, function (i) {
+            return new Language(i);
+        }));
+        self.selectedLanguage = ko.observable();
+
+        self.changeLocale = function (locale) {
+            ko.utils.arrayForEach(self.totalQuestions(), function (question) {
+                question.locale(locale);
+                ko.utils.arrayForEach(question.answers(), function (answer) {
+                    answer.locale(locale);
+                });
+            });
+
+            self.selectedLanguage(self.findLanguageByLocale(locale));
+        }
+
+        self.findLanguageByLocale = function (locale) {
+            var match = ko.utils.arrayFirst(self.languages(), function (item) {
+                return locale === item.name();
+            });
+
+            return match;
+        }
+
+        //Setup observable properties
+        self.totalQuestions = new ko.observableArray();
+        self.currentQuestion = ko.observable();
+        self.results = ko.observable();
+        self.progress = new ko.observableArray();
+        self.linkedSignalID = new ko.observableArray();
+
+        self.linkedSignalID.subscribe(function (newValue) {
+            if (newValue.length > 1) {
+                var item = self.linkedSignalID.pop();
+                self.linkedSignalID.removeAll();
+                self.linkedSignalID.push(item);
+            }
+
+        });
+
+        self.LocationType.subscribe(function (newValue) {
+            if (newValue == 1) {
+                self.linkedSignalID([]);
+            }
+        });
+
+        self.findQuestionByGuid = function (guid) {
+            var match = ko.utils.arrayFirst(self.totalQuestions(), function (item) {
+                return guid === item.guid();
+            });
+
+            return match;
+        }
+
+        self.modifiers = new ko.computed(function () {
+            var code = [];
+            ko.utils.arrayForEach(self.progress(), function (question) {
+                if (question.modifier != undefined) {
+                    code.push(question.modifier);
+                }
+            });
+            return $.unique(code);
+        });
+
+        self.FullCode = ko.computed(function () {
+            var code = "";
+            ko.utils.arrayForEach(self.progress(), function (question) {
+                code += "." + question.identifier;
+            });
+            return code;
+        });
+
+        self.RightScripts = ko.computed(function () {
+            var categorySelect = $('#CATEGORY_ID');
+            var categoryScriptSelect = $('#CATEGORY_SCRIPT_ID');
+
+            if (parseInt(self.LocationType())) {
+                $.getJSON('@Url.Action("GetCategoryScriptWithoutAddress")', function (categories_scripts) {
+                    categoryScriptSelect.empty();
+                    categoryScriptSelect.append(
+                    $('<option/>')
+                        .attr('value', null)
+                        .text('Моля, въведете ключова дума...'));
+                    $.each(categories_scripts, function (index, category_script) {
+                        categoryScriptSelect.append(
+                            $('<option/>')
+                                .attr('value', category_script.ID)
+                                .text(category_script.Value)
+                        );
+                    });
+                    //$("#CATEGORY_SCRIPT_ID").change();
+
+                    $.getJSON('@Url.Action("GetCategoryWithoutAddress")', function (categories) {
+
+                        categorySelect.empty();
+                        categorySelect.append(
+                            $('<option/>')
+                                .attr('value', null)
+                                .text('Моля, изберете...'));
+                        $.each(categories, function (index, category) {
+                            categorySelect.append(
+                                $('<option/>')
+                                    .attr('value', category.ID)
+                                    .text(category.Value)
+                            );
+                        });
+                        //$("#CATEGORY_ID").change();
+                        $("#Script").empty();
+                    });
+                });
+            }
+            else {
+                $.getJSON('@Url.Action("GetCategoryScript")', function (categories_scripts) {
+                    categoryScriptSelect.empty();
+                    categoryScriptSelect.append(
+                        $('<option/>')
+                            .attr('value', null)
+                            .text('Моля, въведете ключова дума...'));
+                    $.each(categories_scripts, function (index, category_script) {
+                        categoryScriptSelect.append(
+                            $('<option/>')
+                                .attr('value', category_script.ID)
+                                .text(category_script.Value)
+                        );
+                    });
+                    //$("#CATEGORY_SCRIPT_ID").change();
+                    $.getJSON('@Url.Action("GetCategory")', function (categories) {
+                        categorySelect.empty();
+                        categorySelect.append(
+                            $('<option/>')
+                                .attr('value', null)
+                                .text('Моля, изберете...'));
+                        $.each(categories, function (index, category) {
+                            categorySelect.append(
+                                $('<option/>')
+                                    .attr('value', category.ID)
+                                    .text(category.Value)
+                            );
+                        });
+                        //$("#CATEGORY_ID").change();
+                        $("#Script").empty();
+                    });
+                });
+
+            }
+        });
+
+        self.setGPSLocationFromImage = function (data/*latitude, longitude*/) {
+            var latitude = data.fileData().latitude();
+            var longitude = data.fileData().longitude();
+            var location = new google.maps.LatLng(latitude, longitude);
+            deleteSelectedShape();
+
+            qvm.gpsLocation("");
+            qvm.polygon("");
+            qvm.polyline("");
+            qvm.district("");
+            qvm.town("");
+            qvm.nearestSignals([]);
+            $("#CITY").val("");
+            $("#NEIGHBOURHOOD").val("");
+            $("#STREET").val("");
+            $("#STREET_NO").val("");
+            $("#address").val("");
+
+            $("#latitude").val(location.latitude);
+            $("#longitude").val(location.longitude);
+            placeMarker(location)
+            qvm.setGPSLocation(marker.getPosition().toUrlValue(13));
+            map.setCenter(location);
+            map.setZoom(16);
+            if (drawingManager.getDrawingMode()) {
+                drawingManager.setDrawingMode(null);
+            }
+            drawingManager.setOptions({
+                drawingControl: false
+            });
+            $("#delete-button").show();
+            return false;
+        }
+
+        self.setGPSLocation = function (location) {
+
+            $.getJSON('@Url.Action("Contains", "District")', { point: location, code: 'DISTRICT' }, function (result) {
+                if (result != undefined && result != "") {
+                    self.district(result);
+                }
+                else {
+                    alert("Избраната позиция е извън допустимия район");
+                    deleteSelectedShape();
+                    if (marker != null) {
+                        marker.setMap(null);
+                    }
+
+                    self.gpsLocation("");
+                    self.polygon("");
+                    self.polyline("");
+                    self.district("");
+                    self.town("");
+                    self.nearestSignals([]);
+                    $("#CITY").val("");
+                    $("#NEIGHBOURHOOD").val("");
+                    $("#STREET").val("");
+                    $("#STREET_NO").val("");
+                    $("#address").val("");
+                    return;
+                }
+            });
+            self.gpsLocation(location);
+
+            $.getJSON('@Url.Action("Contains", "District")', { point: self.gpsLocation(), code: 'TOWN' }, function (result) {
+                self.town(result);
+            });
+
+            $.getJSON('@Url.Action("FindNearestSignalsJson", "Report")', { location: self.gpsLocation() }, function (results) {
+                found = false;
+                if (self.linkedSignalID().length > 0) {
+                    $.map(results, function (item) {
+                        if (item.ID == self.linkedSignalID()[0]) {
+                            found = true;
+                        }
+                    });
+                }
+                if (!found) {
+                    self.linkedSignalID.removeAll();
+                }
+                self.nearestSignals.removeAll();
+                var url = '@Url.Action("Details", "Signal", new {id=-1})';
+                $.map(results, function (item) {
+                    var signal = new SimpleSignalModel();
+                    signal.ID = item.ID;
+                    signal.Lat = item.Lat;
+                    signal.Lng = item.Lng;
+                    signal.Name = item.Name;
+                    signal.Category = item.Category;
+                    signal.Distance = item.Distance;
+                    signal.ImageID = item.ImageID;
+                    signal.url = url.replace("-1", signal.ID);
+                    self.nearestSignals.push(signal);
+                })
+            });
+        }
+
+        self.onSubmit = function (formElement) {
+            if (self.vm().totalSize() > 20971520) {
+                alert("Размерът на прикачените файлове надвишава допустимия размер!");
+                return false;
+            }
+            self.results("");
+            self.results(ko.toJSON(self));
+            if (self.totalQuestions().length > 1) {
+                if (self.isFinished()) {
+                    if ($("#form").valid()) {
+                        $("#btnSubmit").button('loading');
+                        $("#btnSaveAxtor").button('loading');
+                    }
+                    return true;
+                }
+                else {
+                    alert("@ViewRes.Signal.Create.FinishQuestionnaire");
+                    return false;
+                }
+            }
+            else {
+                if ($("#form").valid()) {
+                    $("#btnSubmit").button('loading');
+                    $("#btnSaveAxtor").button('loading');
+                }
+                return true;
+            }
+        }
+
+        self.selectQuestion = function (answer) {
+            var question = {};
+            var nextQuestionGuid = "";
+            switch (self.currentQuestion().type()) {
+                case 'textbox':
+                    question = { question: self.currentQuestion().caption, answer: answer.captionText(), guid: self.currentQuestion().guid, identifier: answer.identifier, modifier: answer.modifier };
+                    self.progress.push(question);
+                    nextQuestionGuid = answer.nextQuestion();
+                    break;
+                case 'combo':
+                    // Here answer is actually the whole question
+                    question = { question: self.currentQuestion().caption(), answer: answer.selectedAnswer().caption(), guid: self.currentQuestion().guid, identifier: answer.selectedAnswer().identifier(), modifier: answer.selectedAnswer().modifier() };
+                    self.progress.push(question);
+                    nextQuestionGuid = answer.selectedAnswer().nextQuestion();
+                    break;
+                case 'radio':
+                    // Here answer is actually the whole question
+                    var i;
+                    var result = "";
+                    var identifier = "";
+                    var modifier = "";
+                    for (i = 0; i < answer.answers().length; i++) {
+                        if (answer.answers()[i].caption() == answer.selectedAnswer()) {
+                            result = answer.answers()[i].caption();
+                            identifier = answer.answers()[i].identifier();
+                            modifier = answer.answers()[i].modifier();
+                            nextQuestionGuid = answer.answers()[i].nextQuestion();
+                        }
+                    }
+                    question = { question: self.currentQuestion().caption, answer: result, guid: self.currentQuestion().guid, identifier: identifier, modifier: modifier };
+                    self.progress.push(question);
+                    break;
+                case 'checkbox':
+                    var i;
+                    var result = "";
+                    for (i = 0; i < answer.answers().length; i++) {
+                        if (answer.answers()[i].isSelected()) {
+                            result += answer.answers()[i].caption() + "|";
+                        }
+                    }
+                    question = { question: self.currentQuestion().caption(), answer: result, guid: self.currentQuestion().guid, identifier: answer.answers()[0].identifier(), modifier: answer.answers()[0].modifier() };
+                    self.progress.push(question);
+                    nextQuestionGuid = answer.answers()[0].nextQuestion();
+                    break;
+                default:
+                    question = { question: self.currentQuestion().caption(), answer: answer.caption(), guid: self.currentQuestion().guid, identifier: answer.identifier(), modifier: answer.modifier() };
+                    self.progress.push(question);
+                    nextQuestionGuid = answer.nextQuestion();
+                    break;
+
+            }
+
+            var nextQuestion = self.findQuestionByGuid(nextQuestionGuid);
+            if (!nextQuestion.isFinal()) {
+                self.currentQuestion(nextQuestion);
+            }
+            else {
+                self.isFinished(true);
+            }
+        };
+    }
+
+    var qvm = new QuestionnaireViewModel();
+    qvm.changeLocale("@System.Threading.Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName");
+    var selectedShape;
+    var drawingManager;
+
+    function clearSelection() {
+        if (selectedShape) {
+            selectedShape.setEditable(false);
+            selectedShape = null;
+        }
+    }
+
+    function setSelection(shape) {
+        clearSelection();
+        selectedShape = shape;
+        shape.setEditable(true);
+    }
+
+    function deleteSelectedShape() {
+        if (selectedShape) {
+            selectedShape.setMap(null);
+        }
+        // To show:
+        drawingManager.setOptions({
+            drawingControl: true,
+            drawingMode: google.maps.drawing.OverlayType.MARKER,
+        });
+        $("#delete-button").hide();
+    }
+
+    function extractFromAdress(components, type) {
+        for (var i = 0; i < components.length; i++)
+            for (var j = 0; j < components[i].types.length; j++)
+                if (components[i].types[j] == type) return components[i].long_name;
+        return "";
+    }
+
+    function showMap() {
+        $('#blurredOverlay').hide();
+        initialize();
+    }
+
+    $(function () {
+        if (isDarkMode) {
+            $(".select2").select2({
+                language: "bg",
+                theme: "dark"
+            });
+        }
+        else {
+            $(".select2").select2({
+                language: "bg"
+            });
+        }
+
+        $("#btnSaveAxtor").click(function () {
+            $("#savetype").val(1);
+        });
+
+        $("#btnCancel").click(function () {
+            window.location.href = '@Url.Action("Index", "Home")';
+        });
+
+        // Prevent enter on submit
+        $(window).keydown(function (event) {
+            if (event.keyCode == 13) {
+                event.preventDefault();
+                return false;
+            }
+        });
+
+        ko.applyBindings(qvm);
+
+        tinymce.init({
+            selector: '#DESCRIPTION',
+            language: "@System.Threading.Thread.CurrentThread.CurrentCulture.Name.Replace("-","_")",
+            autofocus: false, // This disables the auto-focus
+            theme: "modern",
+            plugins: "paste",
+            paste_as_text: true,
+            paste_word_valid_elements: "b,strong,i,em,h1,h2",
+            paste_webkit_styles: "color font-size",
+            paste_retain_style_properties: "color font-size",
+            mobile: {
+                theme: 'mobile',
+                toolbar: ['undo', 'bold', 'italic', 'underline', 'link', 'styleselect']},
+            branding: false,
+            invalid_elements: "form, script",
+            setup: function(editor) {
+                editor.on('init', function (e) {
+                    if (tinymce.activeEditor.plugins.paste.clipboard.pasteFormat == undefined) {
+                        tinymce.activeEditor.execCommand('mceTogglePlainTextPaste');
+                    }
+            });
+          }     
+        });
+        
+
+        @if (ViewContext.HttpContext.GetOverriddenBrowser().IsMobileDevice || Request.IsAuthenticated )
+        {
+            <text>
+            initialize();
+            </text>
+        }
+        @if (ViewContext.HttpContext.GetOverriddenBrowser().IsMobileDevice)
+            {
+                <text>requestGeoLocation();</text>
+            }
+
+
+
+            //$("#map-canvas")
+            //.append("<div id='delete-button' class='mapButton btn btn-default text-center' title='@ViewRes.Signal.Create.ClearMap'><i class='fa fa-times'></i> @ViewRes.Signal.Create.ClearMap&nbsp;</div>");
+            $("#delete-button").hide();
+
+            $("#delete-button").click(function () {
+                clearAll();
+                return false;
+            });
+
+            scrollToElement("signalTitle")
+
+            function clearAll() {
+                deleteSelectedShape();
+                if (marker != null) {
+                    marker.setMap(null);
+                    marker = null;
+                }
+
+                qvm.gpsLocation("");
+                qvm.polygon("");
+                qvm.polyline("");
+                qvm.district("");
+                qvm.town("");
+                qvm.nearestSignals([]);
+                $("#CITY").val("");
+                $("#NEIGHBOURHOOD").val("");
+                $("#STREET").val("");
+                $("#STREET_NO").val("");
+                $("#address").val("");
+            }
+
+            function UpdateDrawing() {
+                var first = selectedShape.getPath().getAt(0);
+                qvm.setGPSLocation(first.toUrlValue(13));
+
+                var location = new google.maps.LatLng(first.lat(), first.lng());
+                geocodeByPosition(location);
+
+                var path = [];
+                $.map(selectedShape.getPath().getArray(), function (val, i) {
+                    path.push(val.toUrlValue(13));
+                });
+
+                if (qvm.polygon() != null) {
+                    qvm.polygon(ko.toJSON(path));
+                }
+
+                if (qvm.polyline() != null) {
+                    qvm.polyline(ko.toJSON(path));
+                }
+            }
+
+            $("#address").autocomplete({
+                minLength: 8,
+                delay: 1500,
+                //This bit uses the geocoder to fetch address values
+                source: function (request, response) {
+                    geocoder.geocode({ 'address': request.term, 'region': 'BG', 'bounds': strictBounds }, function (results, status) {
+                        response($.map(results, function (item) {
+                            if (strictBounds.contains(item.geometry.location)) {
+                                return {
+                                    label: item.formatted_address,
+                                    value: item.formatted_address,
+                                    latitude: item.geometry.location.lat(),
+                                    longitude: item.geometry.location.lng(),
+                                    data: item
+                                }
+                            }
+                        }));
+                    })
+                },
+                //This bit is executed upon selection of an address
+                select: function (event, ui) {
+                    deleteSelectedShape();
+                    //if (marker != null) {
+                    //    marker.setMap(null);
+                    //}
+
+                    if (ui.item.data) {
+                        var postCode = extractFromAdress(ui.item.data.address_components, "postal_code");
+                        var street = extractFromAdress(ui.item.data.address_components, "route");
+                        var town = extractFromAdress(ui.item.data.address_components, "locality");
+                        var sublocality = extractFromAdress(ui.item.data.address_components, "sublocality");
+                        if (sublocality == null || sublocality.length == 0) {
+                            sublocality = town;
+                        }
+                        var street_number = extractFromAdress(ui.item.data.address_components, "street_number");
+                        var neighbourhood = extractFromAdress(ui.item.data.address_components, "neighborhood");
+
+                        var residential_district = "";
+                        if (!neighbourhood.startsWith("ж.к.")) {
+                            residential_district = neighbourhood;
+                            neighbourhood = "";
+                        }
+
+                        $('#address').val(ui.item.data.formatted_address);
+                        $('#CITY').val(sublocality);
+                        $('#NEIGHBOURHOOD').val(neighbourhood);
+                        $('#RESIDENTIAL_DISTRICT').val(residential_district);
+                        $('#STREET').val(street);
+                        $('#STREET_NO').val(street_number);
+                    }
+
+
+                    $("#latitude").val(ui.item.latitude);
+                    $("#longitude").val(ui.item.longitude);
+                    var location = new google.maps.LatLng(ui.item.latitude, ui.item.longitude);
+                    placeMarker(location, false)
+                    //marker.setPosition(location);
+                    //qvm.setGPSLocation(marker.getPosition().toUrlValue(13));
+                    map.setCenter(location);
+                    // Switch back to non-drawing mode after drawing a shape.
+                    if (drawingManager.getDrawingMode()) {
+                        drawingManager.setDrawingMode(null);
+                    }
+                    // To hide:
+                    drawingManager.setOptions({
+                        drawingControl: false
+                    });
+                    $("#delete-button").show();
+                }
+            });
+
+            $("#CATEGORY_SCRIPT_ID").change(function () {
+                var selected_category_script = $(this).val();
+                if (selected_category_script != null && selected_category_script.length > 0) {
+                    let selected_category = selected_category_script.substring(0, selected_category_script.length - 4);
+                    let script = selected_category_script.substring(selected_category_script.length - 4, selected_category_script.length);
+                    $("#CATEGORY_ID").val(selected_category).trigger('change.select2');
+                    //$("#CATEGORY_ID").val(category);
+                    //$("#CATEGORY_ID").change();
+
+                    if (selected_category != null && selected_category.length > 0) {
+                        if (qvm.LocationType() == "1") {
+                            $.getJSON('@Url.Action("GetScriptsWithoutAddress")', { category: selected_category }, function (scripts) {
+                                var scriptsSelect = $('#Script');
+                                scriptsSelect.empty();
+                                $.each(scripts, function (index, script) {
+                                    scriptsSelect.append(
+                                        $('<option/>')
+                                            .attr('value', script.ID)
+                                            .text(script.Value)
+                                    );
+                                });
+                                $("#Script").val(parseInt(script, 10).toString());
+                                $("#Script").change();
+                            });
+                        }
+                        else {
+                            $.getJSON('@Url.Action("GetScripts")', { category: selected_category }, function (scripts) {
+                                var scriptsSelect = $('#Script');
+                                scriptsSelect.empty();
+                                $.each(scripts, function (index, script) {
+                                    scriptsSelect.append(
+                                        $('<option/>')
+                                            .attr('value', script.ID)
+                                            .text(script.Value)
+                                    );
+                                });
+                                $("#Script").val(parseInt(script, 10).toString());
+                                $("#Script").change();
+                            });
+                        }
+                    }
+                    else {
+                        selected_category = 0;
+                        $("#Script").empty();
+                        qvm.currentQuestion(null);
+                        qvm.progress([]);
+                        qvm.totalQuestions([]);
+                    }
+
+                }
+                else {
+                    selected_category = 0;
+                    $("#CATEGORY_ID").val("").trigger('change.select2');
+                    $("#Script").empty();
+                    qvm.currentQuestion(null);
+                    qvm.progress([]);
+                    qvm.totalQuestions([]);
+                };
+            });
+
+            $("#Script").on('change', ChangeScript);
+
+            $("#CATEGORY_ID").change(function (){
+                var selected_category = $(this).val();
+
+                if (selected_category != null && selected_category.length > 0) {
+                    if (qvm.LocationType() == "1") {
+                        $.getJSON('@Url.Action("GetScriptsWithoutAddress")', { category: selected_category }, function (scripts) {
+                            var scriptsSelect = $('#Script');
+                            scriptsSelect.empty();
+                            $.each(scripts, function (index, script) {
+                                scriptsSelect.append(
+                                    $('<option/>')
+                                        .attr('value', script.ID)
+                                        .text(script.Value)
+                                );
+                            });
+                            $("#Script").change();
+                        });
+                    }
+                    else {
+                        $.getJSON('@Url.Action("GetScripts")', { category: selected_category }, function (scripts) {
+                            var scriptsSelect = $('#Script');
+                            scriptsSelect.empty();
+                            $.each(scripts, function (index, script) {
+                                scriptsSelect.append(
+                                    $('<option/>')
+                                        .attr('value', script.ID)
+                                        .text(script.Value)
+                                );
+                            });
+                            $("#Script").change();
+                        });
+                    }
+                }
+                else {
+                    selected_category = 0;
+                    $("#CATEGORY_SCRIPT_ID").val("").trigger('change.select2');
+                    $("#Script").empty();
+                    qvm.currentQuestion(null);
+                    qvm.progress([]);
+                    qvm.totalQuestions([]);
+                }
+        });
+        $("#CATEGORY_ID").change();
+    });
+
+    function ChangeScript() {
+        var selected_script = $("#Script").val();
+        var selected_category = $("#CATEGORY_ID").val();
+        $("#SCRIPT_ID").val(selected_script);
+        if (selected_script != null) {
+            @if (User.IsElevated())
+            {
+                <text>
+            var additional_information, responsible_entity, contact_information;
+
+            $.when(
+                $.getJSON('@Url.Action("GetAdditionalInformation", "Report")', { script: selected_script }, function (information) {
+                    additional_information = information;
+                }),
+                $.getJSON('@Url.Action("GetResponsibleEntity", "Report")', { script: selected_script }, function (information) {
+                    responsible_entity = information;
+                }),
+                $.getJSON('@Url.Action("GetContactInformation", "Report")', { script: selected_script }, function (information) {
+                    contact_information = information;
+                })
+            ).done(function (v1, v2, v3) {
+                if (additional_information != undefined || responsible_entity != undefined || contact_information != undefined) {
+                    $("#AdditionalInformation").html(additional_information);
+                    $("#ContactInformation").html(contact_information);
+                    $("#ResponsibleEntity").html(responsible_entity);
+                    $("#fsAdditionalInformation").show("fast");
+                }
+                else {
+                    $("#AdditionalInformation").html("");
+                    $("#ContactInformation").html("");
+                    $("#ResponsibleEntity").html("");
+                    $("#fsAdditionalInformation").hide();
+                }
+            });
+            </text>
+
+            }
+
+            $("#CATEGORY_SCRIPT_ID").val(parseInt(selected_category)*10000 + parseInt(selected_script)).trigger('change.select2');
+
+            $.ajax
+                            ({
+                                url: '@Url.Action("GetScript", "Script")',
+                                dataType: 'json',
+                                contentType: 'application/json; charset=utf-8',
+                                async: false,
+                                data: { script_id: selected_script },
+                                success: function (data) {
+                                    qvm.currentQuestion(null);
+                                    qvm.progress([]);
+                                    qvm.isFinished(false);
+
+                                    qvm.totalQuestions([]);
+                                    var questions = eval(data);
+                                    if (questions.length > 1) {
+                                        var totalQuestions = [];
+                                        $.map(questions, function (question) {
+                                            var q = new Question();
+                                            q.guid(question.guid);
+                                            q.captionbg(question.captionbg);
+                                            q.captionen(question.captionen);
+                                            q.type(question.type);
+                                            q.isFinal(question.isFinal);
+
+                                            $.map(question.answers, function (answer) {
+                                                var a = new Answer();
+                                                a.captionbg(answer.captionbg);
+                                                a.captionen(answer.captionen);
+                                                a.nextQuestion(answer.nextQuestion);
+                                                a.identifier(answer.identifier)
+                                                a.modifier(answer.modifier)
+                                                q.answers.push(a);
+                                            });
+
+                                            totalQuestions.push(q);
+                                        });
+                                        qvm.totalQuestions(totalQuestions);
+                                        qvm.currentQuestion(qvm.totalQuestions()[0]);
+                                        qvm.progress([]);
+                                        qvm.changeLocale("@System.Threading.Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName");
+                                    }
+                                    else {
+                                        qvm.currentQuestion(null);
+                                        qvm.progress([]);
+                                        qvm.isFinished(false);
+                                    }
+                                }
+                            });
+        }
+        else {
+            qvm.currentQuestion(null);
+            qvm.progress([]);
+        }
+    };
+
+    function initialize() {
+        geocoder = new google.maps.Geocoder();
+
+        var mapOptions = {
+            center: sofia,
+            zoom: 12,
+            minZoom: minZoomLevel,
+            mapTypeId: google.maps.MapTypeId.ROADMAP,
+            styles: googleMapsStyles
+        };
+        map = new google.maps.Map(document.getElementById("map-canvas"),
+            mapOptions);
+
+        // Listen for the dragend event
+        google.maps.event.addListener(map, 'dragend', boundsControl);
+
+        map.controls[google.maps.ControlPosition.RIGHT_BOTTOM].push(
+          document.getElementById('legend'));
+        $("#legend").show();
+
+        map.controls[google.maps.ControlPosition.TOP_CENTER].push(document.getElementById('delete-button'));
+
+        var polyOptions = {
+            strokeWeight: 0,
+            fillOpacity: 0.45,
+            editable: true
+        };
+
+        drawingManager = new google.maps.drawing.DrawingManager({
+            drawingMode: google.maps.drawing.OverlayType.MARKER,
+            drawingControl: true,
+            drawingControlOptions: {
+                position: google.maps.ControlPosition.TOP_CENTER,
+                drawingModes: [
+                    google.maps.drawing.OverlayType.MARKER,
+                    google.maps.drawing.OverlayType.POLYGON,
+                    google.maps.drawing.OverlayType.POLYLINE,
+                ]
+            },
+            markerOptions: {
+                draggable: true
+            },
+            circleOptions: {
+                fillColor: '#ffff00',
+                fillOpacity: 1,
+                strokeWeight: 5,
+                clickable: false,
+                editable: true,
+                zIndex: 1
+            },
+            polylineOptions: {
+                editable: true
+            },
+            rectangleOptions: polyOptions,
+            circleOptions: polyOptions,
+            polygonOptions: polyOptions,
+        });
+        drawingManager.setMap(map);
+
+
+        google.maps.event.addListener(drawingManager, 'overlaycomplete', function (e) {
+            // Switch back to non-drawing mode after drawing a shape.
+            if (drawingManager.getDrawingMode()) {
+                drawingManager.setDrawingMode(null);
+            }
+            // To hide:
+            drawingManager.setOptions({
+                drawingControl: false
+            });
+            $("#delete-button").show();
+
+            var newShape = e.overlay;
+            newShape.type = e.type;
+
+            if (e.type != google.maps.drawing.OverlayType.MARKER) {
+
+                // Add an event listener that selects the newly-drawn shape when the user
+                // mouses down on it.
+
+                google.maps.event.addListener(newShape, 'click', function () {
+                    setSelection(newShape);
+                });
+                setSelection(newShape);
+            }
+
+            if (e.type == google.maps.drawing.OverlayType.MARKER) {
+                marker = newShape;
+                placeMarker(newShape.getPosition());
+            }
+
+            if (e.type == google.maps.drawing.OverlayType.POLYGON || (e.type == google.maps.drawing.OverlayType.POLYLINE)) {
+
+                var first = selectedShape.getPath().getAt(0);
+                qvm.setGPSLocation(first.toUrlValue(13));
+
+                var location = new google.maps.LatLng(first.lat(), first.lng());
+                geocodeByPosition(location);
+
+                var path = [];
+                $.map(selectedShape.getPath().getArray(), function (val, i) {
+                    path.push(val.toUrlValue(13));
+                });
+
+                if (e.type == google.maps.drawing.OverlayType.POLYGON) {
+                    qvm.polygon(ko.toJSON(path));
+                }
+
+                if (e.type == google.maps.drawing.OverlayType.POLYLINE) {
+                    qvm.polyline(ko.toJSON(path));
+                }
+
+                var shape_path = selectedShape.getPath();
+                google.maps.event.addListener(shape_path, 'insert_at', function () {
+                    UpdateDrawing();
+                });
+                google.maps.event.addListener(shape_path, 'remove_at', function () {
+                    UpdateDrawing();
+                });
+                google.maps.event.addListener(shape_path, 'set_at', function () {
+                    UpdateDrawing();
+                });
+
+            }
+
+        });
+
+    }
+
+
+
+    function geocodeByPosition(position) {
+        geocoder.geocode({ 'latLng': position }, function (results, status) {
+            if (status == google.maps.GeocoderStatus.OK) {
+                if (results[0]) {
+                    var postCode = extractFromAdress(results[0].address_components, "postal_code");
+                    var street = extractFromAdress(results[0].address_components, "route");
+                    var town = extractFromAdress(results[0].address_components, "locality");
+                    var sublocality = extractFromAdress(results[0].address_components, "sublocality");
+                    if (sublocality == null || sublocality.length == 0) {
+                        sublocality = town;
+                    }
+                    var street_number = extractFromAdress(results[0].address_components, "street_number");
+                    var neighbourhood = extractFromAdress(results[0].address_components, "neighborhood");
+                    if ((neighbourhood == null || neighbourhood.length == 0) && results[1]) {
+                        neighbourhood = extractFromAdress(results[1].address_components, "neighborhood");
+                    }
+
+                    var residential_district = "";
+                    if (!neighbourhood.startsWith("ж.к.")) {
+                        residential_district = neighbourhood;
+                        neighbourhood = "";
+                    }
+
+
+                    $('#address').val(results[0].formatted_address);
+                    $('#CITY').val(sublocality);
+                    $('#NEIGHBOURHOOD').val(neighbourhood);
+                    $('#RESIDENTIAL_DISTRICT').val(residential_district);
+                    $('#STREET').val(street);
+                    $('#STREET_NO').val(street_number);
+                }
+            }
+        });
+    }
+
+    var debounce = function debounce(func, delay) {
+        var inDebounce = void 0;
+        return function () {
+            var context = this;
+            var args = arguments;
+            clearTimeout(inDebounce);
+            inDebounce = setTimeout(function () {
+                return func.apply(context, args);
+            }, delay);
+        };
+    };
+
+    //const debounce = (func, delay) => {
+    //    let inDebounce
+    //    return function () {
+    //        const context = this
+    //        const args = arguments
+    //        clearTimeout(inDebounce)
+    //        inDebounce = setTimeout(() => func.apply(context, args), delay)
+    //    }
+    //}
+
+    // Returns a function, that, when invoked, will only be triggered at most once
+    // during a given window of time. Normally, the throttled function will run
+    // as much as it can, without ever going more than once per `wait` duration;
+    // but if you'd like to disable the execution on the leading edge, pass
+    // `{leading: false}`. To disable execution on the trailing edge, ditto.
+    function throttle(func, wait, options) {
+        var context, args, result;
+        var timeout = null;
+        var previous = 0;
+        if (!options) options = {};
+        var later = function () {
+            previous = options.leading === false ? 0 : Date.now();
+            timeout = null;
+            result = func.apply(context, args);
+            if (!timeout) context = args = null;
+        };
+        return function () {
+            var now = Date.now();
+            if (!previous && options.leading === false) previous = now;
+            var remaining = wait - (now - previous);
+            context = this;
+            args = arguments;
+            if (remaining <= 0 || remaining > wait) {
+                if (timeout) {
+                    clearTimeout(timeout);
+                    timeout = null;
+                }
+                previous = now;
+                result = func.apply(context, args);
+                if (!timeout) context = args = null;
+            } else if (!timeout && options.trailing !== false) {
+                timeout = setTimeout(later, remaining);
+            }
+            return result;
+        };
+    };
+
+    function geocode() {
+        geocoder.geocode({ 'latLng': marker.getPosition() }, function (results, status) {
+            if (status == google.maps.GeocoderStatus.OK) {
+                if (results[0]) {
+                    var postCode = extractFromAdress(results[0].address_components, "postal_code");
+                    var street = extractFromAdress(results[0].address_components, "route");
+                    var town = extractFromAdress(results[0].address_components, "locality");
+                    var sublocality = extractFromAdress(results[0].address_components, "sublocality");
+                    if (sublocality == null || sublocality.length == 0) {
+                        sublocality = town;
+                    }
+                    var street_number = extractFromAdress(results[0].address_components, "street_number");
+                    var neighbourhood = extractFromAdress(results[0].address_components, "neighborhood");
+                    if ((neighbourhood == null || neighbourhood.length == 0) && results[1]) {
+                        neighbourhood = extractFromAdress(results[1].address_components, "neighborhood");
+                    }
+
+                    var residential_district = "";
+                    if (!neighbourhood.startsWith("ж.к.")) {
+                        residential_district = neighbourhood;
+                        neighbourhood = "";
+                    }
+
+                    $('#address').val(results[0].formatted_address);
+                    $('#CITY').val(sublocality);
+                    $('#NEIGHBOURHOOD').val(neighbourhood);
+                    $('#RESIDENTIAL_DISTRICT').val(residential_district);
+                    $('#STREET').val(street);
+                    $('#STREET_NO').val(street_number);
+                }
+            }
+        });
+    }
+
+    var debouncedGeocode = debounce(function () { geocode(); }, 5000)
+
+    function placeMarker(location, usegeocode) {
+        if (marker == null) {
+            marker = new google.maps.Marker({
+                position: location,
+                draggable: true,
+                animation: google.maps.Animation.DROP,
+                map: map
+            });
+        }
+        else {
+            marker.setPosition(location);
+        }
+        qvm.setGPSLocation(marker.getPosition().toUrlValue(13));
+        if (usegeocode == undefined || usegeocode == true) {
+            geocode();
+        }
+
+        google.maps.event.addListener(marker, "dragend", function (event) {
+            var point = marker.getPosition();
+            map.panTo(point);
+            qvm.setGPSLocation(marker.getPosition().toUrlValue(13));
+            debouncedGeocode();
+        });
+
+        google.maps.event.addListener(marker, 'click', function () {
+            geocoder.geocode({ 'latLng': marker.getPosition() }, function (results, status) {
+                if (status == google.maps.GeocoderStatus.OK) {
+                    if (results[0]) {
+                        $('#address').val(results[0].formatted_address);
+                    }
+                }
+            });
+        });
+    }
+
+
+    function codeAddress() {
+        var address = document.getElementById('address').value;
+        geocoder.geocode({ 'address': address }, function (results, status) {
+            if (status == google.maps.GeocoderStatus.OK) {
+                map.setCenter(results[0].geometry.location);
+                marker.setPosition(results[0].geometry.location);
+                qvm.setGPSLocation(marker.getPosition().toUrlValue(13));
+            } else {
+                alert('Geocode was not successful for the following reason: ' + status);
+            }
+        });
+    }
+
+    function requestGeoLocation() {
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(function (loc) {
+                var location = new google.maps.LatLng(loc.coords.latitude, loc.coords.longitude);
+                deleteSelectedShape();
+
+                qvm.gpsLocation("");
+                qvm.polygon("");
+                qvm.polyline("");
+                qvm.district("");
+                qvm.town("");
+                qvm.nearestSignals([]);
+                $("#CITY").val("");
+                $("#NEIGHBOURHOOD").val("");
+                $("#STREET").val("");
+                $("#STREET_NO").val("");
+                $("#address").val("");
+
+                $("#latitude").val(location.latitude);
+                $("#longitude").val(location.longitude);
+                placeMarker(location)
+                qvm.setGPSLocation(marker.getPosition().toUrlValue(13));
+                map.setCenter(location);
+                map.setZoom(16);
+                if (drawingManager.getDrawingMode()) {
+                    drawingManager.setDrawingMode(null);
+                }
+                drawingManager.setOptions({
+                    drawingControl: false
+                });
+                $("#delete-button").show();
+            }, function () {
+                // При грешка при откриване на  позицията
+            });
+        } else {
+            // При неподдържане на гео локация
+        }
+    }
+
+</script>
+
+<div>
+
+    @using (Html.BeginForm("Create", "Signal", FormMethod.Post, new { id = "form", enctype = "multipart/form-data", defaultbutton = "nonexistent", data_bind = "submit:onSubmit" }))
+    {
+        @Html.ValidationSummary()
+
+        if (Kontrax.InfoCenter.Portal.SystemSettings.Settings.AllowNoLocationSignal)
+        {
+            <fieldset>
+                <div style="width:50%; display:inline; padding:10px; "><input type="radio" id="rbWithLocation" name="LocationType" value="0" data-bind="checked: LocationType" /> <label for="rbWithLocation">С местоположение</label></div>
+                <div style="width:50%; display:inline; padding:10px;"><input type="radio" id="rbWithoutLocation" name="LocationType" value="1" data-bind="checked: LocationType" /> <label for="rbWithoutLocation">Без местоположение</label></div>
+            </fieldset>
+        }
+
+        <div class="panel panel-info" data-bind="fadeVisible: LocationType() == '0'">
+            <div class="panel-heading">
+                <div class="panel-title">
+                    @ViewRes.Signal.Create.Location <span class="required">*</span>
+                </div>
+            </div>
+            <div class="panel-body clearfix" >
+                <div style="position:relative" class="clearfix">
+                    @if (!(ViewContext.HttpContext.GetOverriddenBrowser().IsMobileDevice || Request.IsAuthenticated ))
+                    {
+                        <text>
+                        <div class="overlay blurredSignal" id="blurredOverlay">
+                            <div class="col-md-12 text-center" style="top: 50%;">
+                                <button type="button" class="btn btn-primary btn-lg" onclick="showMap()">Изберете местоположение</button>
+                            </div>
+                        </div>
+                        </text>
+                    }
+                <div class="alert alert-warning small" role="alert">
+                    <i class="fa fa-info-circle"></i> @Resources.Help.LocationSectionTooltip
+                </div>
+                <div id="AddressPanel" style="margin-left:0;margin-right:0;">
+                    <input id="address" name="address" type="text" class="form-control" aria-label="@ViewRes.Signal.Create.AddressHelp" placeholder="@ViewRes.Signal.Create.AddressHelp" value="" style="display:inline-block;width:100%;" data-val-required="Полето Местоположение не е попълнено. Въведете адрес или изберете от картата по-долу" data-val="true">
+                    <span class="field-validation-valid" data-valmsg-replace="true" data-valmsg-for="address"></span>
+                </div>
+                <div id="map">
+                    <div id='delete-button' class='mapButton btn btn-default text-center' title='@ViewRes.Signal.Create.ClearMap' style="visibility:hidden"><i class='fa fa-times'></i> @ViewRes.Signal.Create.ClearMap&nbsp;</div>
+                    <div id="legend" style="visibility:hidden" class="hidden-xs">
+                        <table>
+                            <tbody>
+                                <tr>
+                                    <td>
+                                        <div style="width: 16px; height: 16px; overflow: hidden; position: relative;">
+                                            <img src="@Url.Content("~/images/icons/drawing.png")" style="position: absolute; left: 0px; top: -144px; -moz-user-select: none; border: 0px none; padding: 0px; margin: 0px; width: 16px; height: 192px;" alt="Спиране на чертаенето"/>
+                                        </div>
+                                    </td>
+                                    <td>@Resources.General.StopDrawing</td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <div style="width: 16px; height: 16px; overflow: hidden; position: relative;">
+                                            <img src="@Url.Content("~/images/icons/drawing.png")" style="position: absolute; left: 0px; top: -112px; -moz-user-select: none; border: 0px none; padding: 0px; margin: 0px; width: 16px; height: 192px;" alt="Добавяне на маркер"/>
+                                        </div>
+                                    </td>
+                                    <td>@Resources.General.Marker</td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <div style="width: 16px; height: 16px; overflow: hidden; position: relative;">
+                                            <img src="@Url.Content("~/images/icons/drawing.png")" style="position: absolute; left: 0px; top: -96px; -moz-user-select: none; border: 0px none; padding: 0px; margin: 0px; width: 16px; height: 192px;" alt="Начертаване на фигура" />
+                                        </div>
+                                    </td>
+                                    <td>@Resources.General.Shape</td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <div style="width: 16px; height: 16px; overflow: hidden; position: relative;">
+                                            <img src="@Url.Content("~/images/icons/drawing.png")" style="position: absolute; left: 0px; top: -128px; -moz-user-select: none; border: 0px none; padding: 0px; margin: 0px; width: 16px; height: 192px;" alt="Начертаване на линия"/>
+                                        </div>
+                                    </td>
+                                    <td>@Resources.General.ConnectedLines</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div id="map-canvas"></div>
+                </div>
+
+                <div class="content-wrapper clear-fix">
+                    <div style="display:block">
+                        <button type="button" class="btn btn-default btn-sm" id="toggleCoordinates" data-toggle="collapse" data-target="#CoordinatesPanel" aria-expanded="false" aria-controls="CoordinatesPanel"><i class="fa fa-map"></i> @ViewRes.Signal.Create.Coordinates</button>
+                        <div id="CoordinatesPanel" class="collapse">
+                            <div class="form-horizonal">
+                                <div class="form-group">
+                                    <div class="col-md-2"><label for="GPSLOCATION">@ViewRes.Signal.Create.Coordinates</label></div>
+                                    <div class="col-md-10"><input id="GPSLOCATION" name="GPSLOCATION" type="text" class="form-control" data-bind="value: gpsLocation" readonly="readonly" /></div>
+                                </div>
+                                <div class="form-group">
+                                    <div class="col-md-2"><label for="GPSPOLYLINE">@ViewRes.Signal.Create.Polyline</label></div>
+                                    <div class="col-md-10"><input id="GPSPOLYLINE" name="GPSPOLYLINE" type="text" class="form-control" data-bind="value: polyline" readonly="readonly" /></div>
+                                </div>
+                                <div class="form-group">
+                                    <div class="col-md-2"><label for="GPSPOLYGON">@ViewRes.Signal.Create.Polygon</label></div>
+                                    <div class="col-md-10"><input id="GPSPOLYGON" name="GPSPOLYGON" type="text" class="form-control" data-bind="value: polygon" readonly="readonly" /></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group row">
+                        <label class="col-md-2 text-right" for="district">@ViewRes.Signal.Create.District</label>
+                        <div class="col-md-4">
+                            <input id="district" type="text" class="col-md-4 form-control" data-bind="value: district" readonly="readonly" />
+                        </div>
+                        <label class="col-md-2 text-right" for="town">@ViewRes.Signal.Create.Town</label>
+                        <div class="col-md-4">
+                            <input class="col-md-4 form-control" id="town" type="text" data-bind="value: town" readonly="readonly" />
+                        </div>
+                    </div>
+                </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="panel panel-info" data-bind="fadeVisible: LocationType() == '0'">
+            <div class="panel-heading">
+                <div class="panel-title">@ViewRes.Signal.Create.Address</div>
+            </div>
+            <div class="panel-body">
+                <i class="fa fa-question-circle pull-right" data-toggle="tooltip" title="@Resources.Help.AddressSectionTooltip"></i>
+                <div class="alert alert-warning small" role="alert">
+                    <i class="fa fa-info-circle"></i> @Resources.Help.AddressInfo
+                </div>
+                <div class="form-horizontal">
+                    <div class="form-group">
+                        @Html.LabelFor(model => model.CITY, htmlAttributes: new { @class = "control-label col-md-2" })
+                        <div class="col-md-10">
+                            @Html.TextBoxFor(model => model.CITY, new { @class = "form-control" })
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        @Html.LabelFor(model => model.NEIGHBOURHOOD, htmlAttributes: new { @class = "control-label col-md-2" })
+
+                        <div class="col-md-10">
+                            @Html.TextBoxFor(model => model.NEIGHBOURHOOD, new { @class = "form-control" })
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        @Html.LabelFor(model => model.RESIDENTIAL_DISTRICT, htmlAttributes: new { @class = "control-label col-md-2" })
+                        <div class="col-md-10">
+                            @Html.TextBoxFor(model => model.RESIDENTIAL_DISTRICT, new { @class = "form-control" })
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        @Html.LabelFor(model => model.STREET, htmlAttributes: new { @class = "control-label col-md-2" })
+                        <div class="col-md-10">
+                            @Html.TextBoxFor(model => model.STREET, new { @class = "form-control" })
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        @Html.LabelFor(model => model.STREET_NO, htmlAttributes: new { @class = "control-label col-md-2" })
+                        <div class="col-md-2">
+                            @Html.TextBoxFor(model => model.STREET_NO, new { @class = "text-box form-control widthSmallEdit" })
+                        </div>
+                        @Html.LabelFor(model => model.BUILDING_NO, htmlAttributes: new { @class = "control-label col-md-1" })
+                        <div class="col-md-2">
+                            @Html.TextBoxFor(model => model.BUILDING_NO, new { @class = "text-box form-control widthSmallEdit" })
+                        </div>
+                    </div>
+                    <div class="form-group clearfix row">
+                        @Html.LabelFor(model => model.ENTRANCE, htmlAttributes: new { @class = "control-label col-md-2" })
+                        <div class="col-md-2">
+                            @Html.TextBoxFor(model => model.ENTRANCE, new { @class = "form-control widthSmallEdit" })
+                        </div>
+                        <div class="col-md-1 text-nowrap clearfix">
+                            @Html.LabelFor(model => model.FLOOR, htmlAttributes: new { @class = "control-label" })
+                            <i class="fa fa-question-circle pull-right" data-toggle="tooltip" title="@Resources.Help.FloorTooltip"></i>
+                        </div>
+                        <div class="col-md-2">
+                            @Html.TextBoxFor(model => model.FLOOR, new { @class = "form-control widthSmallEdit" })
+                        </div>
+                        <div class="col-md-1 text-nowrap clearfix">
+                            @Html.LabelFor(model => model.APARTMENT, htmlAttributes: new { @class = "control-label" })
+                            <i class="fa fa-question-circle pull-right" data-toggle="tooltip" title="@Resources.Help.ApartmentTooltip"></i>
+                        </div>
+                        <div class="col-md-2">
+                            @Html.TextBoxFor(model => model.APARTMENT, new { @class = "form-control widthSmallEdit" })
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ko if: nearestSignals().length > 0 && LocationType() == 0-->
+        <div class="panel panel-info">
+            <div class="panel-heading">
+                <div class="panel-title">@ViewRes.Signal.Create.NearestSignals</div>
+            </div>
+            <div class="panel-body">
+
+                <div class="clear-fix float-right">
+                    @*<span class="ui-icon ui-icon-context-help help-info" data-bind="tooltip: {position: { my: 'center bottom-10', at: 'center top', using: function( position, feedback ) { $( this ).css( position ); $( '<div>' ).addClass( 'arrow' ).addClass( feedback.vertical ).addClass( feedback.horizontal ).appendTo( this );}}}" title="@Resources.Help.SimilarSignalSectionTooltip"></span>*@
+                </div>
+                <div class="alert alert-warning small" role="alert">
+                    <i class="fa fa-info-circle"></i> Моля, проверете дали въвеждания от Вас сигнал не съответства на вече подаден такъв. В случай на намерен сходен сигнал, моля той да бъде посочен от Вас.
+                </div>
+                <div id="NearestSignals">
+                    <table class="table table-responsive table-hover table-striped">
+                        <thead>
+                            <tr class="ui-widget-header">
+                                <th>Свържи</th>
+                                <th class="text-left">@ViewRes.Signal.Create.NearestDescription</th>
+                                <th class="text-left hidden-xs">@ViewRes.Signal.Create.NearestCategory</th>
+                                <th class="text-right">@ViewRes.Signal.Create.NearestDistance</th>
+                            </tr>
+                        </thead>
+                        <tbody data-bind="foreach: nearestSignals">
+                            <tr>
+                                <th><input type="checkbox" data-bind="attr: { 'id': ID }, value: ID, checked: $root.linkedSignalID" class="regular-checkbox" /><label class="checkbox" data-bind="attr: { 'for': + ID }"></label></th>
+                                <td class="text-left"><a data-bind="attr: {href: url}, text: Name" target="_blank"></a></td>
+                                <td class="text-left hidden-xs"><span data-bind="text: Category"></span></td>
+                                <td class="text-right"><span data-bind="text: Distance"></span> m</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <!-- /ko -->
+
+        <div class="panel panel-info">
+            <div class="panel-heading">
+                <div class="panel-title">@ViewRes.Signal.Create.Description</div>
+            </div>
+            <div class="panel-body">
+                <div class="form-horizontal">
+                    <div class="form-group">
+                        <div class="col-md-2">
+                            @Html.LabelForRequired(model => model.NAME)
+                        </div>
+                        <div class="col-md-10">
+                            @Html.TextBoxFor(model => model.NAME, new { @class = "form-control", style = "display:inline;", placeholder = ViewRes.Signal.Create.ShortDescriptionHint, aria_required = "true" })
+                            @Html.ValidationMessageFor(model => model.NAME)
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <div class="col-md-2">
+                            <label for="DESCRIPTION">@Html.DisplayNameFor(model => model.DESCRIPTION)</label>
+                        </div>
+                        <div class="col-md-10">
+                            <div id="Comment" style="display:inline-block;width:100%">
+                                @Html.TextAreaFor(model => model.DESCRIPTION, new { style = "width:100%" })
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <div class="col-md-2">
+                            <label for="CATEGORY_SCRIPT_ID">Търсене категория/тип</label>
+                        </div>
+                        <div class="col-md-10">
+                            @Html.DropDownList("CATEGORY_SCRIPT_ID", (IEnumerable<SelectListItem>)ViewData["CATEGORY_SCRIPT_ID"], "Моля, въведете ключова дума...", new { @class = "form-control required pull-left select2" })
+                        </div>
+                    </div>
+                    <div class="text-center">
+                        <i class="fa fa-chevron-down"></i> Или изберете специфичен тип от полетата по-долу <i class="fa fa-chevron-down"></i>
+                    </div>
+                    <div class="form-group">
+                        <div class="col-md-2">
+                            @Html.LabelForRequired(model => model.CATEGORY_ID)
+                            <i class="fa fa-question-circle pull-left" data-toggle="tooltip" title="@Resources.Help.CategoryTooltip"></i>
+                        </div>
+                        <div class="col-md-10">
+                            @Html.DropDownList("CATEGORY_ID", (IEnumerable<SelectListItem>)ViewData["CATEGORY_ID"], Resources.General.PleaseChoose, new { @class = "form-control required pull-left select2" })
+                            @*@Html.DropDownListFor(model => model.CATEGORY_ID, null)*@
+                            @Html.ValidationMessageFor(model => model.CATEGORY_ID)
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <div class="col-md-2">
+                            @Html.LabelFor(model => model.SCRIPT_ID, new { id = "labelScriptId" })
+                            <i class="fa fa-question-circle pull-left" data-toggle="tooltip" title="@Resources.Help.ScriptTooltip"></i>
+                        </div>
+                        <div class="col-md-10">
+                            <select id="Script" class="form-control pull-left select2" aria-labelledby="labelScriptId"></select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="panel panel-info" id="fsAdditionalInformation">
+            <div class="panel-heading">
+                <div class="panel-title">@ViewRes.Signal.Create.AdditionalInformation</div>
+            </div>
+            <div class="panel-body">
+                <div id="AdditionalInformation"></div>
+                <label for="ResponsibleEntity">@ViewRes.Signal.Create.ResponsibleEntity</label>
+                <div id="ResponsibleEntity"></div>
+                <label for="ContactInformation">@ViewRes.Signal.Create.ContactInformation</label>
+                <div id="ContactInformation"></div>
+            </div>
+        </div>
+
+        <div style="display:none">
+            @Html.TextBoxFor(model => model.SCRIPT_ID)
+        </div>
+
+        <!-- ko if: totalQuestions().length > 1-->
+        <div class="panel panel-info">
+            <div class="panel-heading">
+                <div class="panel-title">@ViewRes.Signal.Create.Questionnaire <span class="required">*</span></div>
+            </div>
+            <div class="panel-body">
+                @*<div class="clear-fix float-right"><span class="ui-icon ui-icon-context-help help-info" data-bind="tooltip: {position: { my: 'center bottom-10', at: 'center top', using: function( position, feedback ) { $( this ).css( position ); $( '<div>' ).addClass( 'arrow' ).addClass( feedback.vertical ).addClass( feedback.horizontal ).appendTo( this );}}}" title="@Resources.Help.QuestionnarieSectionTooltip"></span></div>*@
+
+                <div title="Въпросник" id="questionnaire">
+                    <div class="rounded" style="display:none">Пълен код: <span data-bind="text: FullCode"></span></div>
+                    <style>
+                        #AnsweredQuestions p {
+                            margin: 0px;
+                        }
+
+                        #questionnaire th {
+                            border-bottom: 1px gray solid;
+                        }
+                    </style>
+                    <table class="table table-responsive table-striped" data-bind="if: (progress().length > 0)">
+                        <thead>
+                            <tr>
+                                <th style="text-align:left">Въпрос</th>
+                                <th style="text-align:left">Отговор</th>
+                            </tr>
+                        </thead>
+                        <tbody data-bind="foreach: progress" id="AnsweredQuestions">
+                            <tr>
+                                <td>
+                                    <div data-bind="html: question"></div>
+                                </td>
+                                <td>
+                                    <div data-bind="text: answer"></div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <!-- ko if: isFinished()==false -->
+                    <div data-bind="with: currentQuestion" id="CurrentQuestion">
+                        <div data-bind="html: caption" id="currentCaption"></div>
+                        <!-- ko if: type()=='combo' -->
+                        <select data-bind="options: answers, optionsText: 'caption', value: selectedAnswer" class="form-control" aria-labelled-by="currentCaption"></select>
+                        <button data-bind="click: $root.selectQuestion" class="btn btn-default"><span data-bind="text: $root.selectedLanguage().confirm" /></button>
+                        <!-- /ko -->
+                        <!-- ko if: type()=='button' -->
+                        <ul data-bind="foreach: answers" aria-labelled-by="currentCaption">
+                            <li>
+                                <button data-bind="text: caption, click: $root.selectQuestion" style="width:300px;" class="btn btn-default"></button>
+                            </li>
+                        </ul>
+                        <!-- /ko -->
+                        <!-- ko if: type()=='radio' -->
+                        <div data-bind="foreach: answers" aria-labelled-by="currentCaption">
+                            <input type="radio" data-bind="attr: { value: caption }, checked: $parent.selectedAnswer" name="answer"><span data-bind="    text: caption"></span>
+                            <br />
+                        </div>
+                        <button class="btn btn-default" data-bind="click: $root.selectQuestion, visible: selectedAnswer() != null"><span data-bind="text: $root.selectedLanguage().confirm" /></button>
+                        <!-- /ko -->
+                        <!-- ko if: type()=='checkbox' -->
+                        <div data-bind="foreach: answers" aria-labelled-by="currentCaption">
+                            <input type="checkbox" data-bind="checked: isSelected"><span data-bind="    text: caption"></span>
+                        </div>
+                        <button class="btn btn-default" data-bind="click: $root.selectQuestion"><span data-bind="text: $root.selectedLanguage().confirm" /></button>
+                        <!-- /ko -->
+                        <!-- ko if: type()=='textbox' -->
+                        <div data-bind="foreach: answers" aria-labelled-by="currentCaption">
+                            <textarea data-bind="value: captionText" style="width:100%"></textarea>
+                            <button class="btn btn-default" data-bind="click: $root.selectQuestion"><span data-bind="text: $root.selectedLanguage().confirm" /></button>
+                        </div>
+
+                        <!-- /ko -->
+
+                    </div>
+                    <!-- /ko -->
+                </div>
+            </div>
+        </div>
+        <!-- /ko -->
+
+        <div class="panel panel-info">
+            <div class="panel-heading">
+                <div class="panel-title">@ViewRes.Signal.Create.Submitter</div>
+            </div>
+            <div class="panel-body">
+                <i class="fa fa-question-circle pull-right" data-toggle="tooltip" title="@Resources.Help.SubmitterSectionTooltip"></i>
+                <div class="alert alert-warning small" role="alert">
+                    <i class="fa fa-info-circle"></i> @Resources.Help.SubmitterInfo
+                </div>
+                <div class="form-horizontal">
+                    <div class="form-group">
+                        <div class="col-md-2">
+                            @Html.LabelForRequired(model => model.SUBMITTER.NAME)
+                        </div>
+                        <div class="col-md-10">
+                            @Html.TextBoxFor(model => model.SUBMITTER.NAME, new { @class = "form-control", aria_required = "true" })
+                            @Html.ValidationMessageFor(model => model.SUBMITTER.NAME)
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <div class="col-md-2">
+                            @Html.LabelForRequired(model => model.SUBMITTER.PHONE)
+                            <i class="fa fa-question-circle pull-left" data-toggle="tooltip" title="@Resources.Help.PhoneNumberTooltip"></i>
+                        </div>
+                        <div class="col-md-10">
+                            @Html.TextBoxFor(model => model.SUBMITTER.PHONE, new { @class = "form-control" })
+                            @Html.ValidationMessageFor(model => model.SUBMITTER.PHONE)
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <div class="col-md-2">
+                            @Html.LabelForRequired(model => model.SUBMITTER.EMAIL)
+                        </div>
+                        <div class="col-md-10">
+                            @Html.TextBoxFor(model => model.SUBMITTER.EMAIL, new { @class = "form-control" })
+                            @Html.ValidationMessageFor(model => model.SUBMITTER.EMAIL)
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+
+        <div class="panel panel-info">
+            <div class="panel-heading">
+                <div class="panel-title">@ViewRes.Signal.Create.AttachedFiles</div>
+            </div>
+            <div class="panel-body">
+                <i class="fa fa-question-circle pull-right" data-toggle="tooltip" title="@Resources.Help.AttachmentSectionTooltip"></i>
+                <div>
+                    <div class="form-group">
+                        <button class="btn btn-default" data-bind="click: vm().addSlot, visible:vm().images().length < 5" title="Добави документ"><i class="fa fa-plus-circle"></i> @ViewRes.Signal.Create.AddDocument</button>
+                    </div>
+                    <div data-bind="if: vm().images().length > 5">
+                        <div class="alert alert-danger">
+                            <i class="fa fa-info-circle"></i> @ViewRes.Signal.Create.FileNumberLimit
+                        </div>
+                    </div>
+
+                    <div data-bind="if: vm().totalSize() > 20971520">
+                        <div class="alert alert-danger">
+                            <i class="fa fa-info-circle"></i> @ViewRes.Signal.Create.FileSizeLimit ((<span data-bind="text: vm().totalSize"></span> B))
+                        </div>
+                    </div>
+
+                    <div class="form-horizontal" data-bind="foreach: { data: vm().images, beforeRemove: vm().beforeRemoveSlot, afterAdd: vm().afterAddSlot }">
+                        <div class="form-group">
+                            <div class="col-md-12 col-sm-12 clearfix">
+                                @*<div class="pull-left">
+                                        <input type="file" class="form-control pull-left" name="files" accept="image/*,application/pdf,text/plain" data-bind="attr: { id: Name}, file: imageFile, fileObjectURL: imageObjectURL, fileBinaryData: imageBinary" />
+                                        <label for="files"><i class="fa fa-upload"></i> <span>Изберете файл&hellip;</span></label>
+                                    </div>*@
+
+                                <div class="well" data-bind="fileDrag: fileData">
+                                    <div class="form-group row">
+                                        <div class="col-md-4">
+                                            <div class="pull-left">
+                                                <a href="#" data-bind="click: $root.vm().removeSlot" class="pull-left text-danger" title="Изтриване на прикачения документ"><i class="fa fa-trash-o fa-2x"></i></a>
+                                            </div>
+                                            <input type="file" name="files" aria-label="Избор на прикачен файл" data-bind="fileInput: fileData, customFileInput: {
+	                                          buttonClass: 'btn btn-success',
+	                                          fileNameClass: 'disabled form-control',
+	                                          onClear: onClear,
+	                                          onInvalidFileDrop: onInvalidFileDrop
+	                                        }" accept="image/*,text/plain,.txt,.pdf,application/pdf,.doc,.docx,.xml,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
+                                        </div>
+                                        <div class="col-md-4 text-center">
+                                            <img style="height: 125px;" class="img-rounded thumb" data-bind="attr: { src: fileData().dataURL }, visible: fileData().dataURL" alt="Прикачен файл">
+                                            <div data-bind="if: fileData().longitude">
+                                                @*<span data-bind="text: fileData().longitude()"></span>*@
+                                            </div>
+                                            <div data-bind="ifnot: fileData().dataURL">
+                                                <label class="drag-label">Довлачете файл...</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div data-bind="if: fileData().dataURL">
+                                                <div data-bind="if: (fileType() == 'image/jpeg')">
+                                                    <div class="btn-group" role="group" aria-label="...">
+                                                        @*<button type="button" class="btn btn-default" data-bind="click: resize"><i class="fa fa-arrows-alt"></i> Намали</button>*@
+                                                        <!-- ko if: fileData().longitude-->
+                                                        <button type="button" class="btn btn-default" data-bind="click: $root.setGPSLocationFromImage"><i class="fa fa-map-marker"></i> Използвай локацията</button>
+                                                        <!-- /ko -->
+                                                    </div>
+                                                </div>
+                                                <input type="text" class="form-control" data-bind="value: imageDescription" placeholder="@ViewRes.Signal.Create.AddDescription" />
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            @*<div class="col-md-4 col-sm-4">
+                                    <input type="text" class="form-control" data-bind="value: imageDescription" placeholder="@ViewRes.Signal.Create.AddDescription" />
+                                </div>*@
+                            @*<div class="col-md-2 col-sm-2">
+                                    <div data-bind="if: imageObjectURL">
+                                        <img class="thumb" data-bind="attr: { src: imageObjectURL }" />
+                                    </div>
+                                </div>*@
+                            @*<div class="col-md-1 hidden-xs">
+                                    <div data-bind="if: imageObjectURL">
+                                        <span style="font-style: italic" data-bind="text: fileSizeHuman"></span>
+                                    </div>
+                                </div>*@
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+
+        @Html.HiddenFor(model => model.FREQUENCY_ID)
+        @Html.HiddenFor(model => model.CRITICAL_ID)
+        @Html.HiddenFor(model => model.RELIABILITY_ID)
+        @Html.HiddenFor(model => model.CID)
+        @Html.HiddenFor(model => model.ASSOC_SIGNAL_ID, new { data_bind = "value:linkedSignalID" })
+        <input type="hidden" id="results" name="results" data-bind="value: results" />
+
+        if (!Request.IsAuthenticated)
+        {
+            <div class="form-group">
+                <div>
+                    Искаме вашето име, телефон и e-mail, за да се свържем с Вас при обработка на подадения от Вас сигнал.
+                    <br />Вашите данни ще бъдат използвани единствено с цел обработка на подадения от вас сигнал.
+                    <br />Моля, прочетете внимателно текста на @Html.ActionLink("\"Информация за обработване на лични данни\"", "PrivacyPolicy", "Account", null, new { target = "_blank" })
+                </div>
+                <div>
+                    <input type="checkbox" name="userConsent" id="userConsent" required data-val-required="Полето не е попълнено" /> <label for="userConsent">Съгласен съм с условията за обработване на личните данни </label> <span class="required">*</span>
+                    <span data-valmsg-for="userConsent" data-valmsg-replace="true" class="field-validation-valid"></span>
+                </div>
+            </div>
+            <div class="col-md-offset-3 col-md-6 text-center" style="border:1px black solid;">
+
+                <span style="font-style: italic; font-size: 8pt">@ViewRes.Signal.Create.RegisteredUsersNoCaptcha</span>
+                @if (Kontrax.InfoCenter.Portal.SystemSettings.Settings.HAS_RECAPTCHA)
+                {
+                @Html.Recaptcha(publicKey: Kontrax.InfoCenter.Portal.SystemSettings.Settings.RECAPTCHA_PUBLIC_KEY, theme: Recaptcha.Web.RecaptchaTheme.Clean, language:"bg", useSsl: Recaptcha.Web.SslBehavior.AlwaysUseSsl)
+                }
+                else
+                {
+                var captcha = Html.Captcha(Resources.General.CaptchaRefresh, Resources.General.CaptchaInput, 5, Resources.General.CaptchaIsRequired, false);
+                @captcha
+                @Html.ValidationMessage(captcha.BuildInfo.InputElementId)
+                }
+
+            </div>
+        }
+
+        <div style="text-align:center;">
+            <input type="hidden" name="savetype" id="savetype" value="0" />
+        </div>
+
+        <table style="width:100%">
+            <tr>
+                <td class="text-left">
+                    <button type="submit" class="btn btn-default" id="btnSubmit" style="height: 50px; width: 150px" data-loading-text="<i class='fa fa-circle-o-notch fa-spin'></i> Изпращане...">@ViewRes.Signal.Create.SubmitButtonText</button>
+                </td>
+                <td class="text-center">
+                    @if (User.IsElevated() && @Kontrax.InfoCenter.Portal.SystemSettings.Settings.ACSTRE_INTEGRATION)
+                    {
+                        <button type="submit" class="btn btn-primary" style="height: 50px;" id="btnSaveAxtor" data-loading-text="<i class='fa fa-circle-o-notch fa-spin'></i> Изпращане...">@ViewRes.Signal.Create.SaveToAxtor</button>
+                    }
+                </td>
+                <td class="text-right">
+                    <input type="button" class="btn btn-default" value="@ViewRes.Account.Register.btnCancel" id="btnCancel" style="height: 50px; width: 120px" />
+                </td>
+            </tr>
+        </table>
+    }
+
+</div>

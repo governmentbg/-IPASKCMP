@@ -1,0 +1,68 @@
+﻿@{
+    ViewBag.Title = @ViewRes.AcstreUI.Index.Title;
+}
+<!--[if lte IE 9 ]>
+    <script src="@Url.Content("~/Scripts/tinymce.4.5.8/tinymce.min.js")"></script>
+<![endif]-->
+@if (Request.UserAgent.Contains("MSIE 10.0"))
+{
+    <script src="@Url.Content("~/Scripts/tinymce.4.5.8/tinymce.min.js")"></script>
+}
+else
+{
+    <!--[if !IE]><!-->
+    <script src="~/Scripts/tinymce/tinymce.min.js"></script>
+    <!--<![endif]-->
+}
+<script type="text/javascript">
+    $(function () {
+        $("#addAnswer").click(function () {
+            var annotation = tinyMCE.get('annotation').getContent();
+            if (annotation.length > 1) {
+            //if ($("#annotation").val() != '') {
+                $.post('@Url.Action("ChangeStatus", "AcstreUI")', { SignalID: $("#signalID").val(), Description: annotation }, function (result) {
+                    if (result != null) {
+                        $("#statusName").text(result);
+                        if (result.indexOf("успеш")) {
+                            $("#addAnswer").hide();
+                        }
+                    }
+                });
+            }
+            else
+                $("#statusName").text("@ViewRes.AcstreUI.Index.NoAnnotation");
+        });
+
+        tinymce.init({
+            selector: '#annotation',
+            language: "@System.Threading.Thread.CurrentThread.CurrentCulture.Name.Replace("-", "_")",
+            theme: "modern",
+            plugins: [
+                "link image"
+            ],
+            branding: false
+        });
+    });
+</script>
+
+<a href="@Url.Action("Details", "Signal", new { id = ViewBag.signalID })" class="btn btn-default"><i class="fa fa-backward"></i> Към сигнала</a>
+
+<h2>@ViewRes.AcstreUI.Index.SubTitle</h2>
+
+<input type="hidden" id="signalID" name="signalID" value="@ViewBag.signalID" />
+<div>
+    <div class="form-group">
+        <label class="control-label">Описание</label>
+        <div>
+            <textarea id="annotation" rows="4" cols="50" class="form-control"></textarea>
+        </div>
+    </div>
+
+    <p>
+        <button id="addAnswer" class="btn btn-primary">@ViewRes.AcstreUI.Index.bntSave</button>
+    </p>
+
+    <div>
+        <span id="statusName"></span>
+    </div>
+</div>

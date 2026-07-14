@@ -1,0 +1,219 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="EmailFailure" xml:space="preserve">
+    <value>Email не може да бъде изпратен. Моля опитайте по-късно!</value>
+  </data>
+  <data name="ErrorDefault" xml:space="preserve">
+    <value>Грешка от общ характер. Проверете данните и опитайте отново. Ако проблема продължава свържете се с администратора на системата.</value>
+  </data>
+  <data name="ErrorDuplicateEmail" xml:space="preserve">
+    <value>Потребител с този емайл адрес вече съществува. Моля въведете различен емайл адрес.</value>
+  </data>
+  <data name="ErrorDuplicateUserName" xml:space="preserve">
+    <value>Потребителското име вече съществува. Моля въведете различно потребителско име.</value>
+  </data>
+  <data name="ErrorInvalidAnswer" xml:space="preserve">
+    <value>Отговора на тайният въпрос е невалиден. Моля проверете отговора и опитайте отново.</value>
+  </data>
+  <data name="ErrorInvalidEmail" xml:space="preserve">
+    <value>Въведеният емайл адрес е невалиден. Моля проверете майл адреса и опитайте отново.</value>
+  </data>
+  <data name="ErrorInvalidPassword" xml:space="preserve">
+    <value>Въведената парола е невалидна. Моля въведете валидна парола.</value>
+  </data>
+  <data name="ErrorInvalidQuestion" xml:space="preserve">
+    <value>Въведеният таен въпрос е невалиден. Моля проверете въпроса и опитайте отново.</value>
+  </data>
+  <data name="ErrorInvalidUserName" xml:space="preserve">
+    <value>Въведеното потребителско име е невалидно. Моля проверете потребителското име и опитайте отново.</value>
+  </data>
+  <data name="ErrorProviderError" xml:space="preserve">
+    <value>Услугата за алтернативна оторизация върна грешка. Проверете данните и опитайте отново. Ако проблема продължава свържете се с администратора на системата.</value>
+  </data>
+  <data name="ErrorUnknown" xml:space="preserve">
+    <value>Настъпи грешка. Моля, проверетед въведените данни и пробвайте отново. Ако проблемът продължава се свържете със системния си администратор.</value>
+  </data>
+  <data name="ErrorUserRejected" xml:space="preserve">
+    <value>Процеса по създаване на потребител беше прекъснат. Проверете данните и опитайте отново. Ако проблема продължава свържете се с администратора на системата.</value>
+  </data>
+  <data name="ExternalLoginConfirmationErrorMessage" xml:space="preserve">
+    <value>Потребителя вече съществува. Моля опитайте с различно име.</value>
+  </data>
+  <data name="GeneralError" xml:space="preserve">
+    <value>Възникна грешка!</value>
+  </data>
+  <data name="LoginErrorMessage" xml:space="preserve">
+    <value>Грешно име или парола.</value>
+  </data>
+  <data name="ManageErrorMessage" xml:space="preserve">
+    <value>Текущата парола не е вярна или новата парола е невалидна.</value>
+  </data>
+  <data name="ManageErrorMessage2" xml:space="preserve">
+    <value>Неуспешен опит за създаване на акаунт. Може би вече съществува акаунт с име \"{0}\".</value>
+  </data>
+  <data name="ManageMessageChangePasswordSuccess" xml:space="preserve">
+    <value>Паролата ви беше променена.</value>
+  </data>
+  <data name="ManageMessageRemoveLoginSuccess" xml:space="preserve">
+    <value>Алтернативната услуга за оторизация беше премахната.</value>
+  </data>
+  <data name="ManageMessageSetPasswordSuccess" xml:space="preserve">
+    <value>Успешно зададохте парола.</value>
+  </data>
+  <data name="String" xml:space="preserve">
+    <value>Грешка от общ характер. Проверете данните и опитайте отново. Ако проблема продължава свържете се с администратора на системата.</value>
+  </data>
+  <data name="String1" xml:space="preserve">
+    <value>Този емайл адрес вече съществува. Мпля въведете различен емайл адрес.</value>
+  </data>
+  <data name="String2" xml:space="preserve">
+    <value>Потребителското име вече съществува. Моля въведете различно потребителско име.</value>
+  </data>
+  <data name="String3" xml:space="preserve">
+    <value>Отговора на тайният въпрос е невалиден. Моля проверете отговора и опитайте отново.</value>
+  </data>
+  <data name="String4" xml:space="preserve">
+    <value>Въведеният емайл адрес е невалиден. Моля проверете майл адреса и опитайте отново.</value>
+  </data>
+  <data name="String5" xml:space="preserve">
+    <value>Въведената парола е невалидна. Моля въведете валидна парола.</value>
+  </data>
+  <data name="String6" xml:space="preserve">
+    <value>Въведеният таен въпрос е невалиден. Моля проверете въпроса и опитайте отново.</value>
+  </data>
+  <data name="String7" xml:space="preserve">
+    <value>Въведеното потребителско име е невалидно. Моля проверете потребителското име и опитайте отново.</value>
+  </data>
+  <data name="String8" xml:space="preserve">
+    <value>Услугата за алтернативна оторизация върна грешка. Проверете данните и опитайте отново. Ако проблема продължава свържете се с администратора на системата.</value>
+  </data>
+  <data name="String9" xml:space="preserve">
+    <value>Процеса по създаване на потребител беше прекъснат. Проверете данните и опитайте отново. Ако проблема продължава свържете се с администратора на системата.</value>
+  </data>
+  <data name="UserNotAvailable" xml:space="preserve">
+    <value>{0} е вече зает.</value>
+  </data>
+  <data name="UserNotAvailableTryAnother" xml:space="preserve">
+    <value>{0} е вече зает. Може да използвате {1}.</value>
+  </data>
+  <data name="UserNotFoundOrNotActive" xml:space="preserve">
+    <value>Потребителят не може да бъде намерен или не е активиран!</value>
+  </data>
+</root>

@@ -1,0 +1,47 @@
+﻿@model Kontrax.InfoCenter.Portal.Models.TextViewModel
+
+@{
+    ViewBag.Title = Resources.General.Details;
+}
+
+<h2>@Resources.General.Details</h2>
+
+<div class="panel panel-info">
+    <div class="panel-heading">
+        <div class="panel-title">@ViewRes.Text.Details.Text</div>
+    </div>
+    <div class="panel-body">
+
+        <div class="display-label">
+            @Html.DisplayNameFor(model => model.Locale)
+        </div>
+        <div class="display-field">
+            @Html.DisplayFor(model => model.Locale)
+        </div>
+
+        <div class="display-label">
+            @Html.DisplayNameFor(model => model.Value)
+        </div>
+        <div class="display-field">
+            @Html.Raw(Model.Value)
+        </div>
+
+        <div class="display-label">
+            @Html.DisplayNameFor(model => model.Code)
+        </div>
+        <div class="display-field">
+            @Html.DisplayFor(model => model.Code)
+        </div>
+
+        <div class="display-label">
+            @Html.DisplayNameFor(model => model.Description)
+        </div>
+        <div class="display-field">
+            @Html.DisplayFor(model => model.Description)
+        </div>
+    </div>
+</div>
+<p>
+    @Html.ActionLink("Редакция", "Edit", new { id = Model.ID }) |
+    <a href="@Url.Action("Index")" class="btn btn-default"><i class="fa fa-backward"></i> @Resources.General.Back</a>
+</p>

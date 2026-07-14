@@ -1,0 +1,429 @@
+﻿@model Kontrax.InfoCenter.DAL.INFO_REQUEST
+
+@{
+    ViewBag.Title = ViewRes.InfoRequest.Search.Title;
+}
+
+<!--[if lte IE 9 ]>
+    <script src="@Url.Content("~/Scripts/tinymce.4.5.8/tinymce.min.js")"></script>
+<![endif]-->
+@if (Request.UserAgent.Contains("MSIE 10.0"))
+{
+    <script src="@Url.Content("~/Scripts/tinymce.4.5.8/tinymce.min.js")"></script>
+}
+else
+{
+    <!--[if !IE]><!-->
+    <script src="~/Scripts/tinymce/tinymce.min.js"></script>
+    <!--<![endif]-->
+}
+<script type="text/javascript">
+
+    function ChangeStatusIcon(statusID) {
+        switch (statusID) {
+            case @Kontrax.InfoCenter.Portal.States.Status.Closed:
+                $("#statusIndicator").addClass("status-closed");
+                break;
+            case @Kontrax.InfoCenter.Portal.States.Status.Rejected:
+                $("#statusIndicator").addClass("status-rejected");
+                break;
+            default:
+                $("#statusIndicator").removeClass("status-rejected");
+                $("#statusIndicator").removeClass("status-closed");
+                break;
+        }
+    }
+
+        function changeStatus() {
+            var fValid = true;
+            fValid = fValid && checkLength($("#reason"), "причина", 3, 200);
+            if (fValid) {
+                var newStatus = $("#Statuses").val();
+                $.post('@Url.Action("ChangeStatus", "InfoRequest")', { status: $("#Statuses").val(), signal_id: '@Model.ID', description: $("#reason").val() }, function (result) {
+                    if (result != null) {
+                        $.post('@Url.Action("GetStatuses", "InfoRequest")', { id: '@Model.ID' }, function (res) {
+                            if (res != null) {
+                                var makesSelect = $('#Statuses');
+                                makesSelect.empty();
+                                $.each(res, function (index, r) {
+                                    makesSelect.append(
+                                        $('<option/>')
+                                            .attr('Value', r.ID)
+                                            .text(r.NAME)
+                                    );
+                                });
+                                $('#Statuses').change();
+                            }
+                        });
+                        $("#statusName").text(result);
+                        $("#statusIndicator").text(result);
+                        $('#dialog').modal('hide');
+                        ChangeStatusIcon(newStatus);
+                        $('#statushistory').trigger('reloadGrid');
+                    }
+                });
+            }
+            return;
+        }
+
+    $(function () {
+
+        ChangeStatusIcon(@Model.STATUS_ID);
+
+        @if (Request.IsAuthenticated && (User.IsElevated() || (Model.UserProfile != null && (User.Identity.Name == Model.UserProfile.UserName) && Model.STATUS_ID == Kontrax.InfoCenter.Portal.States.Status.New)))
+        {
+            <text>
+            tinymce.init({
+                selector: '#description',
+                language: "@System.Threading.Thread.CurrentThread.CurrentCulture.Name.Replace("-", "_")",
+                theme: "modern",
+                plugins: [
+                    "link image"
+                ],
+                branding: false
+            });
+            </text>
+        }
+
+        $("#btnGetLink").click(function () {
+            $.getJSON('@Url.Action("GetLink")', { id: "@Model.ID" }, function (url) { $("#generatedLink").val(url); $("#generatedLink").select(); });
+            $("#dialogGetLink").modal({ show: true });
+        });
+
+        $("#exportMenu").msDropDown();
+
+        $("#audioCall").click(function () { $("#audioInformation").modal({ show: true }); });
+
+        $("#printSignal").click(function () {
+            window.print();
+        });
+
+        $("#changeStatus").click(function () {
+            $("#reason").val($("#Statuses option:selected").text());
+            $("#lbStatus").text($("#Statuses").children("option:selected").text());
+
+            $("#dialog").modal({ show: true });
+        });
+
+        $("#postNote").click(function () {
+            var description = tinyMCE.get('description').getContent();
+            if (description.length > 1) {
+                $.post('@Url.Action("CreateIR", "Note")', { description: description, SignalID: '@Model.ID' }, function (result) {
+                    if (result) {
+                        $("#NoteView").load('@Url.Action("IndexIR", "Note", new { id = Model.ID })');
+                        $("#description").val("");
+                        tinyMCE.get('description').setContent("");
+                    }
+                })
+            }
+            else {
+                alert("Въведете данни в коментара");
+            }
+        });
+    });
+
+    $("#changeSubscription").click(
+    function () {
+        var self = $(this);
+        var hasSubscription = $(this).hasClass("hasSubscription");
+        $.get('@Url.Action("Subscribe")', { Status: !hasSubscription, InfoRequestID: '@Model.ID' }, function (result) {
+            if (result) {
+                self.removeClass("hasSubscription");
+                self.removeClass("noSubscription");
+                if (hasSubscription) {
+                    self.addClass("noSubscription");
+                }
+                else {
+                    self.addClass("hasSubscription");
+                }
+            }
+        })
+    });
+
+    function checkLength(o, n, min, max) {
+        if (o.val().length > max || o.val().length < min) {
+            o.addClass("ui-state-error");
+            updateTips(String.format("@ViewRes.Signal.Details.LengthRange", n, min, max));
+            return false;
+        } else {
+            return true;
+        }
+    }
+</script>
+
+<!-- Modal -->
+<div class="modal fade" id="dialog" tabindex="-1" role="dialog" aria-labelledby="myModalLabel">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title" id="myModalLabel">@ViewRes.InfoRequest.Details.StatusChangeTitle</h4>
+            </div>
+            <div class="modal-body">
+                <span id="lbStatus"></span><br />
+                <label for="reason">Причина за смяна на статуса.</label><br />
+                <span id="validateTips">попълването на причина е задължително.</span><br />
+                <textarea id="reason" rows="4" cols="50" class="form-control"></textarea>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" onclick="changeStatus()">ОК</button>
+                <button type="button" class="btn btn-default" data-dismiss="modal">Отказ</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal -->
+<div class="modal fade" id="dialogGetLink" tabindex="-1" role="dialog" aria-labelledby="myModalLabel">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title" id="myModalLabel">Връзка към въпрос</h4>
+            </div>
+            <div class="modal-body">
+                <textarea id="generatedLink" rows="6" cols="50" class="form-control"></textarea>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Затвори</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@section featured {
+    <div style="padding-bottom: 12px;" class="clear-fix noprint">
+        <div class="float-left" style="padding-top:5px;">
+            @if (Request.IsAuthenticated && User.IsElevated())
+            {
+                <a href="@Url.Action("CreateSimilar", new { fullname = Model.SUBMITTER.NAME, phone = Model.SUBMITTER.PHONE, email = Model.SUBMITTER.EMAIL })" class="btn btn-default"><i class="fa fa-plus"></i> @Resources.General.New</a>
+                <a href="@Url.Action("Edit", new { id = Model.ID })" class="btn btn-default"><i class="fa fa-edit"></i> @Resources.General.Edit</a>
+            }
+        </div>
+        <div class="float-right">
+            @if (Request.IsAuthenticated)
+            {
+                <div id="changeSubscription" class="@ViewBag.Subscription" title="Абонамент" style="display:inline-block; cursor:pointer; top:-5px; position:relative;">&nbsp;</div>
+                if (User.IsElevated())
+                {
+                    <div id="printSignal" class="print" title="Печат" style="display:inline-block; cursor:pointer; top:-5px; position:relative;">&nbsp;</div>
+                    <div id="audioCall" class="audioCall" title="Прослушване на разговор" style="display:inline-block; cursor:pointer; top:-5px; position:relative;">&nbsp;</div>
+                    using (Html.BeginForm("Export", "InfoRequest", FormMethod.Post, new { @style = "display:inline" }))
+                    {
+                        <select name="exportMenu" id="exportMenu" style="width:100px;">
+                            <option value="excel" data-image="@Url.Content("~/Images/contentType/small/xls.png")">Excel</option>
+                            <option value="csv" data-image="@Url.Content("~/Images/contentType/small/csv.png")">CSV</option>
+                            <option value="xml" data-image="@Url.Content("~/Images/contentType/small/xml.png")">XML</option>
+                        </select>
+                        <input type="hidden" name="infoRequestID" value="@Model.ID" />
+                        <a class="btn btn-default" title="Експорт"><span class="fa fa-file-export"></span></a>
+                    }
+                    <a id="btnGetLink" class="btn btn-default" title="@Resources.General.GetLink"><i class="fa fa-link"></i></a>
+                }
+            }
+        </div>
+    </div>
+    <section class="featured">
+        <div class="content-wrapper text-right" style="position:relative;">
+            <p class="status_indicator" id="statusIndicator">@Html.DisplayFor(model => model.STATUS.NAME)</p>
+            <h3>@ViewRes.InfoRequest.Details.InfoRequest №@Model.ID/ @Html.DisplayFor(model => model.TIMESTAMP)</h3>
+            @*<h4>@Html.DisplayFor(model => model.CATEGORY.LocalizedName.VALUE) / <i>@Html.DisplayFor(model => model.SCRIPT.LocalizedName.VALUE)</i></h4>*@
+        </div>
+    </section>
+}
+
+<div class="display-field" style="margin:0 auto;">
+    <blockquote>@Html.DisplayFor(model => model.NAME)</blockquote>
+</div>
+
+@if (Request.IsAuthenticated && User.IsElevated())
+{
+    <div class="panel panel-info">
+        <div class="panel-heading">
+            <div class="panel-title">@ViewRes.InfoRequest.Details.Submitter</div>
+        </div>
+        <div class="panel-body">
+            <table class="table table-responsive">
+                <tr>
+                    <td class="form_label">@Html.LabelFor(model => model.SUBMITTER.NAME)</td>
+                    <td>@Html.DisplayFor(model => model.SUBMITTER.NAME)</td>
+                </tr>
+                <tr>
+                    <td class="form_label">@Html.LabelFor(model => model.SUBMITTER.EMAIL)</td>
+                    <td>@Html.DisplayFor(model => model.SUBMITTER.EMAIL)</td>
+                </tr>
+                <tr>
+                    <td class="form_label">@Html.LabelFor(model => model.SUBMITTER.PHONE)</td>
+                    <td>@Html.DisplayFor(model => model.SUBMITTER.PHONE)</td>
+                </tr>
+                @if (User.IsAdministrator())
+                {
+                    <tr>
+                        <td class="form_label">@Html.LabelFor(model => model.IP)</td>
+                        <td>@Html.DisplayFor(model => model.IP)</td>
+                    </tr>
+                    <tr>
+                        <td class="form_label">@Html.LabelFor(model => model.UserAgent)</td>
+                        <td>@Html.DisplayFor(model => model.UserAgent)</td>
+                    </tr>
+                }
+            </table>
+        </div>
+    </div>
+}
+<div class="panel panel-info">
+    <div class="panel-heading">
+        <div class="panel-title">@ViewRes.InfoRequest.Details.Description</div>
+    </div>
+    <div class="panel-body">
+
+        <div class="display-field">
+            @Html.Raw(Model.DESCRIPTION)
+        </div>
+    </div>
+</div>
+
+<div class="panel panel-info">
+    <div class="panel-heading">
+        <div class="panel-title">@ViewRes.InfoRequest.Details.Status</div>
+    </div>
+    <div class="panel-body">
+        <table class="table table-responsive">
+            <tr>
+                <td class="form_label">@Html.LabelFor(model => model.STATUS_ID)</td>
+                <td><span id="statusName">@Html.DisplayFor(model => model.STATUS.NAME)</span></td>
+                <td>
+                    @if (Request.IsAuthenticated && User.IsElevated())
+                    {
+                        <!-- Modal -->
+                        <div class="modal fade" id="audioInformation" tabindex="-1" role="dialog" aria-labelledby="myModalLabel">
+                            <div class="modal-dialog" role="document">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                                        <h4 class="modal-title" id="myModalLabel">Аудио</h4>
+                                    </div>
+                                    <div class="modal-body">
+                                        <audio class="col-md-12" controls>
+                                            @if (Model.TIMESTAMP > new DateTime(2023, 01, 17, 9, 0, 0))
+                                            {
+                                                if (Model.CID != null)
+                                                {
+                                                <source src="@String.Format("http://172.22.252.6/callrecording/common/playcall.ashx?callid={0}&task=play", Model.CID.Split('/')[0])" type="audio/wav">
+                                                }
+                                            }
+                                            else
+                                            {
+                                                <source src="@String.Format("http://call-recorder/callrecording/common/playcall.ashx?callid={0}&task=play", Kontrax.InfoCenter.Portal.Utils.CallRecording.GetRealCallId(Model.CID))" type="audio/wav">
+                                            }
+
+                                            Your browser does not support the audio tag.
+                                        </audio>
+                                        <br />
+                                        @if (Model.TIMESTAMP > new DateTime(2023, 01, 17, 9, 0, 0))
+                                        {
+                                            if (Model.CID != null)
+                                            {
+                                            <a class="btn btn-default" href='@String.Format("http://172.22.252.6/callrecording/common/playcall.ashx?callid={0}&task=play", Model.CID.Split('/')[0])'>
+                                                <i class="fa fa-download"></i> Изтегли
+                                            </a>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <a class="btn btn-default" href='@String.Format("http://call-recorder/callrecording/common/playcall.ashx?callid={0}&task=play", Kontrax.InfoCenter.Portal.Utils.CallRecording.GetRealCallId(Model.CID))'>
+                                                <i class="fa fa-download"></i> Изтегли
+                                            </a>
+                                        }
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-default" data-dismiss="modal">Затвори</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+
+                        <div class="noprint">
+                            <button id="changeStatus" class="btn btn-default">Смени на</button>
+                            @Html.DropDownList("Statuses")
+                        </div>
+                    }
+                </td>
+            </tr>
+            <tr>
+                <td class="form_label">@Html.LabelFor(model => model.UserID)</td>
+                <td>@Html.DisplayFor(model => model.UserProfile.UserName)</td>
+            </tr>
+        </table>
+    </div>
+</div>
+
+<div class="panel panel-info">
+    <div class="panel-heading">
+        <div class="panel-title">@ViewRes.InfoRequest.Details.Comments</div>
+    </div>
+    <div class="panel-body">
+        <div id="NoteView">
+            @Html.Action("IndexIR", "Note", new { id = Model.ID })
+        </div>
+        @if (Request.IsAuthenticated && (User.IsElevated() || (Model.UserProfile != null && (User.Identity.Name == Model.UserProfile.UserName) && Model.STATUS_ID == Kontrax.InfoCenter.Portal.States.Status.New)))
+        {
+            <div class="hidden-print">
+                <textarea id="description"></textarea>
+                <button id="postNote" class="btn btn-default pull-right" style="vertical-align:top;">@ViewRes.InfoRequest.Details.AddComment</button>
+            </div>
+        }
+    </div>
+</div>
+
+<div class="panel panel-info">
+    <div class="panel-heading">
+        <div class="panel-title">@ViewRes.InfoRequest.Details.InfoRequestHistory</div>
+    </div>
+    <div class="panel-body" id="statusHistoryPanel">
+
+        <script type="text/javascript">
+
+            $(function () {
+                $("#statushistory").jqGrid({
+                    url: '@Url.Action("IndexIRJson", "Status", new { id = Model.ID })',
+                datatype: 'json',
+                mtype: 'POST',
+                jsonReader: { repeatitems: false, id: "ID" },
+                colModel: [{ name: 'TimestampFrom', label: '@ModelRes.SignalInformationViewModel.TimestampFrom', formatter: 'date', formatoptions: { srcformat: 'U', newformat: 'd.m.Y H:i' }, sortable: false, sorttype: 'date', width: 65 },
+                            { name: 'TimestampTo', label: '@ModelRes.SignalInformationViewModel.TimestampTo', formatter: 'date', formatoptions: { srcformat: 'U', newformat: 'd.m.Y H:i' }, sortable: false, sorttype: 'date', width: 65 }
+                            @if (User.IsElevated()){
+                                <text>,{ name: 'Username', label: '@ModelRes.SignalInformationViewModel.Username', sortable: false, width: 60 },</text>
+                            }
+/**/
+                            { name: 'Reason', label: '@ModelRes.SignalInformationViewModel.Reason', sortable: false, width: 80 },
+                            { name: 'Change', label: '@ModelRes.SignalInformationViewModel.Change', sortable: false }
+                ],
+                //pager: "#gridpagerHistory",
+                height: 'auto',
+                rowNum: 100000,
+                altRows: true,
+                altclass: 'ui-priority-secondary',
+                viewrecords: true,
+                srinkToFit: true,
+                autowidth: true,
+                guiStyle: "bootstrap",
+                iconSet: "fontAwesome"
+            });
+            //$("#statushistory").jqGrid('navGrid', '#gridpagerHistory', { edit: false, add: false, del: false, search: false, view: false });
+        });
+        </script>
+
+        <table id="statushistory"></table>
+        <div id="gridpagerHistory"></div>
+    </div>
+</div>
+
+<script type="text/javascript">
+    $(window).bind('resize', function () {
+        var width = $('#statusHistoryPanel').width();
+        $('#statushistory').setGridWidth(width);
+    });
+</script>

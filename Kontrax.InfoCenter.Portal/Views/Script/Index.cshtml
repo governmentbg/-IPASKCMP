@@ -1,0 +1,98 @@
+﻿@*@model IEnumerable<Kontrax.InfoCenter.DAL.SCRIPT>*@
+
+@{
+    ViewBag.Title = "Тип";
+}
+
+@section featured {
+    <section class="featured">
+        <div class="content-wrapper">
+            <hgroup class="title">
+                <h1>@ViewBag.Title</h1>
+            </hgroup>
+        </div>
+    </section>
+}
+
+<p>
+    <a href="@Url.Action("Create")" class="btn btn-default"><i class="fa fa-plus"></i> @Resources.General.New</a>
+    <a href="@Url.Action("Export")" class="btn btn-default"><i class="fa fa-download"></i> Експорт</a>
+</p>
+
+<table id="scripts"></table>
+<div id="gridpager"></div>
+
+<script>
+
+    $(function () {
+        $("#scripts").jqGrid({
+            url: '@Url.Action("IndexJson")',
+            datatype: 'json',
+            mtype: 'POST',
+            guiStyle: "bootstrap",
+            iconSet: "fontAwesome",
+            autoencode: false,
+            jsonReader: { repeatitems: false, id: "ID" },
+            colModel: [
+                { name: 'POSITION', label: '@Kontrax.InfoCenter.DAL.Resources.Script.Position', sortable: true, width: 80 },
+                { name: 'CODE', label: '@Kontrax.InfoCenter.DAL.Resources.Script.Code', sortable: true, width: 30, formatter: fontawesomeFormatter },
+                        { name: 'NAME', label: '@Kontrax.InfoCenter.DAL.Resources.Script.Name', formatter: 'showlink', formatoptions: { baseLinkUrl: '@Url.Action("Details")', showAction: '', target: '_blank' }, sortable: true },
+                        { name: 'LOCALIZED_NAME', label: '@Kontrax.InfoCenter.DAL.Resources.Script.LocalizedName', sortable: true },
+                        { name: 'CATEGORY', label: '@Kontrax.InfoCenter.DAL.Resources.Script.Category', sortable: true, align: "center", width: 100 },
+                        { name: 'MARK', label: '@Kontrax.InfoCenter.DAL.Resources.Script.Mark', sortable: true, align: "center", width: 80 },
+                        {
+                            name: 'CREATION_DATE', label: '@Kontrax.InfoCenter.DAL.Resources.Script.CreationDate', align: "center", formatter: 'date', sortable: true, sorttype: 'date', search: true, searchoptions: {
+                                sopt: ['eq'], dataInit: function (elem) {
+                                    $(elem).datepicker({
+                                        dateFormat: 'dd.mm.yy',
+                                        changeMonth: true,
+                                        changeYear: true,
+                                        buttonImageOnly: true,
+                                        showButtonPanel: true
+                                    });
+                                }
+                            }, searchRules: { date: true }, width: 80
+                        },
+                        { name: 'CREATED_BY', label: '@Kontrax.InfoCenter.DAL.Resources.Script.CreatedBy', sortable: true, align: "center", width: 70 },
+                        { name: 'FOR_SIGNAL', label: '@Kontrax.InfoCenter.DAL.Resources.Script.ForSignal', sortable: true, formatter: "checkbox", stype: 'select', searchoptions: { sopt: ['eq'], value: { 'null': " - ", 'true': "Да", 'false': "Не" } }, align: "center", width: 40 },
+                        { name: 'FOR_INFO_REQUEST', label: '@Kontrax.InfoCenter.DAL.Resources.Script.ForInfoRequest', sortable: true, formatter: "checkbox", stype: 'select', searchoptions: { sopt: ['eq'], value: { 'null': " - ", 'true': "Да", 'false': "Не" } }, align: "center", width: 50 },
+                        { name: 'FOR_PETITION', label: '@Kontrax.InfoCenter.DAL.Resources.Script.ForPetition', sortable: true, formatter: "checkbox", stype: 'select', searchoptions: { sopt: ['eq'], value: { 'null': " - ", 'true': "Да", 'false': "Не" } }, align: "center", width: 50 },
+                        { name: 'FOR_WITHOUT_ADDRESS', label: '@Kontrax.InfoCenter.DAL.Resources.Script.ForWithoutAddress', sortable: true, formatter: "checkbox", stype: 'select', searchoptions: { sopt: ['eq'], value: { 'null': " - ", 'true': "Да", 'false': "Не" } }, align: "center", width: 50 },
+                        { name: 'EFECTIVE', label: '@Kontrax.InfoCenter.DAL.Resources.Script.Effective', sortable: true, formatter: "checkbox", stype: 'select', searchoptions: { sopt: ['eq'], value: { 'null': " - ", 'true': "Да", 'false': "Не" } }, align: "center", width: 40 },
+                        { name: 'act', index: 'act', label: ' ', search: false, align: "center", width: 60 }],
+            pager: "#gridpager",
+            height: 'auto',
+            rowNum: 15,
+            toppager: true,
+            viewrecords: true,
+            srinkToFit: true,
+            autowidth: true,
+            gridComplete: function () {
+                var ids = jQuery("#scripts").jqGrid('getDataIDs');
+                for (var i = 0; i < ids.length; i++) {
+                    var cl = ids[i];
+                    det = "<a class='details' href=\"@Url.Action("Details")/" + cl + "\">@Resources.General.Details</a>";
+                    edt = "<a class='edit' href=\"@Url.Action("Edit")/" + cl + "\">@Resources.General.Edit</a>";
+                    del = "<a class='delete' href=\"@Url.Action("Delete")/" + cl + "\">@Resources.General.Delete</a>";
+                    jQuery("#scripts").jqGrid('setRowData', ids[i], { act: det + edt + del });
+                }
+                $(".details").button({ text: false, icons: { primary: "ui-icon-note" } });
+                $(".edit").button({ text: false, icons: { primary: "ui-icon-pencil" } });
+                $(".delete").button({ text: false, icons: { primary: "ui-icon-trash" } });
+            }
+        });
+        $("#scripts").jqGrid('navGrid', '#gridpager', { edit: false, add: false, del: false, search: false, view: false });
+        //$("#scripts").jqGrid('filterToolbar', { stringResult: true, defaultSearch: 'cn' });
+
+    });
+
+    function fontawesomeFormatter(cellvalue, options, rowObject) {
+        return "<i class='fa " + cellvalue + "' style='color:" + rowObject.COLOR + "'></i>";
+    }
+
+    $(".new").button({ text: true, icons: { primary: "ui-icon-document" } });
+    $(".details").button({ text: false, icons: { primary: "ui-icon-note" } });
+    $(".edit").button({ text: false, icons: { primary: "ui-icon-pencil" } });
+    $(".delete").button({ text: false, icons: { primary: "ui-icon-trash" } });
+    $(".export").button({ text: true, icons: { primary: "ui-icon-folder-open" } });
+</script>

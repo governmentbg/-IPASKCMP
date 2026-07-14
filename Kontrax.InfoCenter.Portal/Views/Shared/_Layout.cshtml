@@ -1,0 +1,574 @@
+﻿<!DOCTYPE html>
+<html lang="@System.Threading.Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName">
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <title>@ViewBag.Title</title>
+    <link href="~/favicon.ico" rel="shortcut icon" type="image/x-icon" />
+    <link rel="apple-touch-icon" href="~/logo-192.png">
+    <link rel="manifest" href="@Url.Content("~/manifest.json")">
+    <link rel="search" type="application/opensearchdescription+xml" title="София Контактен център" href="@Url.Content("~/Content/search.xml")" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="theme-color" content="#2196F3" />
+    <meta name="Description" content="Контактен център за подаване на сигнали, жалби, въпроси и др.">
+    <link rel="stylesheet" type="text/css" href="~/Content/fontawesome-pro/css/all.min.css">
+    <link rel="stylesheet" type="text/css" href="~/Content/fontawesome-pro/css/v4-shims.min.css">
+    <link rel="stylesheet" type="text/css" href="~/Content/select2/css/select2.min.css">
+    <link rel="stylesheet" type="text/css" href="~/Content/bootstrap.dark.css">
+    <link rel="stylesheet" type="text/css" href="~/Content/select2/css/select2-dark-theme.css">
+    <link rel="stylesheet" type="text/css" href="~/Content/thumbnail-slider/thumbnail-slider.css">
+    <link rel="stylesheet" type="text/css" href="~/Content/sofia.css">
+    <link href="~/Content/MvcGrid/mvc-grid.css" rel="stylesheet">
+
+    @SocialProviders.OpenGraph()
+
+    <!--[if lt IE 9]>
+        <script type="text/javascript" src="~/Scripts/jqplot/excanvas.js"></script>
+    <![endif]-->
+    @Scripts.Render("~/bundles/jquery")
+    <script type="text/javascript">
+        var errors = "";
+        window.addEventListener('error', function (e) {
+            if (e.target.nodeName == "SCRIPT") {
+                errors += "<p>[" + document.location.href + "] Error loading script with src: " + e.target.src + "</p>";
+                var div = document.getElementById('errors');
+                if (div != undefined && div != null) {
+                    div.innerHTML = errors;
+                }
+            }
+        }, true);
+
+
+        window.addEventListener('load', function () {
+            if ('serviceWorker' in navigator) {
+
+                navigator.serviceWorker.register('@Url.Content("~/service-worker.js")', { scope: '@Url.Content("~")' })
+                    .then(function (r) {
+                        console.log('Registered service worker. Scope is: ' + r.scope);
+                    })
+                    .catch(function (whut) {
+                        console.error('Error registering service worker ');
+                        console.error(whut);
+                    });
+
+                window.addEventListener('beforeinstallprompt', function (e) {
+                });
+            }
+        });
+
+    </script>
+
+    @Scripts.Render("~/bundles/jqueryui")
+    @Scripts.Render("~/bundles/jqueryval")
+    @Scripts.Render("~/bundles/utils")
+    @Scripts.Render("~/bundles/jqgrid")
+    @RenderSection("scripts", required: false)
+    <link rel="stylesheet" type="text/css" href="~/Content/Site.mobile.css">
+    @Styles.Render("~/Content/css")
+    <link rel="stylesheet" type="text/css" href="~/Content/bootstrap.min.css">
+    <link rel="stylesheet" type="text/css" href="~/Content/bootstrap-theme.min.css">
+    <link rel="stylesheet" type="text/css" href="~/Content/site.css">
+    <!--[if lt IE 9]>
+        <script src="~/Scripts/respond.min.js"></script>
+    <![endif]-->
+
+    <link rel="stylesheet" type="text/css" href="@Url.Content("~/Content/Print.css")" media="print">
+    @Styles.Render("~/Content/themes/smoothness/css")
+    @Scripts.Render("~/bundles/modernizr")
+    <link href="@Url.Content("~/Content/jqgrid/ui.jqgrid.min.css")" rel="stylesheet" type="text/css" />
+
+    <script>
+        var googleMapsStyles = [];
+        isDarkMode = false;
+        $(function () {
+            if (document.body.getAttribute("data-theme") == 'dark') {
+                isDarkMode = true;
+                googleMapsStyles = [
+                    { elementType: "geometry", stylers: [{ color: "#242f3e" }] },
+                    { elementType: "labels.text.stroke", stylers: [{ color: "#242f3e" }] },
+                    { elementType: "labels.text.fill", stylers: [{ color: "#746855" }] },
+                    {
+                        featureType: "administrative.locality",
+                        elementType: "labels.text.fill",
+                        stylers: [{ color: "#d59563" }],
+                    },
+                    {
+                        featureType: "poi",
+                        elementType: "labels.text.fill",
+                        stylers: [{ color: "#d59563" }],
+                    },
+                    {
+                        featureType: "poi.park",
+                        elementType: "geometry",
+                        stylers: [{ color: "#263c3f" }],
+                    },
+                    {
+                        featureType: "poi.park",
+                        elementType: "labels.text.fill",
+                        stylers: [{ color: "#6b9a76" }],
+                    },
+                    {
+                        featureType: "road",
+                        elementType: "geometry",
+                        stylers: [{ color: "#38414e" }],
+                    },
+                    {
+                        featureType: "road",
+                        elementType: "geometry.stroke",
+                        stylers: [{ color: "#212a37" }],
+                    },
+                    {
+                        featureType: "road",
+                        elementType: "labels.text.fill",
+                        stylers: [{ color: "#9ca5b3" }],
+                    },
+                    {
+                        featureType: "road.highway",
+                        elementType: "geometry",
+                        stylers: [{ color: "#746855" }],
+                    },
+                    {
+                        featureType: "road.highway",
+                        elementType: "geometry.stroke",
+                        stylers: [{ color: "#1f2835" }],
+                    },
+                    {
+                        featureType: "road.highway",
+                        elementType: "labels.text.fill",
+                        stylers: [{ color: "#f3d19c" }],
+                    },
+                    {
+                        featureType: "transit",
+                        elementType: "geometry",
+                        stylers: [{ color: "#2f3948" }],
+                    },
+                    {
+                        featureType: "transit.station",
+                        elementType: "labels.text.fill",
+                        stylers: [{ color: "#d59563" }],
+                    },
+                    {
+                        featureType: "water",
+                        elementType: "geometry",
+                        stylers: [{ color: "#17263c" }],
+                    },
+                    {
+                        featureType: "water",
+                        elementType: "labels.text.fill",
+                        stylers: [{ color: "#515c6d" }],
+                    },
+                    {
+                        featureType: "water",
+                        elementType: "labels.text.stroke",
+                        stylers: [{ color: "#17263c" }],
+                    },
+                ];
+
+            }
+                $.ajaxSetup({
+                    cache: false
+                })
+
+                $('[data-toggle="tooltip"]').tooltip()
+
+                jQuery.validator.methods["date"] = function (value, element) {
+                    try { jQuery.datepicker.parseDate('dd.mm.yy', value); return true; }
+                    catch (e) { return false; }
+                }
+
+
+                $(".datePicker").datepicker({
+                    dateFormat: 'dd.mm.yy',
+                    showAnim: 'blind',
+                    showOn: "button",
+                    buttonImage: '@Url.Content("~/images/calendar.png")',
+                    changeMonth: true,
+                    changeYear: true,
+                    buttonImageOnly: true,
+                    showButtonPanel: true
+                });
+
+                if (typeof error != 'undefined' && errors != undefined && errors.length > 0) {
+                    $("#errors").append(errors);
+                    $("#errors").show("slow");
+                }
+
+            });
+
+    </script>
+
+    <script>
+        (function (i, s, o, g, r, a, m) {
+            i['GoogleAnalyticsObject'] = r; i[r] = i[r] || function () {
+                (i[r].q = i[r].q || []).push(arguments)
+            }, i[r].l = 1 * new Date(); a = s.createElement(o),
+                m = s.getElementsByTagName(o)[0]; a.async = 1; a.src = g; m.parentNode.insertBefore(a, m)
+        })(window, document, 'script', '//www.google-analytics.com/analytics.js', 'ga');
+
+        ga('create', 'UA-56021931-1', 'auto');
+        ga('send', 'pageview');
+
+    </script>
+    <script src="~/Content/select2/js/select2.full.min.js"></script>
+    <script src="~/Content/thumbnail-slider/thumbnail-slider.js"></script>
+</head>
+<body>
+    <script>
+        (function () {
+            var darkThemeSelected =
+                localStorage.getItem("darkSwitch") !== null &&
+                localStorage.getItem("darkSwitch") === "dark";
+            darkThemeSelected
+                ? document.body.setAttribute("data-theme", "dark")
+                : document.body.removeAttribute("data-theme");
+        }());
+    </script>
+    <!-- Modal -->
+    <div class="modal fade" id="userConsentModal" tabindex="-1" role="dialog" aria-labelledby="userConsentLabel">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content modal-lg">
+                <div class="modal-header">
+                    <h4 class="modal-title" id="userConsentLabel">Съгласие за обработване на лични данни</h4>
+                </div>
+                <div class="modal-body">
+                    <p>
+                        Искаме вашето име, телефон и e-mail, за да се свържем с Вас при обработка на подадения от Вас сигнал/ въпрос/ жалба.
+                        <br />Вашите данни ще бъдат използвани единствено с цел обработка на подадения от вас сигнал/ въпрос/ жалба.
+                        <br />Моля, прочетете внимателно текста на @Html.ActionLink("\"Съгласие за обработване на лични данни\"", "PrivacyPolicy", "Account", null, new { target = "_blank" })
+                    </p>
+                    <p>
+                        Нужно е вашето съгласие, за да продължите да използвате сайта като регистриран потребител.
+                    </p>
+                </div>
+                <div class="modal-footer">
+                    @using (Html.BeginForm("Consent", "Account", FormMethod.Post, new { id = "consentForm" }))
+                    {
+                        <button type="submit" class="btn btn-primary">Съгласен</button>
+                    }
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @{
+        if (User.Identity.IsAuthenticated && (ViewBag.PrivacyPolicy == null || ViewBag.PrivacyPolicy == false))
+        {
+            using (Kontrax.InfoCenter.Portal.Models.UsersContext ucontext = new Kontrax.InfoCenter.Portal.Models.UsersContext())
+            {
+                var user = ucontext.UserProfiles.Find(WebSecurity.GetUserId(User.Identity.Name));
+                if (user != null && !user.PrivacyPolicyConsent)
+                {
+                    <text>
+                        <script>
+                            $('#userConsentModal').modal({ keyboard: false, backdrop: 'static' });
+                        </script>
+                    </text>
+                }
+            }
+        }
+    }
+    <header class="header">
+
+
+        <div id="headmenu" class="headmenu aui">
+            <div class="navigation-level ikl">
+                <div class="container aui-navbar aui-navbar-default ikl">
+                    <nav class="sort-pages modify-pages container ikl" id="top_navigation" role="navigation" style="display:inline;">
+                        <span style="position: fixed;z-index: 1;margin-left: -21px;"> <a class="aui-logo" href="@Url.Action("Index", "Home")" title="Контактен център Столична община"> <img alt="Расте но не старее" src="~/images/SofiaOfficialLogo.png" width="auto" height="auto"> </a></span>
+                        <div class="hidden-desktop pull-right lead hamburger-icon"> <i class="icon-align-justify"></i> </div>
+                        <ul aria-label="Site Pages" class="nav hamburger-menu pull-right" role="menubar">
+                            <li>@Html.ActionLink("КОНТАКТЕН ЦЕНТЪР НА СТОЛИЧНА ОБЩИНА ", "Index", "Home", null, new { style = "margin-top: 9px; color: #000000; font-size: 16px; font-weight: 900;" })</li>
+                        </ul>
+                    </nav>
+                </div>
+            </div>
+            <div id="second-lev" class="navigation-level" style="background: #0458d5;">
+                <div class="container aui-navbar aui-navbar-default" style="margin: auto;height: 60px;background-color: #0458D5;">
+                    <nav class="sort-pages modify-pages container" id="top_navigation" role="navigation" style="display:inline;">
+                        <ul class="nav navbar-nav navbar-right" style="margin-bottom:0px;">
+                            <li><a href="https://sofia.bg/news" class="headerlink" style="color: #000000;">Новини</a></li>
+                        </ul>
+
+                        @Html.Partial("_LoginPartial")
+                    </nav>
+                </div>
+            </div>
+        </div>
+
+
+
+
+        <!--<div class="container-fluid">
+            <div class="clear-fix" id="header">
+                <div class="pull-left">
+                    <p class="site-title hidden-sm hidden-xs">@Html.ActionLink(" ", "Index", "Home", null, new { @class = "logo", alt = "Logo", aria_label = "Logo" })</p>
+                    <p class="site-title hidden-md hidden-lg">@Html.ActionLink(" ", "Index", "Home", null, new { @class = "logo-small", alt = "Logo", aria_label = "Logo" })</p>
+                </div>
+                <div class="pull-right">
+                    <section id="login">-->
+        @*@Html.Partial("CultureSwitchControl")*@
+        <!--@Html.Partial("_LoginPartial")
+                    </section>
+                </div>
+            </div>
+
+        </div>-->
+    </header>
+
+    <div id="body" class="clear-fix container-fluid">
+        <a href="#siteContent" class="sr-only sr-only-focusable">Премини към съдържанието</a>
+        @RenderSection("important", required: false)
+
+
+        <div style="margin:0 auto; margin-top: 20px;">
+            <div>
+                <div id="thumbnail-slider">
+                    <div class="inner">
+                        <ul>
+                            <li style="display: inline-block; width: 180px; height: 135px;" class="">
+
+                                <a href="@Url.Action("Create", "Signal")">
+                                    <i class="fas fa-rocket"></i>
+                                    <span class="thumb fade-in two" style="background-image: url(@Url.Content("~/Images/fa/fa-fa-map-marker.png"))">
+                                    </span> <h4 class="menu-h4 fade-in one">@Resources.General.Menu_Create_Signal</h4>
+                                </a>
+                            </li>
+                            <li style="display: inline-block; width: 180px; height: 135px;" class="">
+                                <a href="@Url.Action("CheckUser", "Petition" )">
+                                    <span class="thumb fade-in two" style="        background-image: url(@Url.Content("~/Images/fa/fa-fa-envelope.png"))">
+                                    </span> <h4 class="menu-h4 fade-in one">@Resources.General.Menu_Petition</h4>
+                                </a>
+                            </li>
+                            <li style="display: inline-block; width: 180px; height: 135px;" class="">
+                                <a href="@Url.Action("Create", "InfoRequest")">
+                                    <span class="thumb fade-in two" style="        background-image: url(@Url.Content("~/Images/fa/fa-fa-question-circle.png"))">
+                                    </span> <h4 class="menu-h4 fade-in one">@Resources.General.Menu_Info_Request</h4>
+                                </a>
+                            </li>
+                            <li style="display: inline-block; width: 180px; height: 135px;" class="">
+                                <a href="@Url.Action("Show", "Text", new { id = "faq" })">
+                                    <span class="thumb fade-in two" style="        background-image: url(@Url.Content("~/Images/fa/fa-fa-comments-o.png"))">
+                                    </span> <h4 class="menu-h4 fade-in one">@Resources.General.Menu_Help_ExtWiki</h4>
+                                </a>
+                            </li>
+                            <li style="display: inline-block; width: 180px; height: 135px;" class="">
+                                <a href="tel:@Kontrax.InfoCenter.Portal.SystemSettings.Settings.PHONE">
+                                    <span class="thumb fade-in two" style="        background-image: url(@Url.Content("~/Images/fa/fa-fa-phone.png"))">
+                                    </span> <h4 class="menu-h4 fade-in one">Попитай</h4>
+                                </a>
+                            </li>
+                            <li style="display: inline-block; width: 180px; height: 135px;" class="">
+                                <a href="@Url.Action("Show", "Text", new { id = "help" })">
+                                    <span class="thumb fade-in two" style="        background-image: url(@Url.Content("~/Images/fa/fa-fa-life-saver.png"))">
+                                    </span> <h4 class="menu-h4 fade-in one">Помощ</h4>
+                                </a>
+                            </li>
+                            @if (User.Identity.IsAuthenticated)
+                            {
+                                <li style="display: inline-block; width: 180px; height: 135px;" class="">
+                                    <a href="@Url.Action("Create", "Feedback")">
+                                        <span class="thumb fade-in two" style="        background-image: url(@Url.Content("~/Images/fa/fa-fa-thumbs-o-up.png"))">
+                                        </span> <h4 class="menu-h4 fade-in one">Похвала/ оплакване</h4>
+                                    </a>
+                                </li>
+                            }
+                            <li style="display: inline-block; width: 180px; height: 135px;" class="">
+                                <a href="@Url.Action("Contact", "Home")">
+                                    <span class="thumb fade-in two" style="        background-image: url(@Url.Content("~/Images/fa/fa-fa-info-circle.png"))">
+                                    </span> <h4 class="menu-h4 fade-in one">Контакти</h4>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+
+            <div style="clear:both;"></div>
+
+        </div>
+        <!--end-->
+
+
+        <div class="row">
+            <div class="col-sm-3 col-md-2 col-lg-2" style="padding-top:30px;">
+                @if (User.IsElevated())
+                {
+                    <div class="navbar navbar-default" role="navigation">
+                        <div class="navbar-header">
+                            <button type="button" class="navbar-toggle" data-toggle="collapse" data-target=".sidebar-navbar-collapse">
+                                <span class="sr-only">Toggle navigation</span>
+                                <span class="icon-bar"></span>
+                                <span class="icon-bar"></span>
+                                <span class="icon-bar"></span>
+                            </button>
+                            <span class="visible-xs navbar-brand">Контактен център</span>
+                        </div>
+                        <div class="navbar-collapse collapse sidebar-navbar-collapse">
+                            <ul class="nav">
+                                @*<li><a href="@Url.Action("Index", "Home")"><i class="fas fa-home"></i> @Resources.General.Menu_Home</a></li>*@
+                                @if (!User.IsDistrict())
+                                {
+                                    @*<li><a href="@Url.Action("Create", "Signal")"><i class="fas fa-map-marker-check"></i> @Resources.General.Menu_Create_Signal</a></li>
+                            <li><a href="@Url.Action("CheckUser", "Petition")"><i class="fas fa-envelope-open-text"></i> @Resources.General.Menu_Petition</a></li>*@
+                                    @*<li><a href="@Url.Action("Create", "Vaccination")" style="color:red"><i class="fas fa-syringe"></i> Заявка за ваксинация</a></li>*@
+                                    @*<li><a href="@Url.Action("Create", "InfoRequest")"><i class="fas fa-question-circle"></i> @Resources.General.Menu_Info_Request</a></li>*@
+                                }
+                                @*<li><a href="@Url.Action("Show", "Text", new { id = "faq" })"><i class="fas fa-comments"></i> @Resources.General.Menu_Help_ExtWiki</a></li>*@
+                                @if (User.IsAdminGroup())
+                                {
+                                    <li><a href="@Url.Action("Index", "Message")"><i class="fas fa-newspaper"></i> Новини</a></li>
+                                }
+
+                                @if (User.IsElevated())
+                                {
+                                    <li data-toggle="collapse" id="btn_menu_information" data-target="#menu_information">
+                                        <a href="#">@Resources.General.Menu_Information</a>
+                                        <ul class="nav collapse" id="menu_information" role="menu" aria-labelledby="btn_menu_information">
+                                            <li><a href="http://call-recorder/wiki/index.php">@Resources.General.Menu_InternalInformation</a></li>
+                                            <li>@Html.ActionLink(Resources.General.Menu_FAQ, "Index", "Faq", null, new { target = "_blank" })</li>
+                                        </ul>
+                                    </li>
+
+                                }
+                                @if (User.IsInRole(Kontrax.InfoCenter.Portal.Utils.InfoCenterRoles.Administrator) || User.IsInRole(Kontrax.InfoCenter.Portal.Utils.InfoCenterRoles.SuperUser))
+                                {
+                                    <li>
+                                        <a href="#" data-toggle="collapse" id="btn_menu_administration" data-target="#menu_administration">@Resources.General.Menu_Administration <span class="caret pull-right"></span></a>
+                                        <ul class="nav collapse" id="menu_administration" role="menu" aria-labelledby="btn_menu_administration">
+                                            @if (User.IsInRole(Kontrax.InfoCenter.Portal.Utils.InfoCenterRoles.Administrator))
+                                            {
+                                                <li>@Html.ActionLink(Resources.General.Menu_Accounts, "Index", "Account")</li>
+                                                <li>@Html.ActionLink(Resources.General.Menu_Settings, "Details", "Settings")</li>
+                                                <li>@Html.ActionLink(Resources.General.Menu_Texts, "Index", "Text")</li>
+                                                <li>@Html.ActionLink(Resources.General.Menu_Errors, "", "elmah")</li>
+                                            }
+
+                                            @if (User.IsInRole(Kontrax.InfoCenter.Portal.Utils.InfoCenterRoles.SuperUser))
+                                            {
+                                                <li>@Html.ActionLink(Resources.General.Menu_Script, "Index", "Script")</li>
+                                                <li>@Html.ActionLink(Resources.General.Menu_Categories, "Index", "Category")</li>
+                                                <li>@Html.ActionLink(Resources.General.Menu_Districts, "Index", "District")</li>
+                                            }
+                                            <li>@Html.ActionLink("Съобщения", "IndexAdmin", "Message")</li>
+                                        </ul>
+                                    </li>
+                                }
+
+                                @if (User.IsElevated() || User.IsDistrict())
+                                {
+
+                                    <li>
+                                        <a href="#" data-toggle="collapse" id="btn_menu_search" data-target="#menu_search" aria-expanded="false"> @Resources.General.Menu_Search <span class="caret pull-right"></span></a>
+                                        <ul class="nav collapse" id="menu_search">
+                                            <li>@Html.ActionLink(Resources.General.Menu_SearchSignal, "FindSignal", "Report")</li>
+                                            @if (User.IsElevated())
+                                            {
+                                                <li>@Html.ActionLink(Resources.General.Menu_SearchInfoRequest, "FindInfoRequest", "Report")</li>
+                                                <li>@Html.ActionLink(Resources.General.Menu_SearchPetition, "FindPetition", "Report")</li>
+                                            }
+                                        </ul>
+                                    </li>
+                                    if (User.IsElevated())
+                                    {
+                                        <li>@Html.ActionLink("Подадена обратна връзка", "Index", "Feedback")</li>
+                                        <li>@Html.ActionLink(Resources.General.Menu_WaitingList, "Index", "WaitingList")</li>
+                                    }
+                                }
+
+                                @*<li>
+                            <a href="#" id="btn-1" data-toggle="collapse" data-target="#menu_help" aria-expanded="false"><i class="fas fa-question-square"></i> @Resources.General.Menu_Help <span class="caret pull-right"></span></a>
+                            <ul class="nav collapse" id="menu_help" role="menu" aria-labelledby="btn-1">
+                                <li>@Html.ActionLink(Resources.General.Menu_Help_HowUseCC, "HowToUseCC", "Home")</li>
+                                <li>@Html.ActionLink(Resources.General.Menu_Help_HowToSubmitSignal, "HowToSubmitSignal", "Home")</li>
+                                <li>@Html.ActionLink(Resources.General.Menu_Help_HowToSubmitInfoRequest, "HowToSubmitInfoRequest", "Home")</li>
+                                <li>@Html.ActionLink(Resources.General.Menu_Help_HowToSubmitPetition, "HowToSubmitPetition", "Home")</li>
+                            </ul>
+                        </li>
+
+                        <li><a href="@Url.Action("Contact", "Home")"><i class="fas fa-info-circle"></i> @Resources.General.Menu_Contacts</a></li>*@
+                            </ul>
+                        </div>
+                    </div>
+                }
+
+                <ul class="list-group">
+                    <li class="list-group-item">
+                        <i class="fa fa-moon"></i> Тъмен режим
+                        <div class="material-switch pull-right">
+                            <input id="darkSwitch" name="darkSwitch" type="checkbox" />
+                            <label for="darkSwitch" class="label-default" style="display:inline-block"></label>
+                        </div>
+                        <script src="~/Content/dark-mode/dark-mode-switch.js"></script>
+                    </li>
+                </ul>
+
+                <div class="text-center">
+                    <h2 class="text-success"><i class="fa fa-phone-square"></i>&nbsp;<a href="tel:@Kontrax.InfoCenter.Portal.SystemSettings.Settings.PHONE">@Kontrax.InfoCenter.Portal.SystemSettings.Settings.PHONE</a> 24/7</h2>
+                    <h2><i class="fas fa-sign-language"></i>&nbsp;<a href="viber://contact?number=%2B359887900998">0887 900 998</a> <i class="fab fa-viber"></i></h2>
+                    <div class="text-justify"><p><small>Посоченият телефонен номер е предназначен единствено за обслужване на хора с увреден слух, чрез осъществяване на видео-жестов превод в работно време от понеделник до петък от 09:00-17:30ч.</small></p></div>
+                </div>
+                <div class="text-center">
+                    <!-- PlayMarket app-->
+                    <a href='https://play.google.com/store/apps/details?id=bg.kontrax.infocenter'><img alt='Предлага се в Google Play   ' src='~/Images/google-play-badge.png' style="width:100px" /></a>
+                    <!-- AppStore app-->
+                    <a href='https://apps.apple.com/bg/app/call-sofia-%D0%BA%D0%BE%D0%BD%D1%82%D0%B0%D0%BA%D1%82%D0%B5%D0%BD-%D1%86%D0%B5%D0%BD%D1%82%D1%8A%D1%80/id1449697200?mt=8'><img alt='Изтегли от Apple AppStore  ' src='~/Images/Download_on_the_App_Store.png' style="width:100px" /></a>
+                </div>
+                <div class="text-center">
+                    <img class="img-responsive" src="~/images/QR-Viber-So.png" />
+                </div>
+                <div class="text-center">
+                    <a href="https://docs.google.com/forms/d/e/1FAIpQLSfpnhVfiEN-FdDFdmPagbvseoJ31tYGxKki0wo8NVTCNiAMfQ/viewform"><img class="img-responsive center-block" src="~/images/SatisfactionSurvey.png" /></a>
+                </div>
+            </div>
+
+            <div class="col-sm-9 col-md-10 col-lg-10">
+                @if (User.IsElevated())
+                {
+                    <div id="errors" class="validation-summary-errors" style="display:none">  </div>
+                }
+                @RenderSection("featured", required: false)
+                <section class="main-content clear-fix" id="siteContent">
+                    @Html.Action("AlertsPartial", "Home")
+
+                    @RenderBody()
+                </section>
+            </div>
+        </div>
+    </div>
+    <footer>
+        <script type="text/javascript" src="~/Scripts/google-maps-constants.js"></script>
+        <div class="container-fluid" id="footer">
+            <div class="row">
+                <div class="col-md-4 col-sm-5 hidden-xs">
+                    &copy; @DateTime.Now.Year - @Resources.General.ApplicationName @Kontrax.InfoCenter.Portal.InfoCenterApplication.AssemblyVersion/@Kontrax.InfoCenter.Portal.InfoCenterApplication.AssemblyDate
+                </div>
+                <div class="col-md-6 col-sm-5 col-xs-12">
+                    @Html.ActionLink(Resources.General.TermsOfUse, "TermsOfUse", "Home")
+                    &nbsp;
+                    @Html.ActionLink(Resources.General.PrivacyPolicy, "PrivacyPolicy", "Home")
+                    &nbsp;
+                    @Html.ActionLink("Информация за обработване на лични данни", "PrivacyPolicy", "Account")
+                </div>
+                <div class="col-md-2 col-sm-2 hidden-xs">
+                    @Resources.General.ApplicationDeveloper
+                </div>
+            </div>
+            <div class="pull-left">
+                <!-- PlayMarket app-->
+                <a href='https://play.google.com/store/apps/details?id=bg.kontrax.infocenter'><img alt='Предлага се в Google Play   ' src='~/Images/google-play-badge.png' style="width:100px" /></a>
+                <!-- AppStore app-->
+                <a href='https://apps.apple.com/bg/app/call-sofia-%D0%BA%D0%BE%D0%BD%D1%82%D0%B0%D0%BA%D1%82%D0%B5%D0%BD-%D1%86%D0%B5%D0%BD%D1%82%D1%8A%D1%80/id1449697200?mt=8'><img alt='Изтегли от Apple AppStore  ' src='~/Images/Download_on_the_App_Store.png' style="width:100px" /></a>
+            </div>
+        </div>
+    </footer>
+    <script src="~/Scripts/MvcGrid/mvc-grid.js"></script>
+    <script src="~/Scripts/MvcGrid/mvc-grid.bg.js"></script>
+    <script>
+        [].forEach.call(document.getElementsByClassName('mvc-grid'), function (element) {
+            new MvcGrid(element);
+        });
+    </script>
+</body>
+</html>

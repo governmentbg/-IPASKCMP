@@ -1,0 +1,124 @@
+﻿@model Kontrax.InfoCenter.Models.MessageViewModel
+
+@{
+    ViewBag.Title = Model.Title;
+    string severity = "info";
+    string icon = "fa-info-circle";
+    switch (Model.Severity)
+    {
+        case 1:
+            severity = "info";
+            icon = "fa-info-circle";
+            break;
+        case 2:
+            severity = "warning";
+            icon = "fa-warning";
+            break;
+        case 3:
+            severity = "danger";
+            icon = "fa-times-circle";
+            break;
+        case 4:
+            severity = "success";
+            icon = "fa-check-circle-o";
+            break;
+    }
+}
+
+@section featured {
+    <section class="featured">
+        <div class="alert alert-@severity alert-dismissable alert-message-@severity" role="alert" style="padding-top: 5px; padding-bottom:5px;margin-bottom:10px;">
+            <div class="row">
+                <div class="col-md-1"><i class="fa fa-3x @icon"></i></div>
+                <div class="col-md-11">
+                    <h1>@Model.Title</h1>
+                    <div>@Model.Subtitle</div>
+                </div>
+            </div>
+        </div>
+    </section>
+}
+<div>
+    <span class="label label-default">@Model.ValidFrom.ToString("dd.MM.yyyy г.")</span> <span class="label label-default">@Model.District</span>
+</div>
+<div>
+    @Html.Raw(Model.Contents)
+</div>
+
+@if (User.IsElevated())
+{
+<div>
+    <hr />
+    <dl class="dl-horizontal">
+
+        <dt>
+            @Html.DisplayNameFor(model => model.Severity)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.Severity)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.ValidFrom)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.ValidFrom)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.ValidTo)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.ValidTo)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.IsValid)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.IsValid)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.DistrictId)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.DistrictId)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.UserId)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.UserId)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.District)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.District)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.User)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.User)
+        </dd>
+
+    </dl>
+</div>
+}
+<p>
+    <a href="@Url.Action("Index")" class="btn btn-default"><i class="fa fa-backward"></i> @Resources.General.Back</a>
+    <a href="@Url.Action("Edit", new { id = Model.Id })" class="btn btn-default"><i class="fa fa-edit"></i> Редакция</a> 
+</p>

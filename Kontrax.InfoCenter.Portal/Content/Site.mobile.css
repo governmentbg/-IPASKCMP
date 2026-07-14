@@ -1,0 +1,8 @@
+﻿/********************
+*   Mobile Styles   *
+********************/
+@media only screen and (max-height: 480px) {
+    body{
+        border-top: 1px solid;
+    }
+}

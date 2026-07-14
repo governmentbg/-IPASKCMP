@@ -1,0 +1,64 @@
+﻿@model IEnumerable<Kontrax.InfoCenter.Portal.Models.TextViewModel>
+
+@{
+    ViewBag.Title = Resources.General.Index;
+}
+
+<h2>@Resources.General.Index</h2>
+
+@*<p>
+    @Html.ActionLink("Създай нов", "Create")
+</p>*@
+
+<table id="scripts"></table>
+<div id="gridpager"></div>
+
+
+<script>
+
+    $(function () {
+        $("#scripts").jqGrid({
+            url: '@Url.Action("IndexJson")',
+            datatype: 'json',
+            mtype: 'POST',
+            jsonReader: { repeatitems: false, id: "ID" },
+            colModel: [
+                        { name: 'Locale', label: '@Html.LabelFor(_=> Model.FirstOrDefault().Locale)', sortable: true, width: 80 },
+                        { name: 'Code', label: '@Html.LabelFor(_=> Model.FirstOrDefault().Code)', sortable: true, width: 80 },
+                        { name: 'Description', label: '@Html.LabelFor(_=> Model.FirstOrDefault().Description)', formatter: 'showlink', formatoptions: { baseLinkUrl: '@Url.Action("Details")', showAction: '', target: '_blank' }, sortable: true },
+                        { name: 'act', index: 'act', label: ' ', search: false, align: "center", width: 60 }
+            ],
+            pager: "#gridpager",
+            height: 'auto',
+            rowNum: 15,
+            toppager: true,
+            viewrecords: true,
+            srinkToFit: true,
+            autowidth: true,
+            guiStyle: "bootstrap",
+            iconSet: "fontAwesome",
+            autoencode: false,
+            gridComplete: function () {
+                var ids = jQuery("#scripts").jqGrid('getDataIDs');
+                for (var i = 0; i < ids.length; i++) {
+                    var cl = ids[i];
+                    det = "<a class='details' href=\"@Url.Action("Details")/" + cl + "\">@Resources.General.Details</a>";
+                    edt = "<a class='edit' href=\"@Url.Action("Edit")/" + cl + "\">@Resources.General.Edit</a>";
+                    del = "<a class='delete' href=\"@Url.Action("Delete")/" + cl + "\">@Resources.General.Delete</a>";
+                    jQuery("#scripts").jqGrid('setRowData', ids[i], { act: det + edt /*+ del*/ });
+                }
+                $(".details").button({ text: false, icons: { primary: "ui-icon-note" } });
+                $(".edit").button({ text: false, icons: { primary: "ui-icon-pencil" } });
+                $(".delete").button({ text: false, icons: { primary: "ui-icon-trash" } });
+            }
+        });
+        $("#scripts").jqGrid('navGrid', '#gridpager', { edit: false, add: false, del: false, search: false, view: false });
+    });
+
+
+    $(".new").button({ text: true, icons: { primary: "ui-icon-document" } });
+    $(".details").button({ text: false, icons: { primary: "ui-icon-note" } });
+    $(".edit").button({ text: false, icons: { primary: "ui-icon-pencil" } });
+    $(".delete").button({ text: false, icons: { primary: "ui-icon-trash" } });
+    $(".export").button({ text: true, icons: { primary: "ui-icon-folder-open" } });
+</script>

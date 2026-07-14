@@ -1,0 +1,55 @@
+﻿@model IEnumerable<Kontrax.InfoCenter.Models.MessageViewModel>
+
+    @{
+        ViewBag.Title = "Новини";
+    }
+
+    @section featured {
+        <section class="featured">
+            <div class="content-wrapper">
+                <hgroup class="title">
+                    <h1>@ViewBag.Title</h1>
+                </hgroup>
+            </div>
+        </section>
+    }
+
+                  <div class="row">
+                      @foreach (var item in Model)
+                      {
+                          string severity = "info";
+                          string icon = "fa-info-circle";
+                          switch (item.Severity)
+                          {
+                              case 1:
+                                  severity = "info";
+                                  icon = "fa-info-circle";
+                                  break;
+                              case 2:
+                                  severity = "warning";
+                                  icon = "fa-warning";
+                                  break;
+                              case 3:
+                                  severity = "danger";
+                                  icon = "fa-times-circle";
+                                  break;
+                              case 4:
+                                  severity = "success";
+                                  icon = "fa-check-circle-o";
+                                  break;
+                          }
+                      <div class="col-md-6">
+                          <div class="panel panel-@severity">
+                              <div class="panel-heading">
+                                  <h3 class="panel-title"><i class="fa @icon"></i> @item.Title</h3>
+                              </div>
+                              <div class="panel-body">
+                                  @item.Subtitle
+                                  <h3>@item.ValidFrom.ToString("dd.MM.yyyy г.") <span class="label label-default">@item.District</span></h3>
+                              </div>
+                              <div class="panel-footer text-right"><a class="btn btn-default" href="@Url.Action("Details", "Message", new {id = item.Id })"><i class="fa fa-external-link"></i> Виж повече</a></div>
+                          </div>
+                      </div>
+                      }
+                  </div>
+

@@ -1,0 +1,321 @@
+﻿@using Recaptcha.Web.Mvc;
+@using CaptchaMvc.HtmlHelpers;
+@model Kontrax.InfoCenter.DAL.INFO_REQUEST
+
+@{
+    ViewBag.Title = ViewRes.InfoRequest.Create.Title;
+}
+
+@section featured {
+    <section class="featured">
+        <div class="content-wrapper">
+            <hgroup class="title">
+                <h1>@ViewBag.Title</h1>
+            </hgroup>
+        </div>
+        <div class="alert alert-warning small" role="alert">
+            <i class="fa fa-info-circle"></i> Чрез функционалността  <strong>„Задайте въпрос“</strong> може да получите <strong>обща информация</strong> за местоположението, работното време и възможностите за контакт със звената на СО, деловодна справка по номер на документ или помощ за ползване приложението на Контактния център.  За получаване на <strong>експертна информация</strong> моля, използвайте функционалността <strong>„Писма, жалби, ЗДОИ и др.“</strong>
+        </div>
+        <div class="alert alert-warning small" role="alert">
+            <i class="fa fa-info-circle"></i> Подадените данни по въпроса, с изключение на тези от рубрика "Подател", подлежат на публикуване.
+        </div>        
+    </section>
+}
+
+<style>
+    #fsAdditionalInformation {
+        display: none;
+    }
+</style>
+<!--[if lte IE 9 ]>
+    <script src="@Url.Content("~/Scripts/tinymce.4.5.8/tinymce.min.js")"></script>
+<![endif]-->
+@if (Request.UserAgent.Contains("MSIE 10.0"))
+{
+    <script src="@Url.Content("~/Scripts/tinymce.4.5.8/tinymce.min.js")"></script>
+}
+else
+{
+    <!--[if !IE]><!-->
+    <script src="~/Scripts/tinymce/tinymce.min.js"></script>
+    <!--<![endif]-->
+}
+<script type="text/javascript">
+    $(function () {
+        tinymce.init({
+            selector: '#DESCRIPTION',
+            language: "@System.Threading.Thread.CurrentThread.CurrentCulture.Name.Replace("-","_")",
+            theme: "modern",
+            plugins: "paste",
+            paste_as_text: true,
+            paste_word_valid_elements: "b,strong,i,em,h1,h2",
+            paste_webkit_styles: "color font-size",
+            paste_retain_style_properties: "color font-size",
+            mobile: {
+                theme: 'mobile',
+                toolbar: ['undo', 'bold', 'italic', 'underline', 'link', 'styleselect']},
+            branding: false,
+            invalid_elements: "form, script",
+            setup: function(editor) {
+                editor.on('init', function (e) {
+                    if (tinymce.activeEditor.plugins.paste.clipboard.pasteFormat == undefined) {
+                        tinymce.activeEditor.execCommand('mceTogglePlainTextPaste');
+                    }
+            });
+          }     
+        });
+
+        $("#btnCancel").click(function () {
+            window.location.href = '@Url.Action("Index", "Home")';
+        });
+
+        $("#CATEGORY_ID").change(function () {
+            SetScript(null);
+        });
+
+        $("#CATEGORY_ID").change();
+
+        $("#Script").change(function () {
+            var selected_script = $("#Script").val();
+            @if (User.IsElevated())
+            {
+                <text>
+                $.getJSON('@Url.Action("GetAdditionalInformation", "Report")', { script: selected_script }, function (information) {
+                        if (information != undefined) {
+                            $("#AdditionalInformation").html(information);
+                            $("#fsAdditionalInformation").show("fast");
+                        }
+                        else {
+                            $("#AdditionalInformation").html("");
+                            $("#fsAdditionalInformation").hide();
+                        }
+                });
+                </text>
+            }
+            $("#SCRIPT_ID").val(selected_script);
+        });
+
+    });
+
+    function SetScript(val) {
+        var selected_category = $("#CATEGORY_ID").val();
+
+        if (selected_category != null && selected_category.length > 0) {
+            $.getJSON('@Url.Action("GetScripts")', { category: selected_category }, function (scripts) {
+                var scriptsSelect = $('#Script');
+                scriptsSelect.empty();
+                $.each(scripts, function (index, script) {
+                    scriptsSelect.append(
+                        $('<option/>')
+                            .attr('value', script.ID)
+                            .text(script.Value)
+                    );
+                });
+                var selected_script = $("#Script").val();
+                $("#SCRIPT_ID").val(val);
+                $("#Script").val(val);
+                $("#Script").change();
+            });
+        }
+        else
+        {
+            selected_category = 0;
+            $("#Script").empty();
+        }
+    }
+
+    $(function () {
+        if (isDarkMode) {
+            $(".select2").select2({
+                language: "bg",
+                theme: "dark"
+            });
+        }
+        else {
+            $(".select2").select2({
+                language: "bg"
+            });
+        }
+        $(".help-info").tooltip({
+            position: {
+                my: "center bottom-10",
+                at: "center top",
+                using: function (position, feedback) {
+                    $(this).css(position);
+                    $("<div>")
+                    .addClass("arrow")
+                    .addClass(feedback.vertical)
+                    .addClass(feedback.horizontal)
+                    .appendTo(this);
+                }
+            }
+        });
+    });
+</script>
+
+@using (Html.BeginForm())
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+
+    <div class="panel panel-info">
+        <div class="panel-heading">
+            <div class="panel-title">@ViewRes.InfoRequest.Create.Submitter</div>
+        </div>
+
+        <div class="panel-body">
+            <div class="alert alert-warning small" role="alert">
+                <i class="fa fa-question-circle pull-right" data-toggle="tooltip" title="@Resources.Help.SubmitterSectionTooltip"></i>
+                <i class="fa fa-info-circle"></i> @Resources.Help.IRSubmitterInfo
+            </div>
+            <div class="form-horizontal">
+                <div class="form-group">
+                    <div class="col-md-2">
+                        @Html.LabelForRequired(model => model.SUBMITTER.NAME)
+                    </div>
+                    <div class="col-md-10">
+                        @Html.TextBoxFor(model => model.SUBMITTER.NAME, htmlAttributes: new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.SUBMITTER.NAME)
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="col-md-2">
+                        @Html.LabelForRequired(model => model.SUBMITTER.PHONE)
+                        <i class="fa fa-question-circle pull-left" data-toggle="tooltip" title="@Resources.Help.PhoneNumberTooltip"></i>
+                    </div>
+                    <div class="col-md-10">
+                        @Html.TextBoxFor(model => model.SUBMITTER.PHONE, htmlAttributes: new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.SUBMITTER.PHONE)
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="col-md-2">
+                        @Html.LabelForRequired(model => model.SUBMITTER.EMAIL)
+                        <i class="fa fa-question-circle pull-left" data-toggle="tooltip" title="@Resources.Help.EmailTooltip"></i>
+                    </div>
+                    <div class="col-md-10">
+                        @Html.TextBoxFor(model => model.SUBMITTER.EMAIL, htmlAttributes: new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.SUBMITTER.EMAIL)
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel panel-info">
+        <div class="panel-heading">
+            <div class="panel-title">@ViewRes.InfoRequest.Create.Description</div>
+        </div>
+
+        <div class="panel-body">
+            <i class="fa fa-question-circle pull-right" data-toggle="tooltip" title="@Resources.Help.SignalDescriptionSectionTooltip"></i>
+            <div class="form-horizontal">
+                <div class="form-group">
+                    <div class="col-md-2">
+                        @Html.LabelForRequired(model => model.NAME)
+                    </div>
+                    <div class="col-md-10">
+                        @Html.TextBoxFor(model => model.NAME, new { style = "display:inline;", @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.NAME)
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="col-md-2">
+                        @Html.LabelFor(model => model.DESCRIPTION, htmlAttributes: new { @class = "control-label" })
+                    </div>
+                    <div class="col-md-10">
+                        <div style="display:inline-block;width:100%">
+                            @Html.TextAreaFor(model => model.DESCRIPTION, new { style = "width:100%" })
+                        </div>
+                        @Html.ValidationMessageFor(model => model.DESCRIPTION)
+                    </div>
+                </div>
+                @*<div class="form-group">
+                    <div class="col-md-2">
+                        @Html.LabelForRequired(model => model.CATEGORY_ID)
+                        <i class="fa fa-question-circle pull-left" data-toggle="tooltip" title="@Resources.Help.CategoryTooltip"></i>
+                    </div>
+                    <div class="col-md-10">
+                        @Html.DropDownList("CATEGORY_ID", (IEnumerable<SelectListItem>)ViewData["CATEGORY_ID"], Resources.General.PleaseChoose, new { @class = "required form-control select2" })
+                        @Html.ValidationMessageFor(model => model.CATEGORY_ID)
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="col-md-2">
+                        @Html.LabelForRequired(model => model.SCRIPT_ID)
+                        <i class="fa fa-question-circle pull-left" data-toggle="tooltip" title="@Resources.Help.ScriptTooltip"></i>
+                    </div>
+                    <div class="col-md-10">
+                        <select id="Script" class="form-control select2"></select>
+                        <div style="display: none">
+                            @Html.TextBoxFor(model => model.SCRIPT_ID)
+                            @Html.ValidationMessageFor(model => model.SCRIPT_ID)
+                        </div>
+                    </div>
+                </div>*@
+            </div>
+        </div>
+    </div>
+
+    if (User.IsElevated())
+    {
+        <div class="panel panel-info">
+            <div class="panel-heading">
+                <div class="panel-title">@ViewRes.InfoRequest.Create.AdditionalInformation</div>
+            </div>
+            <div class="panel-body">
+                <div id="AdditionalInformation"></div>
+            </div>
+        </div>
+    }
+
+    @Html.HiddenFor(model => model.FREQUENCY_ID)
+    @Html.HiddenFor(model => model.RELIABILITY_ID)
+    @Html.HiddenFor(model => model.CID)
+
+
+    if (!Request.IsAuthenticated)
+    {
+        <div class="form-group">
+            <div>
+                Искаме вашето име, телефон и e-mail, за да се свържем с Вас при обработка на подадения от Вас въпрос.
+                <br />Вашите данни ще бъдат използвани единствено с цел обработка на подадения от вас въпрос.
+                <br />Моля, прочетете внимателно текста на @Html.ActionLink("\"Информация за обработване на лични данни\"", "PrivacyPolicy", "Account", null, new { target = "_blank" })
+            </div>
+            <div>
+                <input type="checkbox" name="userConsent" id="userConsent" required data-val-required="Полето не е попълнено" /> <label for="userConsent">Съгласен съм с условията за обработване на личните данни </label> <span class="required">*</span>
+                <span data-valmsg-for="userConsent" data-valmsg-replace="true" class="field-validation-valid"></span>
+            </div>
+        </div>
+        <div class="col-md-offset-3 col-md-6 text-center" style="border:1px black solid;">
+
+            <span style="font-style: italic; font-size: 8pt">@ViewRes.Signal.Create.RegisteredUsersNoCaptcha</span>
+            @if (Kontrax.InfoCenter.Portal.SystemSettings.Settings.HAS_RECAPTCHA)
+            {
+                @Html.Recaptcha(publicKey: Kontrax.InfoCenter.Portal.SystemSettings.Settings.RECAPTCHA_PUBLIC_KEY, theme: Recaptcha.Web.RecaptchaTheme.Clean, language: "bg", useSsl: Recaptcha.Web.SslBehavior.AlwaysUseSsl)
+            }
+            else
+            {
+                var captcha = Html.Captcha(Resources.General.CaptchaRefresh, Resources.General.CaptchaInput, 5, Resources.General.CaptchaIsRequired, false);
+                @captcha
+                @Html.ValidationMessage(captcha.BuildInfo.InputElementId)
+            }
+        </div>
+    }
+
+    <table style="width:100%">
+        <tr>
+            <td class="text-left">
+                <input type="submit" class="btn btn-default" value="@ViewRes.InfoRequest.Create.SubmitButtonText" style="height: 50px; width: 120px" />
+            </td>
+            <td class="text-right">
+                <input type="button" class="btn btn-default" value="@ViewRes.InfoRequest.Create.btnCancel" id="btnCancel" style="height:50px; width:120px" />
+            </td>
+        </tr>
+    </table>
+    }
+
+
+    @section Scripts {
+        @Scripts.Render("~/bundles/jqueryval")
+    }

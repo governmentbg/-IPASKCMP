@@ -1,0 +1,2 @@
+﻿@inherits System.Web.Mvc.WebViewPage<System.DateTime?>
+@Html.TextBox("", (Model.HasValue?Model.Value.ToString("dd.MM.yyyy"):""), new { @class = "datePicker", @size="10"})

@@ -1,0 +1,87 @@
+<ion-header>
+    <ion-toolbar color="primary">
+        <ion-buttons slot="start">
+            <ion-back-button defaultHref="home"></ion-back-button>
+        </ion-buttons>
+        <ion-title>Уточняващ адрес</ion-title>
+    </ion-toolbar>
+</ion-header>
+
+<ion-content padding>
+    <ion-spinner name="lines" *ngIf="loading"></ion-spinner>
+    <ion-grid>
+        <ion-row>
+            <ion-col>
+                <ion-item>
+                    <ion-label position="floating" color="medium">Населено място</ion-label>
+                    <ion-input [(ngModel)]="address.city"></ion-input>
+                </ion-item>
+            </ion-col>
+        </ion-row>
+        <ion-row>
+            <ion-col>
+                <ion-item>
+                    <ion-label position="floating" color="medium">ж.к.</ion-label>
+                    <ion-input [(ngModel)]="address.residentialArea"></ion-input>
+                </ion-item>
+            </ion-col>
+        </ion-row>
+        <ion-row>
+            <ion-col>
+                <ion-item>
+                    <ion-label position="floating" color="medium">Квартал</ion-label>
+                    <ion-input [(ngModel)]="address.neighborhood"></ion-input>
+                </ion-item>
+            </ion-col>
+        </ion-row>
+        <ion-row>
+            <ion-col size="9">
+                <ion-item>
+                    <ion-label position="floating" color="medium">Бул. / Ул. / Пл.</ion-label>
+                    <ion-input [(ngModel)]="address.street"></ion-input>
+                </ion-item>
+            </ion-col>
+            <ion-col size="3">
+                <ion-item>
+                    <ion-label position="floating" color="medium">№</ion-label>
+                    <ion-input [(ngModel)]="address.streetNumber"></ion-input>
+                </ion-item>
+            </ion-col>
+        </ion-row>
+        <ion-row>
+            <ion-col>
+                <ion-item>
+                    <ion-label position="floating" color="medium">Блок №</ion-label>
+                    <ion-input [(ngModel)]="address.blockNumber"></ion-input>
+                </ion-item>
+            </ion-col>
+            <ion-col>
+                <ion-item>
+                    <ion-label position="floating" color="medium">Вход</ion-label>
+                    <ion-input [(ngModel)]="address.entrance"></ion-input>
+                </ion-item>
+            </ion-col>
+        </ion-row>
+        <ion-row>
+            <ion-col>
+                <ion-item>
+                    <ion-label position="floating" color="medium">Етаж</ion-label>
+                    <ion-input [(ngModel)]="address.floor"></ion-input>
+                </ion-item>
+            </ion-col>
+            <ion-col>
+                <ion-item>
+                    <ion-label position="floating" color="medium">Апартамент</ion-label>
+                    <ion-input [(ngModel)]="address.apartment"></ion-input>
+                </ion-item>
+            </ion-col>
+        </ion-row>
+    </ion-grid>
+</ion-content>
+
+<ion-footer>
+    <ion-button size="full" (click)="goForward()">
+        <ion-icon name="arrow-forward-circle-outline" slot="end"></ion-icon>
+        <ion-label>Напред</ion-label>
+    </ion-button>
+</ion-footer>

@@ -1,0 +1,28 @@
+<ion-header>
+    <ion-toolbar color="primary">
+        <ion-buttons slot="start">
+            <ion-menu-button></ion-menu-button>
+        </ion-buttons>
+        <ion-title>Потребителски данни</ion-title>
+    </ion-toolbar>
+</ion-header>
+
+<ion-content padding>
+    <form [formGroup]="accountForm" (ngSubmit)="save()" *ngIf="loadedUserData">
+        <ion-item>
+            <ion-label position="floating" color="medium">Имена <span class="required">*</span></ion-label>
+            <ion-input type="text" formControlName="fullName"></ion-input>
+        </ion-item>
+        <ion-label *ngIf="submitted && accountForm.controls['fullName'].hasError('required')" position="stacked" color="danger ion-item-padding">Полето е задължително</ion-label>
+        <ion-item>
+            <ion-label position="floating" color="medium">Телефон</ion-label>
+            <ion-input type="text" formControlName="phone"></ion-input>
+        </ion-item>
+        <ion-item>
+            <ion-label position="floating">Email</ion-label>
+            <ion-input type="text" formControlName="email"></ion-input>
+        </ion-item>
+        <ion-button type="submit" color="primary" expand="full" [disabled]="loading">Запис</ion-button>
+    </form>
+    <ion-spinner name="lines" *ngIf="!loadedUserData"></ion-spinner>
+</ion-content>

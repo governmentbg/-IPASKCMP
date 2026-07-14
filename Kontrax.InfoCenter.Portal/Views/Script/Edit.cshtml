@@ -1,0 +1,1088 @@
+﻿@model Kontrax.InfoCenter.Portal.Models.Script
+
+@{
+    ViewBag.Title = "Тип";
+}
+
+@section featured {
+    <section class="featured">
+        <div class="content-wrapper">
+            <hgroup class="title">
+                <h1>@ViewBag.Title</h1>
+            </hgroup>
+        </div>
+    </section>
+}
+
+<script type="text/javascript" src="@Url.Content("~/Scripts/knockout-3.4.2.js")"></script>
+<!--[if lte IE 9 ]>
+    <script src="@Url.Content("~/Scripts/tinymce.4.5.8/tinymce.min.js")"></script>
+<![endif]-->
+@if (Request.UserAgent.Contains("MSIE 10.0"))
+{
+    <script src="@Url.Content("~/Scripts/tinymce.4.5.8/tinymce.min.js")"></script>
+}
+else
+{
+    <!--[if !IE]><!-->
+    <script src="~/Scripts/tinymce/tinymce.min.js"></script>
+    <!--<![endif]-->
+}
+<script src="~/Scripts/tinymce/jquery.tinymce.min.js"></script>
+<script src="~/Scripts/ko_tinymce.js"></script>
+@*<script src="~/Scripts/wysiwyg.js"></script>*@
+
+<style>
+    .lowerLatinCheck {
+    }
+
+    .rounded {
+        background-color: lightgray;
+        border: 2px solid #000000;
+        margin: 10px 0 0;
+        padding: 10px;
+        border-radius: 5px;
+    }
+</style>
+
+<script>
+
+    var Language = function(language) {
+        this.name = ko.observable(language.name);
+        this.confirm = ko.observable(language.confirm);
+    };
+
+    function strip(html)
+    {
+        var tmp = document.createElement("DIV");
+        tmp.innerHTML = html;
+        return tmp.textContent || tmp.innerText || "";
+    }
+
+    function guid(){
+        var result = 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+            var r = Math.random()*16|0, v = c == 'x' ? r : (r&0x3|0x8);
+            return v.toString(16);
+        });
+
+        return result;
+    }
+
+    function Answer() {
+        var self = this;
+        self.locale = ko.observable("bg");
+        self.captionbg = ko.observable("Отговор");
+        self.captionen = ko.observable("Answer");
+        self.nextQuestion = ko.observable();
+        self.identifier = ko.observable("");
+        self.modifier = ko.observable("");
+        self.isSelected = ko.observable(false);
+        self.caption = ko.computed(function(){
+            if (self.locale() == "bg") return self.captionbg();
+            if (self.locale() == "en") return self.captionen();
+        });
+    }
+
+    function Question() {
+        var self = this;
+        self.locale = ko.observable("bg");
+        self.captionbg = ko.observable("Въпрос");
+        self.captionen = ko.observable("Question");
+        self.caption = ko.computed(function(){
+            if (self.locale() == "bg") return self.captionbg();
+            if (self.locale() == "en") return self.captionen();
+        });
+        self.strippedCaption = ko.computed(function(){
+            return strip(self.captionbg()) + "|" + strip(self.captionen());
+        });
+        self.type = ko.observable("combo");
+        self.guid = ko.observable("");
+        self.selectedAnswer = ko.observable();
+        self.answers = ko.observableArray([
+        ]);
+        self.isFinal = ko.observable(false);
+
+        self.addAnswer = function(){
+            var a = new Answer()
+            a.captionbg("Отговор " + (self.answers().length + 1));
+            a.captionen("Answer " + (self.answers().length + 1));
+            self.answers.push(a);
+        }
+
+        self.removeAnswer = function (answer) {
+            self.answers.remove(answer)
+        }
+        self.upAnswer = function (answer) {
+            var i = $.inArray(answer, self.answers());
+            if (i >= 1) {
+                var array = self.answers();
+                self.answers.splice(i-1, 2, array[i], array[i-1]);
+            }
+        }
+        self.downAnswer = function (answer) {
+            var i = $.inArray(answer, self.answers());
+            if (i < self.answers().length-1) {
+                var array = self.answers();
+                self.answers.splice(i, 2, array[i+1], array[i]);
+            }
+        }
+    }
+
+    function QuestionnaireViewModel() {
+        var self = this;
+
+        // Non-editable catalog data
+        self.availableTypes = [
+            { Name: "Падащо меню", type: "combo" },
+            { Name: "Бутони", type: "button" },
+            { Name: "Текстово поле", type: "textbox" },
+            { Name: "Радио група", type: "radio" },
+            { Name: "Отметки", type: "checkbox" }
+        ];
+
+        self.languagesList = [
+        {
+            name: "bg",
+            confirm: "Потвърди"
+        },
+        {
+            name: "en",
+            confirm: "Confirm"
+        }];
+
+        // Non-editable modifier data
+        self.modifierTypes = [
+            { Name: "Район", type: "district" },
+        ];
+
+        self.languages = ko.observableArray(
+        ko.utils.arrayMap(self.languagesList, function(i) {
+            return new Language(i);
+        }));
+        self.selectedLanguage = ko.observable();
+
+        self.Mark = ko.observable();
+
+        self.changeLocale = function(locale){
+            ko.utils.arrayForEach(self.totalQuestions(), function(question) {
+                question.locale(locale);
+                ko.utils.arrayForEach(question.answers(), function(answer){
+                    answer.locale(locale);
+                });
+            });
+
+            self.selectedLanguage(self.findLanguageByLocale(locale));
+        }
+
+        self.validateModel = function(){
+            var result = "";
+            for(i = 0; i < self.totalQuestions().length; i++){
+                var question = self.totalQuestions()[i];
+
+                    for(j = 0; j < self.totalQuestions()[i].answers().length; j++){
+                        var answer = self.totalQuestions()[i].answers()[j];
+
+                        if (!(question.type() == 'checkbox' && j >= 1)){
+                            if (answer.nextQuestion() == null){
+                                result += "Грешка при въпрос: " + question.caption() + " за отговор: " + answer.caption() + ". Няма избран следващ въпрос\n";
+                            }
+                        }
+                    }
+
+            }
+
+            return result;
+        }
+
+        var finalQuestion = new Question();
+        finalQuestion.captionbg("Край");
+        finalQuestion.captionen("End");
+        finalQuestion.guid(guid());
+        finalQuestion.isFinal(true);
+
+        self.totalQuestions = new ko.observableArray([
+             finalQuestion
+        ]);
+
+        self.selectedItem = new ko.observable();
+
+        // Operations
+        self.addQuestion = function () {
+            var q = new Question();
+            q.captionbg("Въпрос " + (self.totalQuestions().length + 1));
+            q.captionen("Question " + (self.totalQuestions().length + 1));
+            q.guid(guid());
+            var selectedIndex = self.totalQuestions.indexOf(self.selectedItem());
+            self.totalQuestions.splice(selectedIndex, 0, q);
+            self.selectedItem(q);
+        }
+        self.showScript = function () {
+            var result = vm.validateModel();
+            if (result.length > 0){
+                alert(result);
+                return false;
+            }
+            else{
+                $("#Data").val(ko.toJSON(self.totalQuestions));
+                return true;
+            }
+        }
+        self.previewScript = function (language) {
+            var error = self.validateModel();
+            if (error.length > 0){
+                alert(error);
+            }
+            else{
+                vm.changeLocale(language);
+                self.currentQuestion(vm.totalQuestions()[0]);
+                self.progress([]);
+
+
+                $('#scriptPreviewModal').modal('show');
+                //$('#scriptPreview').dialog({
+                //    resizable: false,
+                //    width: 500,
+                //    height: 500,
+                //    modal: true,
+                //    show: {
+                //        effect: "explode",
+                //        duration: 300
+                //    },
+                //    hide: {
+                //        effect: "explode",
+                //        duration: 300
+                //    },
+                //    buttons: {
+                //        "Назад": function() {
+                //                vm.reverseLastQuestion();
+                //        },
+                //        "Отначало": function() {
+                //            self.currentQuestion(vm.totalQuestions()[0]);
+                //            self.progress([]);
+                //        },
+                //            "Затвори": function() {
+                //                $( this ).dialog( "close" );
+                //            }
+                //            }
+                //        }
+                //    );
+            }
+        }
+
+        self.removeQuestion = function (question) { self.totalQuestions.remove(question) }
+        self.removeSelectedQuestion = function () {
+            if (!self.selectedItem().isFinal()){
+                self.totalQuestions.remove(self.selectedItem())
+            }
+        }
+
+        self.upSelectedQuestion = function(){
+            self.upQuestion(self.selectedItem());
+        }
+        self.downSelectedQuestion = function(){
+            self.downQuestion(self.selectedItem());
+        }
+        self.upQuestion = function (question) {
+            var i = $.inArray(question, self.totalQuestions());
+            if (i >= 1) {
+                var array = self.totalQuestions();
+                self.totalQuestions.splice(i-1, 2, array[i], array[i-1]);
+            }
+        }
+        self.downQuestion = function (question) {
+            var i = $.inArray(question, self.totalQuestions());
+            if (i < self.totalQuestions().length-1) {
+                var array = self.totalQuestions();
+                self.totalQuestions.splice(i, 2, array[i+1], array[i]);
+            }
+        }
+
+        self.currentQuestion = ko.observable();
+        self.progress = new ko.observableArray();
+        self.modifiers = new ko.computed(function(){
+            var code = [];
+            ko.utils.arrayForEach(self.progress(), function(question) {
+                if (question.modifier!= undefined){
+                    code.push(question.modifier);
+                }
+            });
+            return $.unique(code);
+        });
+        self.FullCode = ko.computed(function(){
+            var code = self.Mark();
+            ko.utils.arrayForEach(self.progress(), function(question) {
+                if (question.identifier != undefined && question.identifier.length > 0){
+                    code += "." + question.identifier;
+                }
+            });
+            return code;
+        });
+
+        self.findQuestionByGuid = function(guid){
+            var match = ko.utils.arrayFirst(self.totalQuestions(), function(item) {
+                return guid === item.guid();
+            });
+
+            return match;
+        }
+
+        self.findLanguageByLocale = function(locale){
+            var match = ko.utils.arrayFirst(self.languages(), function(item) {
+                return locale === item.name();
+            });
+
+            return match;
+        }
+
+        self.reverseLastQuestion = function(){
+            var answered_question = self.progress.pop();
+            if (answered_question != null){
+                var lastQuestion = self.findQuestionByGuid(answered_question.guid());
+                vm.currentQuestion(lastQuestion);
+            }
+        }
+
+        self.startOver = function () {
+            self.currentQuestion(vm.totalQuestions()[0]);
+            self.progress([]);
+        }
+
+        self.selectQuestion = function (answer) {
+            var question = {};
+            var nextQuestionGuid = "";
+            switch (self.currentQuestion().type()) {
+                case 'textbox':
+                    question = { question: self.currentQuestion().caption, answer: answer.caption, guid: self.currentQuestion().guid, identifier: answer.identifier, modifier: answer.modifier };
+                    self.progress.push(question);
+                    nextQuestionGuid = answer.nextQuestion();
+                    break;
+                case 'combo':
+                    // Here answer is actually the whole question
+                    question = { question: self.currentQuestion().caption, answer: answer.selectedAnswer().caption(),  guid: self.currentQuestion().guid, identifier: answer.selectedAnswer().identifier(), modifier: answer.selectedAnswer().modifier() };
+                    self.progress.push(question);
+                    nextQuestionGuid = answer.selectedAnswer().nextQuestion();
+                    break;
+                case 'radio':
+                    // Here answer is actually the whole question
+                    var i;
+                    var result = "";
+                    var identifier = "";
+                    var modifier = "";
+                    for (i = 0; i < answer.answers().length; i++) {
+                        if (answer.answers()[i].caption() == answer.selectedAnswer()) {
+                            result = answer.answers()[i].caption();
+                            identifier = answer.answers()[i].identifier();
+                            modifier = answer.answers()[i].modifier();
+                            nextQuestionGuid = answer.answers()[i].nextQuestion();
+                        }
+                    }
+                    question = { question: self.currentQuestion().caption, answer: result, guid: self.currentQuestion().guid, identifier: identifier, modifier: modifier };
+                    self.progress.push(question);
+                    break;
+                case 'checkbox':
+                    var i;
+                    var result = "";
+                    for (i = 0; i < answer.answers().length; i++) {
+                        if (answer.answers()[i].isSelected()) {
+                            result += answer.answers()[i].caption() + "|";
+                        }
+                    }
+                    question = {  question: self.currentQuestion().caption, answer: result, guid: self.currentQuestion().guid, identifier: answer.answers()[0].identifier(), modifier: answer.answers()[0].modifier() };
+                    self.progress.push(question);
+                    nextQuestionGuid = answer.answers()[0].nextQuestion();
+                    break;
+                default:
+                    question = { question: self.currentQuestion().caption, answer: answer.caption, guid: self.currentQuestion().guid,  identifier: answer.identifier(), modifier: answer.modifier()};
+                    self.progress.push(question);
+                    nextQuestionGuid = answer.nextQuestion();
+                    break;
+
+            }
+
+            var nextQuestion = self.findQuestionByGuid(nextQuestionGuid);
+            if (!nextQuestion.isFinal()){
+                self.currentQuestion(nextQuestion);
+            }
+            else{
+                alert("Край");
+            }
+        };
+    };
+
+    var vm = new QuestionnaireViewModel();
+
+    function lowerLatin(value, element, param){
+        var ValidPattern = /^[a-z_0-9]*$/;
+        //var char = String.fromCharCode(e.charCode);
+        return (ValidPattern.test(value));
+    }
+
+    $(function () {
+        $.validator.addMethod("lowerLatin", lowerLatin, "Допустими знаци - малки латински букви и цифри");
+        $.validator.addClassRules("lowerLatinCheck", { lowerLatin: true});
+
+        ko.applyBindings(vm);
+        vm.changeLocale('bg');
+        vm.Mark('@Model.Mark');
+
+        tinymce.init({
+            selector: '#AdditionalInformation',
+            language: "bg_BG",
+            plugins: [
+                "link image"
+                ],
+            theme: "modern",
+            branding: false
+        });
+
+        $("#slider").slider({
+            value: @Model.ResolveMeanDuration,
+            min: 1,
+            max: 100,
+            range: "min",
+            animate: true,
+            slide: function (event, ui) {
+                $("#ResolveMeanDuration").val(ui.value);
+            }
+        });
+
+        var initialData = @(Html.Raw(Json.Encode(Model.Data)));
+        var questions = eval(initialData);
+        if (questions.length > 0){
+            var totalQuestions = [];
+            $.map(questions, function(question){
+                var q = new Question();
+                q.guid(question.guid);
+                q.captionbg(question.captionbg);
+                q.captionen(question.captionen);
+                q.type(question.type);
+                q.isFinal(question.isFinal);
+
+                $.map(question.answers, function(answer){
+                    var a = new Answer();
+                    a.captionbg(answer.captionbg);
+                    a.captionen(answer.captionen);
+                    a.nextQuestion(answer.nextQuestion);
+                    a.identifier(answer.identifier);
+                    a.modifier(answer.modifier);
+                    q.answers.push(a);
+                });
+
+                totalQuestions.push(q);
+            });
+            vm.totalQuestions(totalQuestions);
+        }
+
+
+    });
+</script>
+
+<style>
+    h2 {
+        margin-top: 0px;
+    }
+
+    ul {
+        list-style-type: none;
+    }
+
+    button {
+        margin: 5px;
+    }
+
+    #CurrentQuestion {
+        min-height: 200px;
+    }
+</style>
+
+@using (Html.BeginForm("Edit", "Script", FormMethod.Post, new { @data_bind = "submit: showScript" }))
+{
+    @Html.ValidationSummary()
+
+    <p>
+        <a href="@Url.Action("Index")" class="btn btn-default"><i class="fa fa-backward"></i> @Resources.General.Back</a>
+    </p>
+
+
+    <div class="modal fade" id="scriptPreviewModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                    <h4 class="modal-title" id="myModalLabel">Въпросник</h4>
+                </div>
+                <div class="modal-body">
+                    <div class="rounded">Пълен код: <span data-bind="text: FullCode"></span></div>
+                    <div class="rounded">Модификатори: <span data-bind="text: modifiers"></span></div>
+                    @if (Kontrax.InfoCenter.Portal.SystemSettings.Settings.ACSTRE_INTEGRATION)
+                    {
+                        <span style="font-size:xx-small; color:red">*Общата дължина на индентификатора не трябва да надвишава 250 символа.</span>
+                    }
+                    <div data-bind="foreach: progress" id="AnsweredQuestions">
+                        <div>
+                            За въпрос
+                            <b data-bind="html: question"></b>
+                            избрахте
+                            <b data-bind="text: answer"></b>
+                        </div>
+                    </div>
+
+                    <div data-bind="with: currentQuestion" id="CurrentQuestion">
+                        <div data-bind="html: caption"></div>
+                        <!-- ko if: type()=='combo' -->
+                        <select class="form-control" data-bind="options: answers, optionsText:'caption', value: selectedAnswer" style="display:block"></select>
+                        <button class="btn btn-default" data-bind="click: $root.selectQuestion"><span data-bind="text: $root.selectedLanguage().confirm" /></button>
+                        <!-- /ko -->
+                        <!-- ko if: type()=='button' -->
+                        <ul data-bind="foreach: answers">
+                            <li>
+                                <button class="btn btn-default" data-bind="text: caption, click: $root.selectQuestion" style="width:300px;"></button>
+                            </li>
+                        </ul>
+                        <!-- /ko -->
+                        <!-- ko if: type()=='radio' -->
+                        <div data-bind="foreach: answers">
+                            <input type="radio" data-bind="attr: {value: caption}, checked: $parent.selectedAnswer" name="answer"><span data-bind="    text: caption"></span>
+                            <br />
+                        </div>
+                        <button class="btn btn-default" data-bind="click: $root.selectQuestion, visible: selectedAnswer() != null"><span data-bind="text: $root.selectedLanguage().confirm" /></button>
+                        <!-- /ko -->
+                        <!-- ko if: type()=='checkbox' -->
+                        <div data-bind="foreach: answers">
+                            <input type="checkbox" data-bind="checked: isSelected"><span data-bind="text: caption"></span>
+                        </div>
+                        <button class="btn btn-default" data-bind="click: $root.selectQuestion"><span data-bind="text: $root.selectedLanguage().confirm" /></button>
+                        <!-- /ko -->
+                        <!-- ko if: type()=='textbox' -->
+                        <div data-bind="foreach: answers">
+                            <textarea data-bind="value: caption"></textarea>
+                            <button class="btn btn-default" data-bind="click: $root.selectQuestion"><span data-bind="text: $root.selectedLanguage().confirm" /></button>
+                        </div>
+
+                        <!-- /ko -->
+
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-bind="click: reverseLastQuestion">Назад</button>
+                    <button type="button" class="btn btn-warning" data-bind="click: startOver">Отначало</button>
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Затвори</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="scriptPreview" style="display:none" title="Въпросник">
+        <div class="rounded">Пълен код: <span data-bind="text: FullCode"></span></div>
+        <div class="rounded">Модификатори: <span data-bind="text: modifiers"></span></div>
+        @if (Kontrax.InfoCenter.Portal.SystemSettings.Settings.ACSTRE_INTEGRATION)
+        {
+            <span style="font-size:xx-small; color:red">*Общата дължина на индентификатора не трябва да надвишава 250 символа.</span>
+        }
+        <div data-bind="foreach: progress" id="AnsweredQuestions">
+            <div>
+                За въпрос
+                <b data-bind="html: question"></b>
+                избрахте
+                <b data-bind="text: answer"></b>
+            </div>
+        </div>
+
+        <div data-bind="with: currentQuestion" id="CurrentQuestion">
+            <div data-bind="html: caption"></div>
+            <!-- ko if: type()=='combo' -->
+            <select class="form-control" data-bind="options: answers, optionsText:'caption', value: selectedAnswer" style="display:block"></select>
+            <button class="btn btn-default" data-bind="click: $root.selectQuestion"><span data-bind="text: $root.selectedLanguage().confirm" /></button>
+            <!-- /ko -->
+            <!-- ko if: type()=='button' -->
+            <ul data-bind="foreach: answers">
+                <li>
+                    <button class="btn btn-default" data-bind="text: caption, click: $root.selectQuestion" style="width:300px;"></button>
+                </li>
+            </ul>
+            <!-- /ko -->
+            <!-- ko if: type()=='radio' -->
+            <div data-bind="foreach: answers">
+                <input type="radio" data-bind="attr: {value: caption}, checked: $parent.selectedAnswer" name="answer"><span data-bind="    text: caption"></span>
+                <br />
+            </div>
+            <button class="btn btn-default" data-bind="click: $root.selectQuestion, visible: selectedAnswer() != null"><span data-bind="text: $root.selectedLanguage().confirm" /></button>
+            <!-- /ko -->
+            <!-- ko if: type()=='checkbox' -->
+            <div data-bind="foreach: answers">
+                <input type="checkbox" data-bind="checked: isSelected"><span data-bind="text: caption"></span>
+            </div>
+            <button class="btn btn-default" data-bind="click: $root.selectQuestion"><span data-bind="text: $root.selectedLanguage().confirm" /></button>
+            <!-- /ko -->
+            <!-- ko if: type()=='textbox' -->
+            <div data-bind="foreach: answers">
+                <textarea data-bind="value: caption"></textarea>
+                <button class="btn btn-default" data-bind="click: $root.selectQuestion"><span data-bind="text: $root.selectedLanguage().confirm" /></button>
+            </div>
+
+            <!-- /ko -->
+
+        </div>
+
+        @*            <div data-bind="with: progress()[progress().length-1]" id="AnsweredQuestions" >
+                <div>
+                    За предишен въпрос
+                    <b data-bind="text: question"></b>
+                    избрахте
+                    <b data-bind="text: answer"></b>
+                </div>
+            </div>*@
+
+
+    </div>
+    <div class="rounded">
+        <table>
+            <tr>
+                <th class="form_label">
+                    @Html.EditorFor(model => model.ForSignal) @Html.LabelFor(model => model.ForSignal)
+                </th>
+                <th class="form_label">
+                    @Html.EditorFor(model => model.ForInfoRequest) @Html.LabelFor(model => model.ForInfoRequest)
+                </th>
+                <th class="form_label">
+                    @Html.EditorFor(model => model.ForPetition) @Html.LabelFor(model => model.ForPetition)
+                </th>
+                <th class="form_label">
+                    @Html.EditorFor(model => model.ForWithoutAddress) @Html.LabelFor(model => model.ForWithoutAddress)
+                </th>
+            </tr>
+        </table>
+    </div>
+
+
+
+    <div class="panel panel-info" id="Common">
+        <div class="panel-heading">
+            <div class="panel-title">Тип</div>
+        </div>
+        <div class="panel-body">
+
+            @Html.HiddenFor(model => model.ID)
+            <div class="form-horizontal">
+                <div class="form-group">
+                    <div class="col-md-2">
+                        @Html.LabelFor(model => model.Position)
+                    </div>
+                    <div class="col-md-10">
+                        @Html.EditorFor(model => model.Position, new { htmlattributes = new { @class = "form-control" } })
+                        @Html.ValidationMessageFor(model => model.Position)
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="col-md-2">
+                        @Html.LabelFor(model => model.Name)
+                    </div>
+                    <div class="col-md-10">
+                        @Html.EditorFor(model => model.Name, new { htmlattributes = new { @class = "form-control" } })
+                        @Html.LocalizationFor(model => model.Name, Model.ID)
+                        @Html.ValidationMessageFor(model => model.Name)
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="col-md-2">
+                        @Html.LabelFor(model => model.LocalizedName)
+                    </div>
+                    <div class="col-md-10">
+                        @Html.DisplayFor(model => model.LocalizedName)
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <div class="col-md-2">
+                        @Html.LabelFor(model => model.Code)
+                    </div>
+                    <div class="col-md-10">
+                        @Html.DropDownList("Code", null, new { @class = "form-control icons_select2" })
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <div class="col-md-2">
+                        @Html.LabelFor(model => model.Color)
+                    </div>
+                    <div class="col-md-10">
+                        @Html.EditorFor(model => model.Color, new { htmlattributes = new { @class = "form-control", type = "color", style = "width:300px;" } })
+                        @Html.ValidationMessageFor(model => model.Color)
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <div class="col-md-2">
+                        @Html.LabelFor(model => model.Effective)
+                    </div>
+                    <div class="col-md-10">
+                        @Html.EditorFor(model => model.Effective, new { htmlAttributes = new { @class = "form-control" } })
+                        @Html.ValidationMessageFor(model => model.Effective)
+                    </div>
+                </div>
+                <div>
+                    <div>
+                        @Html.HiddenFor(model => model.Data)
+                        @Html.ValidationMessageFor(model => model.Data)
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="col-md-2">
+                        @Html.LabelFor(model => model.CreatedBy)
+                    </div>
+                    <div class="col-md-10">
+                        @Html.HiddenFor(model => model.CreatedBy)
+                        @Html.DisplayFor(model => model.CreatedBy)
+                        @Html.ValidationMessageFor(model => model.CreatedBy)
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="col-md-2">
+                        @Html.LabelFor(model => model.CreationDate)
+                    </div>
+                    <div class="col-md-10">
+                        @Html.HiddenFor(model => model.CreationDate)
+                        @Html.DisplayFor(model => model.CreationDate)
+                        @Html.ValidationMessageFor(model => model.CreationDate)
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="col-md-2">
+                        @Html.LabelForRequired(model => model.CategoryId)
+                    </div>
+                    <div class="col-md-10">
+                        @Html.DropDownList("CategoryId", String.Empty)
+                        @Html.ValidationMessageFor(model => model.CategoryId)
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="col-md-2">
+                        @Html.LabelFor(model => model.ResponsibleEntity)
+                    </div>
+                    <div class="col-md-10">
+                        @Html.EditorFor(model => model.ResponsibleEntity, new { htmlattributes = new { @class = "form-control" } })
+                        @Html.ValidationMessageFor(model => model.ResponsibleEntity)
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="col-md-2">
+                        @Html.LabelFor(model => model.ContactInformation)
+                    </div>
+                    <div class="col-md-10">
+                        @Html.EditorFor(model => model.ContactInformation, new { htmlattributes = new { @class = "form-control" } })
+                        @Html.ValidationMessageFor(model => model.ContactInformation)
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="col-md-2">
+                        @Html.LabelFor(model => model.Mark)
+                    </div>
+                    <div class="col-md-10">
+                        @Html.TextBoxFor(model => model.Mark, new { @data_bind = "value: Mark", @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.Mark)
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="col-md-2">
+                        @Html.LabelFor(model => model.Modifiers)
+                    </div>
+                    <div class="col-md-10">
+                        @Html.EditorFor(model => model.Modifiers, new { htmlattributes = new { @class = "form-control" } })
+                        @Html.ValidationMessageFor(model => model.Modifiers)
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="col-md-2">
+                        @Html.LabelForRequired(model => model.FrequencyId)
+                    </div>
+                    <div class="col-md-10">
+                        @Html.DropDownList("FrequencyId")
+                        @Html.ValidationMessageFor(model => model.FrequencyId)
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="col-md-2">
+                        @Html.LabelForRequired(model => model.CriticalId)
+                    </div>
+                    <div class="col-md-10">
+                        @Html.DropDownList("CriticalId")
+                        @Html.ValidationMessageFor(model => model.CriticalId)
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="col-md-2">
+                        @Html.LabelForRequired(model => model.ReliabilityId)
+                    </div>
+                    <div class="col-md-10">
+                        @Html.DropDownList("ReliabilityId")
+                        @Html.ValidationMessageFor(model => model.ReliabilityId)
+                    </div>
+                </div>
+            </div>
+            <p><input type="submit" class="btn btn-primary" value="@Resources.General.Save" /></p>
+        </div>
+    </div>
+
+    <div class="panel panel-info" id="Signal">
+        <div class="panel-heading">
+            <div class="panel-title">Анкета</div>
+        </div>
+        <div class="panel panel-body">
+            <div>
+                <table style="width:100%">
+                    <tr>
+                        <td style="width:300px; vertical-align:top;">
+                            <table>
+                                <tr>
+                                    <td>
+                                        <select multiple="multiple" style="height:300px; width:300px;" data-bind="options:totalQuestions, value: selectedItem, optionsText: 'strippedCaption'" class="form-control"> </select>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <div class="btn-group" role="group" aria-label="...">
+                                            <a href="#" class="btn btn-default" data-bind="click: addQuestion"><i class="fa fa-plus-circle" title="Добави"></i></a>
+                                            <a href="#" class="btn btn-default" data-bind="click: removeSelectedQuestion"><i class="fa fa-minus-circle text-danger" title="Премахни"></i></a>
+                                            <a href="#" class="btn btn-default" data-bind="click: upSelectedQuestion"><i class="fa fa-chevron-up" title="Нагоре"></i></a>
+                                            <a href="#" class="btn btn-default" data-bind="click: downSelectedQuestion"><i class="fa fa-chevron-down" title="Надолу"></i></a>
+                                            @*<a href="#" data-bind="click: showScript"><img src="@Url.Content("~/images/save.png")" alt="Запази" title="Запази"/></a>*@
+                                            <a href="#" class="btn btn-default" data-bind="click: previewScript.bind($data, 'bg')"><i class="fa fa-eye" title="Демонстрация (Български)"></i>БГ</a>
+                                            <a href="#" class="btn btn-default" data-bind="click: previewScript.bind($data, 'en')"><i class="fa fa-eye" title="Демонстрация (Английски)"></i>ЕН</a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                        <td style="vertical-align: top;  background:#EEEEEE">
+                            <table style="width:100%; height: 400px;">
+                                <!-- ko if: selectedItem() == undefined -->
+                                <tbody>
+                                    <tr>
+                                        <td style="text-align:center">Изберете въпрос вляво, за да видите съдържанието</td>
+                                    </tr>
+                                </tbody>
+                                <!-- /ko -->
+                                <tbody data-bind="with: selectedItem">
+                                    <tr>
+                                        <td style="vertical-align: top;border:1px solid;">
+                                            <h2>Въпрос  <a href="#" class="btn btn-default" data-bind="click: $root.removeQuestion, enable: $root.totalQuestions().length > 0, visible: !isFinal()"><i class="fa fa-minus-circle text-danger"></i></a></h2>
+                                            <h3>Български</h3>
+                                            <textarea data-bind="tinymce: captionbg" style="width:100%"></textarea>
+                                            <textarea data-bind="value: captionbg" style="width:100%"></textarea>
+                                            <h3>English</h3>
+                                            <textarea data-bind="tinymce: captionen" style="width:100%"></textarea>
+                                            <textarea data-bind="value: captionen" style="width:100%"></textarea>
+                                            <input type="hidden" data-bind="value: guid" />
+                                            <div data-bind="ifnot: isFinal">
+                                                <select data-bind="options: $root.availableTypes, value: type, optionsText: 'Name', optionsValue:'type', optionsCaption: '--Изберете--'" class="form-control"></select>
+                                            </div>
+                                        </td>
+
+                                        <td rowspan="2" style="width:300px;vertical-align: top;padding-left: 10px; border:1px solid;">
+                                            <div data-bind="ifnot: isFinal">
+                                                <div data-bind="html: caption"></div>
+                                                <!-- ko if: type()=='combo' -->
+                                                <select data-bind="foreach: answers">
+                                                    <option data-bind="text: caption"></option>
+                                                </select>
+                                                <!-- /ko -->
+                                                <!-- ko if: type()=='button' -->
+                                                <ul data-bind="foreach: answers">
+                                                    <li>
+                                                        <button class="btn btn-default" data-bind="text: caption" style="width:300px"></button>
+                                                    </li>
+                                                </ul>
+                                                <!-- /ko -->
+                                                <!-- ko if: type()=='radio' -->
+                                                <div data-bind="foreach: answers">
+                                                    <input type="radio" data-bind="attr: {value: caption}" name="answer"><span data-bind="    text: caption"></span>
+                                                    <br />
+                                                </div>
+                                                <!-- /ko -->
+                                                <!-- ko if: type()=='checkbox' -->
+                                                <div data-bind="foreach: answers">
+                                                    <input type="checkbox" data-bind="checked: isSelected"><span data-bind="    text: caption"></span>
+                                                </div>
+                                                <button class="btn btn-default"><span data-bind="text: $root.selectedLanguage().confirm" /></button>
+                                                <!-- /ko -->
+                                                <!-- ko if: type()=='textbox' -->
+                                                <div data-bind="foreach: answers">
+                                                    <input type="text" data-bind="value: caption" />
+                                                    <button class="btn btn-default"><span data-bind="text: $root.selectedLanguage().confirm" /></button>
+                                                </div>
+
+                                                <!-- /ko -->
+
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td style="border: 1px solid; vertical-align:top;">
+                                            <div data-bind="ifnot: isFinal">
+                                                <h3>Отговори</h3>
+                                                <table class="table" style="margin-left: 20px;">
+                                                    <tbody data-bind="foreach: answers">
+                                                        <tr>
+                                                            <td>
+                                                                <div>
+                                                                    <h4 class="badge"><span data-bind="text:($index()+1)"></span></h4>
+                                                                    <div class="btn-group" role="group" aria-label="...">
+                                                                        <a href="#" class="btn btn-default" data-bind="click: $parent.removeAnswer"><i class="fa fa-minus-circle text-danger" title="Премахни"></i></a>
+                                                                        <a href="#" class="btn btn-default" data-bind="click: $parent.upAnswer"><i class="fa fa-chevron-up" title="Нагоре"></i></a>
+                                                                        <a href="#" class="btn btn-default" data-bind="click: $parent.downAnswer"><i class="fa fa-chevron-down" title="Надолу"></i></a>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="form-group">
+                                                                    <div class="col-md-2 control-label">Български:</div>
+                                                                    <div class="col-md-10">
+                                                                        <input data-bind="value: captionbg" type="text" class="form-control" />
+                                                                    </div>
+                                                                </div>
+                                                                <div class="form-group">
+                                                                    <div class="col-md-2 control-label">English:</div>
+                                                                    <div class="col-md-10">
+                                                                        <input data-bind="value: captionen" type="text" class="form-control" />
+                                                                    </div>
+                                                                </div>
+                                                                <div class="form-group clearfix">
+                                                                    <div class="col-md-2 control-label">Следващ въпрос</div>
+                                                                    <div class="col-md-10">
+                                                                        <select data-bind="options:$root.totalQuestions, value: nextQuestion, optionsText: function(item){return strip(item.caption()).substring(0,50);}, optionsValue: 'guid', optionsCaption: '--Изберете--', visible: $parent.answers()[0].caption == caption || $parent.type()!='checkbox' " class="form-control"></select>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="form-group">
+                                                                    <div class="col-md-2 control-label">Идентификатор: </div>
+                                                                    <div class="col-md-10">
+                                                                        <input type="text" data-bind="value: identifier, uniqueName:true" style="width:100px" class="lowerLatinCheck form-control" />
+                                                                    </div>
+                                                                </div>
+                                                                <div class="form-group">
+                                                                    <div class="col-md-2 control-label">Модификатор:</div>
+                                                                    <div class="col-md-10">
+                                                                        <select data-bind="options: $root.modifierTypes, value: modifier, optionsText: 'Name', optionsValue:'type', optionsCaption: '--Няма--'" class="form-control"></select>
+                                                                    </div>
+                                                                </div>
+                                                            </td>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+
+                                                <button data-bind="click: addAnswer" class="btn btn-default">Добави нов отговор</button>
+                                                <div data-bind="if: type()== 'checkbox'">
+                                                    <h5 style="font-style:italic">Преходът от този въпрос е безусловен (без значение от комбинацията от отговори)</h5>
+                                                </div>
+                                            </div>
+                                        </td>
+
+                                    </tr>
+                                </tbody>
+                            </table>
+
+                        </td>
+                    </tr>
+                </table>
+
+            </div>
+
+            <table style="width:100%;">
+                <tr>
+                    <td class="form_label" style="width:300px;">
+                        @Html.LabelFor(model => model.ResolveMeanDuration)
+                    </td>
+                    <td>
+                        @Html.TextBoxFor(model => model.ResolveMeanDuration, new { @readonly = "readonly", @style = "display:inline; width:50px;" }) дни
+                        <div id="slider" />
+                        @Html.ValidationMessageFor(model => model.ResolveMeanDuration)
+                    </td>
+                </tr>
+
+            </table>
+        </div>
+    </div>
+
+    <div class="panel panel-info" id="InfoRequest">
+        <div class="panel-heading">
+            <div class="panel-title">Въпрос</div>
+        </div>
+        <div class="panel-body">
+
+            <div class="form-horizontal">
+                <div class="form-group">
+                    <div class="col-md-2">
+                        @Html.LabelFor(model => model.AdditionalInformation)
+                    </div>
+                    <div class="col-md-10">
+                        @Html.EditorFor(model => model.AdditionalInformation)
+                        @Html.ValidationMessageFor(model => model.AdditionalInformation)
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="col-md-2">
+                        @Html.LabelFor(model => model.Url)
+                    </div>
+                    <div class="col-md-10">
+                        @Html.EditorFor(model => model.Url, new { htmlattributes = new { @class = "form-control" } })
+                        @Html.ValidationMessageFor(model => model.Url)
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+}
+
+<script>
+    function iformat(icon) {
+        var originalOption = icon.element;
+        return $('<span><i class="fa ' + icon.text + '"></i> ' + icon.text + '</span>');
+    }
+
+    $(function () {
+        $(".list").button({ text: true, icons: { primary: "ui-icon-home" } });
+        $(".localization").button({ text: false, icons: { primary: "ui-icon-flag" } });
+
+        if ($("#ForSignal").is(":checked") || $("#ForPetition").is(":checked") || $("#ForWithoutAddress").is(":checked"))
+            $("#Signal").show();
+        else
+            $("#Signal").hide();
+
+        $("#InfoRequest").toggle($("#ForInfoRequest").is(":checked"));
+
+        $("#ForSignal").click(function () {
+            if ($("#ForSignal").is(":checked") || $("#ForPetition").is(":checked") || $("#ForWithoutAddress").is(":checked"))
+                $("#Signal").show();
+            else
+                $("#Signal").hide();
+        });
+
+        $("#ForPetition").click(function () {
+            if ($("#ForSignal").is(":checked") || $("#ForPetition").is(":checked") || $("#ForWithoutAddress").is(":checked"))
+                $("#Signal").show();
+            else
+                $("#Signal").hide();
+        });
+
+        $("#ForWithoutAddress").click(function () {
+            if ($("#ForSignal").is(":checked") || $("#ForPetition").is(":checked") || $("#ForWithoutAddress").is(":checked"))
+                $("#Signal").show();
+            else
+                $("#Signal").hide();
+        });
+
+        $("#ForInfoRequest").click(function () {
+            $("#InfoRequest").toggle($("#ForInfoRequest").is(":checked"));
+        });
+
+        $('.icons_select2').select2({
+            width: "100%",
+            templateSelection: iformat,
+            templateResult: iformat,
+            allowHtml: true
+        });
+    });
+
+</script>
+
+@section Scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+}

@@ -1,0 +1,144 @@
+﻿@model Kontrax.InfoCenter.Portal.Models.InstallModel
+
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+
+<html>
+<head>
+    <meta name="viewport" content="width=device-width" />
+    <title>Инсталация</title>
+        @Styles.Render("~/Content/css")
+        @Styles.Render("~/Content/themes/smoothness/css")
+
+    <style>
+        body {
+            width:70%;
+            margin:0 auto;
+        }
+    </style>
+</head>
+<body>
+        @Scripts.Render("~/bundles/jquery")
+        @Scripts.Render("~/bundles/jqueryui")
+        @Scripts.Render("~/bundles/jqueryval")
+        @Scripts.Render("~/bundles/knockout")
+
+    <script>
+        function InstallationViewModel() {
+            var self = this;
+
+            self.Server = ko.observable("localhost");
+            self.UserName = ko.observable("");
+            self.Password = ko.observable("");
+            self.DBName = ko.observable("");
+
+            self.DefaultConnection = ko.computed(function () {
+                return '<add name="DefaultConnection" connectionString="Data Source='+self.Server()+';User ID='+self.UserName()+';Password='+self.Password()+';Initial Catalog='+self.DBName() +';" providerName="System.Data.SqlClient"/>';
+            });
+            self.InfoCenterEntities = ko.computed(function () {
+                return '<add name="InfoCenterEntities" connectionString="metadata=res://*/InfoCenterModel.csdl|res://*/InfoCenterModel.ssdl|res://*/InfoCenterModel.msl;provider=System.Data.SqlClient;provider connection string=&quot;Data Source='+self.Server()+';User ID='+self.UserName()+';Password='+self.Password()+';Initial Catalog='+self.DBName() +';MultipleActiveResultSets=True;App=EntityFramework&quot; providerName="System.Data.EntityClient"/>';
+            });
+            self.elmah = ko.computed(function () {
+                return '<add name="elmah-sqlserver" connectionString="Data Source=' + self.Server() + ';User ID=' + self.UserName() + ';Password=' + self.Password() + ';Initial Catalog=' + self.DBName() + ';" providerName="System.Data.SqlClient"/>';
+            });
+
+            self.connectionStrings = ko.computed(function(){
+                return "<connectionStrings>" + "\n"
+                    + "\t" + self.DefaultConnection() + "\n"
+                    + "\t" + self.InfoCenterEntities() + "\n"
+                    + "\t" + self.elmah() + "\n" +
+                    "</connectionStrings>";
+            });
+        }
+
+        var vm = new InstallationViewModel();
+
+        $(function () {
+            ko.applyBindings(vm);
+
+            $("input[type=submit]").button();
+        });
+    </script>
+
+    <h1>
+        Контракс Контактен Център.
+    </h1>
+    <h2>Инсталационен съветник</h2>
+
+    <div >
+        <img src="@Url.Content("~/images/orderedList1.png")" /> Настройки на достъп до базата данни
+
+    <div>
+        <table>
+            <tr>
+                <th>Сървър</th>
+                <td><input type="text" data-bind="value: Server" /></td>
+            </tr>
+            <tr>
+                <th>База данни</th>
+                <td><input type="text" data-bind="value: DBName" /></td>
+            </tr>
+            <tr>
+                <th>Потребителско име</th>
+                <td><input type="text" data-bind="value: UserName" /></td>
+            </tr>
+            <tr>
+                <th>Парола</th>
+                <td><input type="text" data-bind="value: Password" /></td>
+            </tr>
+        </table>
+    </div>
+
+
+    <div>
+        <h3>Подменете секцията &lt;connectionStrings&gt; в web.config с дадената по-долу:</h3>
+       <textarea data-bind="text:connectionStrings" style="width:100%; height:200px;white-space:pre-wrap;"></textarea>
+    </div>
+
+</div>
+
+    @using (Html.BeginForm()) {
+        @Html.ValidationSummary(true)
+        
+        <text><img src="@Url.Content("~/images/orderedList2.png")" /> Системни настройки</text>
+        <fieldset  class="ui-widget ui-widget-content">
+            <legend>Инсталациона информация</legend>
+    
+            <div class="editor-label">
+                @Html.LabelFor(model => model.AdministratorName)
+            </div>
+            <div class="editor-field">
+                @Html.EditorFor(model => model.AdministratorName)
+                @Html.ValidationMessageFor(model => model.AdministratorName)
+            </div>
+    
+            <div class="editor-label">
+                @Html.LabelFor(model => model.Password)
+            </div>
+            <div class="editor-field">
+                @Html.EditorFor(model => model.Password)
+                @Html.ValidationMessageFor(model => model.Password)
+            </div>
+    
+            <div class="editor-label">
+                @Html.LabelFor(model => model.ConfirmPassword)
+            </div>
+            <div class="editor-field">
+                @Html.EditorFor(model => model.ConfirmPassword)
+                @Html.ValidationMessageFor(model => model.ConfirmPassword)
+            </div>
+    
+
+        </fieldset>
+        
+            <p>
+                <input type="submit" value="Започни инсталация" />
+            </p>        
+    }
+   
+
+</body>
+</html>

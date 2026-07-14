@@ -1,0 +1,63 @@
+﻿<div>
+    <script type="text/javascript">
+        function receiveLastSignalsMessage(event) {
+            if (window.location.href.indexOf(event.origin) === 0 && event.source === window) {
+                var link = '@Url.Action("LastSignalsJson", "Report", new { Category = -1 })';
+
+                link = link.replace("-1", encodeURIComponent(event.data));
+                $("#statushistory").jqGrid().setGridParam({ page: 1, url: link }).trigger("reloadGrid");
+            }
+        }
+
+        $(function () {
+            $("#statushistory").jqGrid({
+                url: '@Url.Action("LastSignalsJson", "Report")',
+                datatype: 'json',
+                mtype: 'POST',
+                jsonReader: { repeatitems: false, id: "ID" },
+                colModel: [{ name: 'timeStamp', label: '@ModelRes.LastSignalDisplayModel.timeStamp', formatter: 'date', formatoptions: { srcformat: 'U', newformat: 'd.m.Y H:i' }, sortable: false, sorttype: 'date', width: 35 },
+                    {
+                        name: 'type',
+                        label: '@ModelRes.LastSignalDisplayModel.type',
+                        formatter: function (cellvalue, options, rowObject) {
+                            return "<strong>" + rowObject.CATEGORY + "</strong> " + rowObject.SCRIPT;
+                        },
+                        sortable: false,
+                        width: 80,
+                        classes: "hidden-xs", labelClasses: "hidden-xs"
+                    },
+                    { name: 'description', label: '@ModelRes.LastSignalDisplayModel.description', formatter: 'showlink', formatoptions: { baseLinkUrl: '@Url.Action("Details", "Signal")', showAction: '' }, sortable: false, width: 80 },
+                    { name: 'address', label: '@ModelRes.LastSignalDisplayModel.address', sortable: false, width: 80 },
+                    { name: 'status', label: '@ModelRes.LastSignalDisplayModel.status', sortable: false, width: 40 }],
+                pager: "#gridpagerHistory",
+                height: '445',
+                rowNum: 5,
+                altRows: true,
+                altclass: 'ui-priority-secondary',
+                viewrecords: true,
+                srinkToFit: true,
+                autowidth: true,
+                guiStyle: "bootstrap",
+                iconSet: "fontAwesome",
+                caption: "@ViewRes.Report.LastSignals.Title",
+                hidegrid: false
+            });
+            $("#statushistory").jqGrid('navGrid', '#gridpagerHistory', { edit: false, add: false, del: false, search: false, view: false });
+        });
+
+        setInterval(function () { $("#statushistory").jqGrid().trigger("reloadGrid") }, 300000);
+
+        if (!window.addEventListener) {
+            window.attachEvent("message", receiveLastSignalsMessage);
+        }
+        else {
+            window.addEventListener("message", receiveLastSignalsMessage, false);
+        }
+
+    </script>
+
+    <table id="statushistory" style="width:100%"></table>
+    <div id="gridpagerHistory"></div>
+
+</div>
+

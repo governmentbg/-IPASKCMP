@@ -1,0 +1,105 @@
+﻿@{
+    Layout = null;
+}
+
+@Scripts.Render("~/bundles/jqplot")
+
+<link href="@Url.Content("~/Content/jqplot/jquery.jqplot.css")" rel="stylesheet" type="text/css" />
+
+<script>
+    function tooltipContentEditor(str, seriesIndex, pointIndex, plot) {
+        return '<div style=" max-width: 150px; white-space: normal">' + plot.data[seriesIndex][pointIndex][0] + '</div>';
+    }
+
+    $(function () {
+
+        var pts = '@Html.Raw(ViewBag.SignalData)';
+        var points = eval(pts);
+        var data = [];
+
+        var seria = [];
+        var categoryIds = [];
+        $.each(points, function (index, point) {
+            var arr = [];
+            arr.push(point.NAME, point.COUNT);
+            seria.push(arr);
+            categoryIds.push(point.ID);
+        });
+        data.push(seria);
+
+        if (seria.length > 0) {
+
+            var plot = $.jqplot('chart', [seria], {
+                // Only animate if we're not using excanvas (not in IE 7 or IE 8)..
+                animate: !$.jqplot.use_excanvas,
+                series: [{
+                    renderer: $.jqplot.BarRenderer,
+                    rendererOptions: {
+                        barPadding: 3,
+                        barMargin: 3
+                    },
+                    pointLabels: { show: true, location: 'n', edgeTolerance: -15 }
+                }],
+                axesDefaults: {
+                    tickRenderer: $.jqplot.CanvasAxisTickRenderer,
+                    tickOptions: {
+                        angle: -90,
+                        fontSize: '10pt'
+                    }
+                },
+                highlighter:{
+                    show: true,
+                    tooltipContentEditor: tooltipContentEditor
+                },
+                axes: {
+                    xaxis: {
+                        renderer: $.jqplot.CategoryAxisRenderer,
+                        tickOptions:{
+                            formatString: '%s',
+                            formatter: function (format, value) {
+                                if (typeof value == 'string' || value instanceof String) {
+                                    return $.jqplot.sprintf("%s", value.substring(0, 15));
+                                }
+                                else {
+                                    return $.jqplot.sprintf(format, value);
+                                }
+                            }
+                        }
+                    },
+                    yaxis: {
+                        //showTicks: false,
+                        tickOptions: {
+                            formatString: '%d',
+                            formatter: function (format, value) {
+                                if (value > 10 || value % 1 === 0) {
+                                    return $.jqplot.sprintf(format, value);
+                                }
+                                else {
+                                    return "";
+                                }
+                            }
+                        }
+
+                    }
+                }
+            });
+
+            $('#chart').bind('jqplotDataClick',
+                function (ev, seriesIndex, pointIndex, data) {
+                    window.postMessage(categoryIds[pointIndex].toString(), "*");
+                }
+            );
+        }
+
+    });
+</script>
+
+<div class="panel panel-info" id="category_stats" style="height:500px">
+    <div class="panel-heading">
+        <div class="panel-title">@ViewRes.Report.CategoryStats.Title</div>
+    </div>
+    <div class="panel-body text-right">
+        <div id="chart" style="height:415px">
+        </div>
+    </div>
+</div>

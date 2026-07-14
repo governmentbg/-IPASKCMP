@@ -1,0 +1,270 @@
+﻿@model Kontrax.InfoCenter.Models.VaccinationViewModel
+
+@{
+    ViewBag.Title = "Заявление за ваксинация";
+}
+
+<style>
+    .text-box.single-line,
+    .text-box.single-line.password {
+        width: 100%;
+    }
+
+    .number-width {
+        width: 100px !important;
+    }
+
+    .text-width {
+        width: 300px !important;
+    }
+</style>
+
+<link rel="stylesheet" type="text/css" href="~/Scripts/timepicker/jquery.timepicker.min.css">
+@functions{
+    string GetStatusName(int status)
+    {
+        switch (status)
+        {
+            case 1: return "Нов";
+            case 2: return "В процес на обработка";
+            default: return "";
+        }
+    }
+}
+
+
+@section featured {
+    <section class="featured" style="background-image:url(@Url.Content("~/images/vaccines.jpg"))">
+        <div class="content-wrapper">
+            <p class="status_indicator statusInfo hidden-xs" id="statusIndicator">@GetStatusName(Model.Status)</p>
+            <p class="visible-xs statusInfo" id="statusIndicator">
+                @GetStatusName(Model.Status)
+            </p>
+            <div class="text-right">
+                ДО
+                <br />
+                КМЕТА НА СТОЛИЧНА ОБЩИНА
+            </div>
+            <hgroup class="title text-center">
+                <h1 class="text-center">Заявление №@Model.Id</h1>
+                <div>
+                    <h2 class="text-center">Подадено на @Model.CreatedDate.ToString("dd.MM.yyyy HH:mm:ss")</h2>
+                </div>
+                @if (Model.PetitionId.HasValue)
+                {
+                    <div>
+                        <h3 class="text-center">Писмо №@Model.PetitionId @Model.Petition</h3>
+                    </div>
+                }
+            </hgroup>
+        </div>
+    </section>
+}
+
+
+
+<div style="width:100%">
+    <hr />
+    @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+    <div class="form-group">
+        <div>
+            @Html.LabelForRequired(model => model.FullName)
+        </div>
+        <div>
+            @Html.EditorFor(model => model.FullName, new { htmlAttributes = new { @class = "form-control", disabled = "" } })
+        </div>
+    </div>
+
+    <div class="form-group">
+        <div>
+            В качеството ми на:
+        </div>
+        <div>
+            <select name="RepresentativeType" class="form-control" disabled>
+                <option value="1">Управител</option>
+                <option value="2">Упълномощен представител</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="form-group">
+        <div>
+            @Html.LabelForRequired(model => model.CompanyName)
+        </div>
+        <div>
+            @Html.EditorFor(model => model.CompanyName, new { htmlAttributes = new { @class = "form-control", disabled = "" } })
+            <p class="help-block text-center">/наименование на дружеството/предприятието/организация/</p>
+        </div>
+    </div>
+
+    <div class="form-group">
+        <div>
+            @Html.LabelForRequired(model => model.EIK)
+        </div>
+        <div>
+            @Html.EditorFor(model => model.EIK, new { htmlAttributes = new { @class = "form-control text-width", disabled = "" } })
+        </div>
+    </div>
+
+    <div class="form-group">
+        <div>
+            @Html.LabelForRequired(model => model.ContactName)
+        </div>
+        <div>
+            @Html.EditorFor(model => model.ContactName, new { htmlAttributes = new { @class = "form-control", disabled = "" } })
+        </div>
+    </div>
+
+    <div class="form-group">
+        <div>
+            @Html.LabelForRequired(model => model.Phone)
+        </div>
+        <div>
+            @Html.EditorFor(model => model.Phone, new { htmlAttributes = new { @class = "form-control text-width", disabled = "" } })
+        </div>
+    </div>
+
+    <div class="form-group">
+        <div>
+            @Html.LabelForRequired(model => model.Email)
+        </div>
+        <div>
+            @Html.EditorFor(model => model.Email, new { htmlAttributes = new { @class = "form-control text-width", disabled = "" } })
+        </div>
+    </div>
+
+    <div>
+        УВАЖАЕМА Г-ЖО КМЕТ,
+        <br />
+        С настоящото заявявам Мобилен екип за извършване на ваксинация на място в представляваното от мен дружество/предприятие/организация.
+    </div>
+
+    <div class="form-group">
+        <div>
+            Общ брой на желаещите ваксина:
+        </div>
+        <div>
+            @Html.EditorFor(model => model.Employees, new { htmlAttributes = new { @class = "form-control number-width", disabled = "" } })
+        </div>
+    </div>
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Вид ваксина</th>
+                <th>Comirnaty/Pfizer vaccine</th>
+                <th>Vaxzevria1 (previously Covid-19 Vaccine AstraZeneca)</th>
+                <th>Covid-19 Vaccine Janssen</th>
+                <th>Covid-19 Vaccine Moderna</th>
+            </tr>
+            <tr>
+                <th></th>
+                <th><img class="img-responsive center-block" src="~/Images/pfizer.png" /></th>
+                <th><img class="img-responsive center-block" src="~/Images/AstraZeneca.png" /></th>
+                <th><img class="img-responsive center-block" src="~/Images/Jannsen.png" /></th>
+                <th><img class="img-responsive center-block" src="~/Images/moderna.png" /></th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>брой ваксини от вид</td>
+                <td class="text-center">
+                    @Html.EditorFor(model => model.Comirnaty, new { htmlAttributes = new { @class = "form-control number-width center-block", disabled = "" } })
+                </td>
+                <td class="text-center">
+                    @Html.EditorFor(model => model.Vaxzevrial, new { htmlAttributes = new { @class = "form-control number-width center-block", disabled = "" } })
+                </td>
+                <td class="text-center">
+                    @Html.EditorFor(model => model.Jansen, new { htmlAttributes = new { @class = "form-control number-width center-block", disabled = "" } })
+                </td>
+                <td class="text-center">
+                    @Html.EditorFor(model => model.Moderna, new { htmlAttributes = new { @class = "form-control number-width center-block", disabled = "" } })
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="form-group">
+        <div>
+            Разполагате ли с подходящо помещение за извършване на ваксинационната кампания?
+        </div>
+        <div>
+            @Html.DisplayFor(model => model.HasAppropriatePremises)
+        </div>
+    </div>
+
+    <div class="form-group">
+        <div>
+            @Html.LabelForRequired(model => model.PremisesAddress)
+        </div>
+        <div>
+            @Html.EditorFor(model => model.PremisesAddress, new { htmlAttributes = new { @class = "form-control", disabled = "" } })
+        </div>
+    </div>
+
+    <div class="form-group">
+        <div>
+            Разполагате ли с компютър в близост до помещението, което предлагате за извършване на ваксинацията?
+        </div>
+        <div>
+            @Html.DisplayFor(model => model.HasComputer)
+        </div>
+    </div>
+
+    <div class="form-group">
+        <div>
+            Разполагате ли с принтер в близост до помещението, което предлагате за извършване на ваксинацията?
+        </div>
+        <div>
+            @Html.DisplayFor(model => model.HasPrinter)
+        </div>
+    </div>
+
+    <div class="form-group">
+        <div>
+            Разполагате ли с хладилник в близост до помещението, което предлагате за извършване на ваксинацията?
+        </div>
+        <div>
+            @Html.DisplayFor(model => model.HasFridge)
+        </div>
+    </div>
+
+    <div class="form-group">
+        <div>
+            @Html.LabelForRequired(model => model.StartDate)
+        </div>
+        <div>
+            @Model.StartDate.ToString("dd.MM.yyyy HH:mm")
+        </div>
+    </div>
+
+    <div class="form-group">
+        <div>
+            @Html.LabelForRequired(model => model.AdditionalInformation)
+        </div>
+        <div>
+            @Html.Raw(Model.AdditionalInformation)
+        </div>
+    </div>
+    @if (Model.Status == 1 && User.IsElevated())
+    {
+    using (Html.BeginForm("Send", "Vaccination"))
+    {
+        @Html.AntiForgeryToken()
+        @Html.HiddenFor(model => model.Id)
+        <div class="form-group">
+            <div class="text-center">
+                <input type="submit" value="Създай писмо" class="btn btn-lg btn-primary" />
+            </div>
+        </div>
+    }
+    }
+</div>
+
+
+
+@section Scripts {
+
+    @Scripts.Render("~/bundles/jqueryval")
+
+}

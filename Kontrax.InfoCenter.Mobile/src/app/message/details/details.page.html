@@ -1,0 +1,33 @@
+﻿<ion-header>
+    <ion-toolbar color="primary">
+        <ion-buttons slot="start">
+            <ion-back-button defaultHref="home"></ion-back-button>
+        </ion-buttons>
+        <ion-title *ngIf="message"></ion-title>
+    </ion-toolbar>
+</ion-header>
+
+<ion-content *ngIf="message" class="ion-padding">
+    <h4 class="ion-text-center">
+        {{ message.validFrom | date : 'dd.MM.yyyy'}}
+    </h4>
+    <div class="ion-text-center">
+        <ion-chip disabled outline [color]="severity">
+            <ion-icon [name]="icon"></ion-icon>
+            <ion-label>{{ severityInfo }}</ion-label>
+        </ion-chip>
+        <ion-chip disabled *ngIf="message.district" outline>
+            <ion-icon name="locate-outline"></ion-icon>
+            <ion-label>{{ message.district }}</ion-label>
+        </ion-chip>
+    </div>
+
+    <ion-text class="ion-text-center" color="primary">
+        <h1>{{ message.title }}</h1>
+    </ion-text>
+    <ion-text class="ion-text-center" color="primary">
+        <h3 color="secondary">{{ message.subtitle }}</h3>
+    </ion-text>
+
+    <div [innerHTML]="message.contents"></div>
+</ion-content>

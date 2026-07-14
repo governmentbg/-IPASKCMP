@@ -1,0 +1,251 @@
+﻿@*@model IEnumerable<Kontrax.InfoCenter.DAL.DISTRICT>*@
+
+@{
+    ViewBag.Title = ViewRes.District.Index.Title;
+}
+
+@section featured {
+    <section class="featured">
+        <div class="content-wrapper">
+            <hgroup class="title">
+                <h1>@ViewBag.Title</h1>
+            </hgroup>
+        </div>
+    </section>
+}
+
+<script type="text/javascript" src="@Url.Content("~/Scripts/knockout-3.4.2.js")"></script>
+
+<style type="text/css">
+    #Wrapper {
+        width: 90%;
+    }
+        #map-canvas { height: 500px }
+    </style>
+
+    <script type="text/javascript"
+      src="@Kontrax.InfoCenter.Portal.SystemSettings.GoogleMapsURL">
+    </script>
+
+<script type="text/javascript">
+    var map;
+    var allDistricts = [];
+    var gallDistricts = [];
+
+    function ViewModel() {
+        var self = this;
+
+        self.clear = function () {
+            $.each(gallDistricts, function (index, district) {
+                district.setMap(null);
+            });
+            allDistricts = [];
+            gallDistricts = [];
+        }
+
+        self.ShowAll = function () {
+            self.clear();
+            $.getJSON('@Url.Action("GetAllPoints")', {code : 'ALL'}, function (districts) {
+
+                $.each(districts, function (index, singleDistrict) {
+                    var district = new District();
+                    district.Name = singleDistrict.Name;
+
+                    $.each(singleDistrict.Points, function (index, point) {
+
+                        district.Points.push(new google.maps.LatLng(point.Lat, point.Lng));
+                    });
+
+                    allDistricts.push(district);
+                    DrawPolyLine(district);
+
+                });
+
+            });
+        }
+
+        self.ShowDistricts = function () {
+            self.clear();
+            $.getJSON('@Url.Action("GetAllPoints")', {code: 'DISTRICT'}, function (districts) {
+
+                $.each(districts, function (index, singleDistrict) {
+                    var district = new District();
+                    district.Name = singleDistrict.Name;
+
+                    $.each(singleDistrict.Points, function (index, point) {
+
+                        district.Points.push(new google.maps.LatLng(point.Lat, point.Lng));
+                    });
+
+                    allDistricts.push(district);
+                    DrawPolyLine(district);
+
+                });
+
+            });
+        }
+
+        self.ShowTowns = function () {
+            self.clear();
+            $.getJSON('@Url.Action("GetAllPoints")', { code: 'TOWN' }, function (districts) {
+
+                $.each(districts, function (index, singleDistrict) {
+                    var district = new District();
+                    district.Name = singleDistrict.Name;
+
+                    $.each(singleDistrict.Points, function (index, point) {
+
+                        district.Points.push(new google.maps.LatLng(point.Lat, point.Lng));
+                    });
+
+                    allDistricts.push(district);
+                    DrawPolyLine(district);
+                });
+            });
+        }
+    }
+
+    var vm = new ViewModel();
+
+     function District() {
+        this.Name = "";
+        this.Points = [];
+    }
+
+    function get_random_color() {
+        var letters = '0123456789ABCDEF'.split('');
+        var color = '#';
+        for (var i = 0; i < 6; i++) {
+            color += letters[Math.round(Math.random() * 15)];
+        }
+        return color;
+    }
+
+    function DrawPolyLine(district) {
+        if (district.Points.length > 0) {
+            var path = [];
+            $.map(district.Points, function (val, i) {
+                path.push(val);
+            });
+
+            path.push(district.Points[0]);
+
+            var gdistrict = new google.maps.Polygon({
+                path: path,
+                strokeColor: '#FF0000',
+                strokeWeight: 2,
+                strokeOpacity: 0.8,
+                fillColor: get_random_color(),
+                fillOpacity: 0.35
+            });
+            gdistrict.set("Name", district.Name);
+
+            gdistrict.setMap(map);
+
+            gdistrict.infoWindow = new google.maps.InfoWindow({
+                content: gdistrict.get("Name")
+            });
+
+            gallDistricts.push(gdistrict);
+
+
+            google.maps.event.addListener(gdistrict, 'mouseover', function (e) {
+                var latLng = e.latLng;
+                gdistrict.infoWindow.setPosition(latLng);
+                gdistrict.infoWindow.open(map);
+            });
+            google.maps.event.addListener(gdistrict, 'mouseout', function () {
+                gdistrict.infoWindow.close();
+            });
+        }
+    }
+
+    $(function () {
+        //google.maps.visualRefresh = true;
+        initialize();
+        ko.applyBindings(vm);
+        vm.ShowAll();
+    });
+   
+    function initialize() {
+        var mapOptions = {
+            center: sofia,
+            zoom: 12,
+            mapTypeId: google.maps.MapTypeId.ROADMAP,
+            styles: googleMapsStyles
+        };
+        map = new google.maps.Map(document.getElementById("map-canvas"),
+            mapOptions);
+
+        // Listen for the dragend event
+        google.maps.event.addListener(map, 'dragend', boundsControl);
+
+    }
+    </script>
+
+<p>
+    <a href="@Url.Action("Create")" class="btn btn-default"><i class="fa fa-plus"></i> @ViewRes.District.Index.AddNew</a>
+</p>
+
+<table id="districts"></table>
+<div id="gridpager"></div>
+<p></p>
+<div class="panel panel-info">
+    <div class="panel-heading">
+        <div class="panel-title">@ViewRes.District.Index.Map</div>
+    </div>
+    <div class="panel-body">
+        <div>
+            <button class="btn btn-default" data-bind="click: ShowAll">@ViewRes.District.Index.ShowAll</button>
+            <button class="btn btn-default" data-bind="click: ShowDistricts">@ViewRes.District.Index.ShowDistricts</button>
+            <button class="btn btn-default" data-bind="click: ShowTowns">@ViewRes.District.Index.ShowTowns</button>
+        </div>
+        <div id="map-canvas"></div>
+    </div>
+</div>
+
+<script>
+
+    $(function () {
+        $("#districts").jqGrid({
+            url: '@Url.Action("IndexJson")',
+            datatype: 'json',
+            mtype: 'POST',
+            jsonReader: { repeatitems: false, id: "ID" },
+            colModel: [ { name: 'CODE', label: '@Kontrax.InfoCenter.DAL.Resources.District.Code', sortable: true, width: 40 },
+                        { name: 'NAME', label: '@Kontrax.InfoCenter.DAL.Resources.District.Name', formatter: 'showlink', formatoptions: { baseLinkUrl: '@Url.Action("Details")', showAction: '', target: '_blank' }, sortable: true },
+                        { name: 'LOCALIZED_NAME', label: '@Kontrax.InfoCenter.DAL.Resources.District.LocalizedName', sortable: true },
+                        { name: 'ADDRESS', label: '@Kontrax.InfoCenter.DAL.Resources.District.Address', sortable: true, width: 100 },
+                        { name: 'DISTRICT_TYPE', label: '@Kontrax.InfoCenter.DAL.Resources.District.DistrictType', sortable: true, width: 80 },
+                        { name: 'ZIP', label: '@Kontrax.InfoCenter.DAL.Resources.District.ZIP', sortable: true, width: 70 },
+                        { name: 'EFECTIVE', label: '@Kontrax.InfoCenter.DAL.Resources.District.Effective', sortable: true, formatter: "checkbox", stype: 'select', searchoptions: { sopt: ['eq'], value: { 'null': " - ", 'true': "Да", 'false': "Не" } }, align: "center", width: 40 },
+                        { name: 'act', index: 'act', label: ' ', width: 70 }],
+            pager: "#gridpager",
+            height: 'auto',
+            rowNum: 15,
+            toppager: true,
+            viewrecords: true,
+            srinkToFit: true,
+            autowidth: true,
+            guiStyle: "bootstrap",
+            iconSet: "fontAwesome",
+            autoencode: false,
+            gridComplete: function () {
+                var ids = jQuery("#districts").jqGrid('getDataIDs');
+                for (var i = 0; i < ids.length; i++) {
+                    var cl = ids[i];
+                    det = "<a class='details' href=\"@Url.Action("Details")/" + cl + "\">@Resources.General.Details</a>";
+                    edt = "<a class='edit' href=\"@Url.Action("Edit")/" + cl + "\">@Resources.General.Edit</a>";
+                    del = "<a class='delete' href=\"@Url.Action("Delete")/" + cl + "\">@Resources.General.Delete</a>";
+                    jQuery("#districts").jqGrid('setRowData', ids[i], { act: det + edt + del });
+                }
+                $(".details").button({ text: false, icons: { primary: "ui-icon-note" } });
+                $(".edit").button({ text: false, icons: { primary: "ui-icon-pencil" } });
+                $(".delete").button({ text: false, icons: { primary: "ui-icon-trash" } });
+            }
+        });
+        $("#districts").jqGrid('navGrid', '#gridpager', { edit: false, add: false, del: false, search: false, view: false });
+
+        $(".new").button({ text: true, icons: { primary: "ui-icon-document" } });
+    });
+</script>

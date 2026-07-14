@@ -1,0 +1,209 @@
+﻿@model Kontrax.InfoCenter.Models.VaccinationViewModel
+
+@{
+    Layout = null;
+}
+
+<style>
+    .text-box.single-line,
+    .text-box.single-line.password {
+        width: 100%;
+    }
+
+    .number-width {
+        width: 100px !important;
+    }
+
+    .text-width {
+        width: 300px !important;
+    }
+    .underline {
+        text-decoration: underline;
+    }
+</style>
+
+
+
+<div style="width:100%">
+    <hr />
+    <div class="form-group">
+        <div class="underline">
+            @Html.LabelForRequired(model => model.FullName)
+        </div>
+        <div>
+            @Html.DisplayFor(model => model.FullName)
+        </div>
+    </div>
+
+    <div class="form-group">
+        <div class="underline">
+            В качеството ми на:
+        </div>
+        <div>
+            @(Model.RepresentativeType == 1? "Управител": "Упълномощен представител")
+        </div>
+    </div>
+
+    <div class="form-group">
+        <div class="underline">
+            @Html.LabelForRequired(model => model.CompanyName)
+        </div>
+        <div>
+            @Html.DisplayFor(model => model.CompanyName)
+            <p class="help-block text-center">/наименование на дружеството/предприятието/организация/</p>
+        </div>
+    </div>
+
+    <div class="form-group">
+        <div class="underline">
+            @Html.LabelForRequired(model => model.EIK)
+        </div>
+        <div>
+            @Html.DisplayFor(model => model.EIK)
+        </div>
+    </div>
+
+    <div class="form-group">
+        <div class="underline">
+            @Html.LabelForRequired(model => model.ContactName)
+        </div>
+        <div>
+            @Html.DisplayFor(model => model.ContactName)
+        </div>
+    </div>
+
+    <div class="form-group">
+        <div class="underline">
+            @Html.LabelForRequired(model => model.Phone)
+        </div>
+        <div>
+            @Html.DisplayFor(model => model.Phone)
+        </div>
+    </div>
+
+    <div class="form-group">
+        <div class="underline">
+            @Html.LabelForRequired(model => model.Email)
+        </div>
+        <div>
+            @Html.DisplayFor(model => model.Email)
+        </div>
+    </div>
+
+    <div>
+        УВАЖАЕМА Г-ЖО КМЕТ,
+        <br />
+        С настоящото заявявам Мобилен екип за извършване на ваксинация на място в представляваното от мен дружество/предприятие/организация.
+    </div>
+
+    <div class="form-group">
+        <div class="underline">
+            Общ брой на желаещите ваксина:
+        </div>
+        <div>
+            @Html.DisplayFor(model => model.Employees)
+        </div>
+    </div>
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Вид ваксина</th>
+                <th>Comirnaty/Pfizer vaccine</th>
+                <th>Vaxzevria1 (previously Covid-19 Vaccine AstraZeneca)</th>
+                <th>Covid-19 Vaccine Janssen</th>
+                <th>Covid-19 Vaccine Moderna</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>брой ваксини от вид</td>
+                <td class="text-center">
+                    @Html.DisplayFor(model => model.Comirnaty)
+                </td>
+                <td class="text-center">
+                    @Html.DisplayFor(model => model.Vaxzevrial)
+                </td>
+                <td class="text-center">
+                    @Html.DisplayFor(model => model.Jansen)
+                </td>
+                <td class="text-center">
+                    @Html.DisplayFor(model => model.Moderna)
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="form-group">
+        <div class="underline">
+            Разполагате ли с подходящо помещение за извършване на ваксинационната кампания?
+        </div>
+        <div>
+            @Html.DisplayFor(model => model.HasAppropriatePremises, "BoolText")
+        </div>
+    </div>
+
+    <div class="form-group">
+        <div class="underline">
+            @Html.LabelForRequired(model => model.PremisesAddress)
+        </div>
+        <div>
+            @Html.DisplayFor(model => model.PremisesAddress)
+        </div>
+    </div>
+
+    <div class="form-group">
+        <div class="underline">
+            Разполагате ли с компютър в близост до помещението, което предлагате за извършване на ваксинацията?
+        </div>
+        <div>
+            @Html.DisplayFor(model => model.HasComputer, "BoolText")
+        </div>
+    </div>
+
+    <div class="form-group">
+        <div class="underline">
+            Разполагате ли с принтер в близост до помещението, което предлагате за извършване на ваксинацията?
+        </div>
+        <div>
+            @Html.DisplayFor(model => model.HasPrinter, "BoolText")
+        </div>
+    </div>
+
+    <div class="form-group">
+        <div class="underline">
+            Разполагате ли с хладилник в близост до помещението, което предлагате за извършване на ваксинацията?
+        </div>
+        <div>
+            @Html.DisplayFor(model => model.HasFridge, "BoolText")
+        </div>
+    </div>
+
+    <div class="form-group">
+        <div class="underline">
+            @Html.LabelForRequired(model => model.StartDate)
+        </div>
+        <div>
+            @Model.StartDate.ToString("dd.MM.yyyy HH:mm")
+        </div>
+    </div>
+
+    <div class="form-group">
+        <div class="underline">
+            @Html.LabelForRequired(model => model.AdditionalInformation)
+        </div>
+        <div>
+            @Html.Raw(Model.AdditionalInformation)
+        </div>
+    </div>
+
+    <div class="form-group">
+        <div class="underline">
+            Към заявка за ваксинация
+        </div>
+        <div>
+            №@Model.Id от @Model.CreatedDate.ToString("dd.MM.yyyy HH:mm")
+        </div>
+    </div>
+
+</div>

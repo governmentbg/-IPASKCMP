@@ -1,0 +1,19 @@
+﻿header, nav, footer, #header{
+    display:none;
+}
+
+body{
+    border-top: none;
+}
+
+.Wrapper{
+    width:90%;
+}
+
+.content-wrapper{
+    width:90%;
+}
+
+.noprint{
+    display:none;
+}

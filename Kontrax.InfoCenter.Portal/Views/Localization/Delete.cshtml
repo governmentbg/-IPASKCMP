@@ -1,0 +1,59 @@
+﻿@model Kontrax.InfoCenter.DAL.LOCALIZATION
+
+@{
+    ViewBag.Title = "Изтриване";
+}
+
+<p>
+    <a href="@Url.Action("Index")" class="btn btn-default"><i class="fa fa-backward"></i> @Resources.General.Back</a>
+</p>
+
+<h2>Изтриване</h2>
+
+<h3>Сигурни ли сте, че искате да изтриете този запис?</h3>
+<div class="panel panel-info">
+    <div class="panel-heading">
+        <div class="panel-title">Локализация</div>
+    </div>
+    <div class="panel-body">
+        <div class="display-label">
+            @Html.DisplayNameFor(model => model.LOCALE)
+        </div>
+        <div class="display-field">
+            @Html.DisplayFor(model => model.LOCALE)
+        </div>
+
+        <div class="display-label">
+            @Html.DisplayNameFor(model => model.TABLE)
+        </div>
+        <div class="display-field">
+            @Html.DisplayFor(model => model.TABLE)
+        </div>
+
+        <div class="display-label">
+            @Html.DisplayNameFor(model => model.COLUMN)
+        </div>
+        <div class="display-field">
+            @Html.DisplayFor(model => model.COLUMN)
+        </div>
+
+        <div class="display-label">
+            @Html.DisplayNameFor(model => model.KEY)
+        </div>
+        <div class="display-field">
+            @Html.DisplayFor(model => model.KEY)
+        </div>
+
+        <div class="display-label">
+            @Html.DisplayNameFor(model => model.VALUE)
+        </div>
+        <div class="display-field">
+            @Html.DisplayFor(model => model.VALUE)
+        </div>
+        </div>
+    </div>
+@using (Html.BeginForm()) {
+    <p>
+        <input type="submit" value="Изтрий" class="btn btn-primary"/> |
+    </p>
+}

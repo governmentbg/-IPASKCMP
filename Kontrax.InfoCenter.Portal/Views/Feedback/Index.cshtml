@@ -1,0 +1,31 @@
+﻿@model IQueryable<Kontrax.InfoCenter.Models.FeedbackViewModel>
+
+    @{
+        ViewBag.Title = "Подадена обратна връзка";
+    }
+
+
+    <div class="panel panel-info">
+        <div class="panel-heading">
+            <div class="panel-title">Подадена обратна връзка</div>
+        </div>
+        <div class="panel-body">
+
+            @(Html
+                .Grid(Model)
+                .Build(columns =>
+                {
+                    columns.Add().RenderedAs((model, row) => row + 1).Titled("#");
+                    columns.Add(model => model.StatusName).Titled("Статус").RenderedAs(model => model.Status == 0 ? "Доволен" : (model.Status == 1? "Неутрален": "Недоволен")).Sortable(false); 
+                    columns.Add(model => model.CreateDate).Titled("Дата на подаване").Formatted("{0:d}");
+                    columns.Add(model => model.User).Titled("Потребител");
+                    columns.Add(m => m.Id).Titled("").Encoded(false).RenderedAs(model => Html.Raw("<a href=\"" + Url.Action("Details", new { id = model.Id }) + "\"><i class=\"fas fa-eye\" data-toggle=\"tooltip\" title=\"детайли\"></span></a>")).Filterable(false);
+                })
+                .Empty("Няма намерени данни")
+                .Filterable()
+                .Sortable()
+                .Pageable()
+            )
+
+        </div>
+    </div>

@@ -1,0 +1,11 @@
+﻿@model Kontrax.InfoCenter.Portal.Models.InvalidUserModel
+
+@{
+    ViewBag.Title = ViewRes.Account.InvalidUser.Title;
+}
+
+<h2>@ViewRes.Account.InvalidUser.Title (@Html.DisplayFor(model => model.UserName))</h2>
+
+<div>
+    @Html.ActionLink(ViewRes.Account.ResetPassword.Title, "ResetPassword")
+</div>

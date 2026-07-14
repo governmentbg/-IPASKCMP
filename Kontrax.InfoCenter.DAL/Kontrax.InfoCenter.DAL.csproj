@@ -1,0 +1,539 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{BB2F6917-DBB7-4C01-893F-40E8BCF2E9C7}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <RootNamespace>Kontrax.InfoCenter.DAL</RootNamespace>
+    <AssemblyName>Kontrax.InfoCenter.DAL</AssemblyName>
+    <TargetFrameworkVersion>v4.5</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+    <SccProjectName>SAK</SccProjectName>
+    <SccLocalPath>SAK</SccLocalPath>
+    <SccAuxPath>SAK</SccAuxPath>
+    <SccProvider>SAK</SccProvider>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Sofia_Municipality|AnyCPU'">
+    <OutputPath>bin\Sofia_Municipality\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <Optimize>true</Optimize>
+    <DebugType>pdbonly</DebugType>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <ErrorReport>prompt</ErrorReport>
+    <CodeAnalysisRuleSet>MinimumRecommendedRules.ruleset</CodeAnalysisRuleSet>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="EntityFramework, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
+      <HintPath>..\packages\EntityFramework.6.1.3\lib\net45\EntityFramework.dll</HintPath>
+    </Reference>
+    <Reference Include="EntityFramework.SqlServer, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
+      <HintPath>..\packages\EntityFramework.6.1.3\lib\net45\EntityFramework.SqlServer.dll</HintPath>
+    </Reference>
+    <Reference Include="EPPlus, Version=4.1.0.0, Culture=neutral, PublicKeyToken=ea159fdaa78159a1, processorArchitecture=MSIL">
+      <HintPath>..\packages\EPPlus.4.1.0\lib\net40\EPPlus.dll</HintPath>
+    </Reference>
+    <Reference Include="System" />
+    <Reference Include="System.ComponentModel.DataAnnotations" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Data.Entity" />
+    <Reference Include="System.Net.Http" />
+    <Reference Include="System.Runtime.Serialization" />
+    <Reference Include="System.Security" />
+    <Reference Include="System.Xml.Linq" />
+    <Reference Include="System.Data.DataSetExtensions" />
+    <Reference Include="Microsoft.CSharp" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Xml" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Annotations.cs" />
+    <Compile Include="ANSWER_STATUS.cs">
+      <DependentUpon>InfoCenterModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="ATTACHMENT.cs">
+      <DependentUpon>InfoCenterModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="CATEGORY.cs">
+      <DependentUpon>InfoCenterModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="CATEGORY_Extensions.cs" />
+    <Compile Include="CLERK_ANSWER.cs">
+      <DependentUpon>InfoCenterModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="CLERK_FILE.cs">
+      <DependentUpon>InfoCenterModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="DISTRICT.cs">
+      <DependentUpon>InfoCenterModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="DISTRICT_Extensions.cs" />
+    <Compile Include="DISTRICT_POINT.cs">
+      <DependentUpon>InfoCenterModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="DISTRICT_TYPE.cs">
+      <DependentUpon>InfoCenterModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="DOMAIN.cs">
+      <DependentUpon>InfoCenterModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="ELMAH_Error.cs">
+      <DependentUpon>InfoCenterModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Feedback.cs">
+      <DependentUpon>InfoCenterModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="FREQUENCY_RULES.cs">
+      <DependentUpon>InfoCenterModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="IMAGE.cs">
+      <DependentUpon>InfoCenterModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="InfoCenterModel.Context.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>InfoCenterModel.Context.tt</DependentUpon>
+    </Compile>
+    <Compile Include="InfoCenterModel.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>InfoCenterModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="InfoCenterModel.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>InfoCenterModel.edmx</DependentUpon>
+    </Compile>
+    <Compile Include="INFOREQUEST_NOTE.cs">
+      <DependentUpon>InfoCenterModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="INFOREQUEST_SUBSCRIPTION.cs">
+      <DependentUpon>InfoCenterModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="INFO_REQUEST.cs">
+      <DependentUpon>InfoCenterModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="INFO_REQUEST_Extension.cs" />
+    <Compile Include="IR_STATUS_HISTORY.cs">
+      <DependentUpon>InfoCenterModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="ITEM.cs">
+      <DependentUpon>InfoCenterModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="LOCALE.cs">
+      <DependentUpon>InfoCenterModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="LOCALIZATION.cs">
+      <DependentUpon>InfoCenterModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="LOCALIZATION_Extensions.cs" />
+    <Compile Include="LocalizedValue.cs">
+      <DependentUpon>InfoCenterModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="MESSAGE.cs">
+      <DependentUpon>InfoCenterModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="NOTE.cs">
+      <DependentUpon>InfoCenterModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="PETITION.cs">
+      <DependentUpon>InfoCenterModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="PETITION_ANSWER.cs">
+      <DependentUpon>InfoCenterModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="PETITION_ANSWER_FILES.cs">
+      <DependentUpon>InfoCenterModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="PETITION_NOTE.cs">
+      <DependentUpon>InfoCenterModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="PETITION_STATUS.cs">
+      <DependentUpon>InfoCenterModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="PETITION_STATUS_HISTORY.cs">
+      <DependentUpon>InfoCenterModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="PETITION_SUBMITTER.cs">
+      <DependentUpon>InfoCenterModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="PETITION_SURVEY.cs">
+      <DependentUpon>InfoCenterModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="PETITION_SURVEY_ANSWER.cs">
+      <DependentUpon>InfoCenterModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="PETITION_SURVEY_Extensions.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Resources\Category.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Category.resx</DependentUpon>
+    </Compile>
+    <Compile Include="Resources\Category.en.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Category.en.resx</DependentUpon>
+    </Compile>
+    <Compile Include="Resources\PetitionAnswer.Designer.cs">
+      <DependentUpon>PetitionAnswer.resx</DependentUpon>
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+    </Compile>
+    <Compile Include="Resources\ClearkAnswer.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>ClearkAnswer.resx</DependentUpon>
+    </Compile>
+    <Compile Include="Resources\PetitionAnswer.en.Designer.cs">
+      <DependentUpon>PetitionAnswer.en.resx</DependentUpon>
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+    </Compile>
+    <Compile Include="Resources\ClearkAnswer.en.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>ClearkAnswer.en.resx</DependentUpon>
+    </Compile>
+    <Compile Include="Resources\PetitionFiles.Designer.cs">
+      <DependentUpon>PetitionFiles.resx</DependentUpon>
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+    </Compile>
+    <Compile Include="Resources\ClearkFiles.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>ClearkFiles.resx</DependentUpon>
+    </Compile>
+    <Compile Include="Resources\PetitionFiles.en.Designer.cs">
+      <DependentUpon>PetitionFiles.en.resx</DependentUpon>
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+    </Compile>
+    <Compile Include="Resources\ClearkFiles.en.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>ClearkFiles.en.resx</DependentUpon>
+    </Compile>
+    <Compile Include="Resources\District.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>District.resx</DependentUpon>
+    </Compile>
+    <Compile Include="Resources\District.en.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>District.en.resx</DependentUpon>
+    </Compile>
+    <Compile Include="Resources\InfoRequest.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>InfoRequest.resx</DependentUpon>
+    </Compile>
+    <Compile Include="Resources\InfoRequest.en.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>InfoRequest.en.resx</DependentUpon>
+    </Compile>
+    <Compile Include="Resources\Localization.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Localization.resx</DependentUpon>
+    </Compile>
+    <Compile Include="Resources\Localization.en.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Localization.en.resx</DependentUpon>
+    </Compile>
+    <Compile Include="Resources\Messages.en.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Messages.en.resx</DependentUpon>
+    </Compile>
+    <Compile Include="Resources\Messages1.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Messages.resx</DependentUpon>
+    </Compile>
+    <Compile Include="Resources\Note.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Note.resx</DependentUpon>
+    </Compile>
+    <Compile Include="Resources\Note.en.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Note.en.resx</DependentUpon>
+    </Compile>
+    <Compile Include="Resources\Script.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Script.resx</DependentUpon>
+    </Compile>
+    <Compile Include="Resources\Script.en.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Script.en.resx</DependentUpon>
+    </Compile>
+    <Compile Include="Resources\Settings.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Settings.resx</DependentUpon>
+    </Compile>
+    <Compile Include="Resources\Settings.en.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Settings.en.resx</DependentUpon>
+    </Compile>
+    <Compile Include="Resources\Petition.Designer.cs">
+      <DependentUpon>Petition.resx</DependentUpon>
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+    </Compile>
+    <Compile Include="Resources\Signal.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Signal.resx</DependentUpon>
+    </Compile>
+    <Compile Include="Resources\Petition.en.Designer.cs">
+      <DependentUpon>Petition.en.resx</DependentUpon>
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+    </Compile>
+    <Compile Include="Resources\Signal.en.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Signal.en.resx</DependentUpon>
+    </Compile>
+    <Compile Include="Resources\Submitter.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Submitter.resx</DependentUpon>
+    </Compile>
+    <Compile Include="Resources\Submitter.en.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Submitter.en.resx</DependentUpon>
+    </Compile>
+    <Compile Include="SCRIPT.cs">
+      <DependentUpon>InfoCenterModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="SCRIPT_Extensions.cs" />
+    <Compile Include="PETITION_Extension.cs" />
+    <Compile Include="SETTING.cs">
+      <DependentUpon>InfoCenterModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="SEVERITY.cs">
+      <DependentUpon>InfoCenterModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="SIGNAL.cs">
+      <DependentUpon>InfoCenterModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="SIGNAL_Extension.cs" />
+    <Compile Include="STATUS.cs">
+      <DependentUpon>InfoCenterModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="STATUS_HISTORY.cs">
+      <DependentUpon>InfoCenterModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="SUBMITTER.cs">
+      <DependentUpon>InfoCenterModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="SUBSCRIPTION.cs">
+      <DependentUpon>InfoCenterModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Survey.cs">
+      <DependentUpon>InfoCenterModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Survey_Answer.cs">
+      <DependentUpon>InfoCenterModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="SURVEY_Extension.cs" />
+    <Compile Include="Text.cs">
+      <DependentUpon>InfoCenterModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="UserProfile.cs">
+      <DependentUpon>InfoCenterModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="VACCINATION.cs">
+      <DependentUpon>InfoCenterModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="XMLInfoRequest.cs" />
+    <Compile Include="XMLSignal.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <EntityDeploy Include="InfoCenterModel.edmx">
+      <Generator>EntityModelCodeGenerator</Generator>
+      <LastGenOutput>InfoCenterModel.Designer.cs</LastGenOutput>
+    </EntityDeploy>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="App.Config" />
+    <None Include="InfoCenterModel.Context.tt">
+      <Generator>TextTemplatingFileGenerator</Generator>
+      <DependentUpon>InfoCenterModel.edmx</DependentUpon>
+      <LastGenOutput>InfoCenterModel.Context.cs</LastGenOutput>
+    </None>
+    <None Include="InfoCenterModel.edmx.diagram">
+      <DependentUpon>InfoCenterModel.edmx</DependentUpon>
+    </None>
+    <None Include="InfoCenterModel.tt">
+      <Generator>TextTemplatingFileGenerator</Generator>
+      <DependentUpon>InfoCenterModel.edmx</DependentUpon>
+      <LastGenOutput>InfoCenterModel.cs</LastGenOutput>
+    </None>
+    <None Include="packages.config" />
+  </ItemGroup>
+  <ItemGroup>
+    <Service Include="{508349B6-6B84-4DF5-91F0-309BEEBAD82D}" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Resources\Category.en.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>Category.en.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Resources\Category.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>Category.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Resources\PetitionAnswer.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>PetitionAnswer.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Resources\PetitionAnswer.en.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>PetitionAnswer.en.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Resources\ClearkAnswer.en.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>ClearkAnswer.en.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Resources\ClearkAnswer.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>ClearkAnswer.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Resources\PetitionFiles.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>PetitionFiles.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Resources\PetitionFiles.en.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>PetitionFiles.en.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Resources\ClearkFiles.en.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>ClearkFiles.en.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Resources\ClearkFiles.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>ClearkFiles.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Resources\District.en.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>District.en.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Resources\District.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>District.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Resources\InfoRequest.en.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>InfoRequest.en.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Resources\InfoRequest.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>InfoRequest.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Resources\Localization.en.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>Localization.en.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Resources\Localization.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>Localization.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Resources\Messages.en.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>Messages.en.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Resources\Messages.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>Messages1.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Resources\Note.en.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>Note.en.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Resources\Note.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>Note.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Resources\Script.en.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>Script.en.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Resources\Script.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>Script.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Resources\Settings.en.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>Settings.en.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Resources\Settings.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>Settings.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Resources\Petition.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>Petition.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Resources\Petition.en.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>Petition.en.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Resources\Signal.en.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>Signal.en.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Resources\Signal.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>Signal.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Resources\Submitter.en.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>Submitter.en.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Resources\Submitter.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>Submitter.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+  <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
+       Other similar extension points exist, see Microsoft.Common.targets.
+  <Target Name="BeforeBuild">
+  </Target>
+  <Target Name="AfterBuild">
+  </Target>
+  -->
+</Project>

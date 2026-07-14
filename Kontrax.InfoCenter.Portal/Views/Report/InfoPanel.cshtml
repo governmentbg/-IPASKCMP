@@ -1,0 +1,34 @@
+﻿<div id="infoPanel" class="panel panel-info" style="height:500px">
+    <div class="panel-heading">
+        <div class="panel-title">Информация</div>
+    </div>
+    <div class="panel-body text-right" style="padding:10px; ">
+        <div style="height: 440px;">
+            <div class="text-center">
+             @if (!String.IsNullOrEmpty(Kontrax.InfoCenter.Portal.SystemSettings.Settings.BannerServicesURL))
+             {
+                <a href="https://usl.sofia.bg/ePortal/pages/services.xhtml" target="_blank" rel="noopener">
+                    <img src="@Kontrax.InfoCenter.Portal.SystemSettings.Settings.BannerServicesURL" alt="Административни Услуги" />
+                </a>
+             }
+            </div>
+            <div class="text-center" style="width:100%;">
+             @if (!String.IsNullOrEmpty(Kontrax.InfoCenter.Portal.SystemSettings.Settings.PhotoURL))
+             {
+                 if (!String.IsNullOrEmpty(Kontrax.InfoCenter.Portal.SystemSettings.Settings.PhotoURLLink))
+                 {
+                     <text><a href="@Kontrax.InfoCenter.Portal.SystemSettings.Settings.PhotoURLLink" aria-label="Връзка към външни услуги">
+                               <img src="@Kontrax.InfoCenter.Portal.SystemSettings.Settings.PhotoURL" width="225" style="margin: 0 auto; max-height:300px;" alt="Връзка към външни услуги"/>
+                            </a>
+                    </text>
+                 }
+                 else
+                 {
+                    <img src="@Kontrax.InfoCenter.Portal.SystemSettings.Settings.PhotoURL" width="225" style="margin: 0 auto; max-height:300px;" alt=""/>
+                 }
+
+             }
+            </div>
+        </div>
+    </div>
+</div>

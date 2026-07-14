@@ -1,0 +1,69 @@
+﻿@model IEnumerable<Kontrax.InfoCenter.DAL.CATEGORY>
+
+@{
+    ViewBag.Title = @ViewRes.Category.Index.Title;
+}
+
+@section featured {
+    <section class="featured">
+        <div class="content-wrapper">
+            <hgroup class="title">
+                <h1>@ViewBag.Title</h1>
+            </hgroup>
+        </div>
+    </section>
+}
+
+<p>
+    <a href="@Url.Action("Create")" class="btn btn-default"><i class="fa fa-plus"></i> @ViewRes.Category.Index.btnNew</a>
+</p>
+
+<table id="categories"></table>
+<div id="gridpager"></div>
+
+<script>
+
+    $(function () {
+        $("#categories").jqGrid({
+            url: '@Url.Action("IndexJson")',
+            datatype: 'json',
+            mtype: 'POST',
+            guiStyle: "bootstrap",
+            iconSet: "fontAwesome",
+            autoencode: false,
+            jsonReader: { repeatitems: false, id: "ID" },
+            colModel: [
+                { name: 'POSITION', label: '@Kontrax.InfoCenter.DAL.Resources.Category.Position', sortable: true, width: 80 },
+                        { name: 'CODE', label: '@Kontrax.InfoCenter.DAL.Resources.Category.Code', sortable: false, width: 30, formatter: fontawesomeFormatter },
+                        { name: 'NAME', label: '@Kontrax.InfoCenter.DAL.Resources.Category.Name', sortable: true, width: 300 },
+                        { name: 'LOCALIZED_NAME', jsonmap: 'LOCALIZED_NAME.VALUE', label: '@Kontrax.InfoCenter.DAL.Resources.Category.LocalizedName', sortable: true, width: 300 },
+                        { name: 'EFECTIVE', label: '@Kontrax.InfoCenter.DAL.Resources.Category.Effective', sortable: true, formatter: "checkbox", stype: 'select', searchoptions: { sopt: ['eq'], value: { 'null': " - ", 'true': "Да", 'false': "Не" } }, align: "center", width: 60 },
+                        { name: 'act', index: 'act', label: ' ',align:"center", width: 150 }],
+            pager: "#gridpager",
+            height: 'auto',
+            rowNum: 15,
+            toppager: false,
+            viewrecords: true,
+            srinkToFit: true,
+            autowidth: false,
+            gridComplete: function () {
+                var ids = jQuery("#categories").jqGrid('getDataIDs');
+                for (var i = 0; i < ids.length; i++) {
+                    var cl = ids[i];
+                    edt = "<a class='edit' href=\"@Url.Action("Edit")/" + cl + "\">@Resources.General.Edit</a>";
+                    del = "<a class='delete' href=\"@Url.Action("Delete")/" + cl + "\">@Resources.General.Delete</a>";
+                    jQuery("#categories").jqGrid('setRowData', ids[i], { act: edt + del });
+                }
+                $(".edit").button({ text: false, icons: { primary: "ui-icon-pencil" } });
+                $(".delete").button({ text: false, icons: { primary: "ui-icon-trash" } });
+            }
+        });
+        $("#categories").jqGrid('navGrid', '#gridpager', { edit: false, add: false, del: false, search: false, view: false });
+    });
+
+    function fontawesomeFormatter(cellvalue, options, rowObject) {
+        return "<i class='fa " + cellvalue +"' style='color:"+ rowObject.COLOR +"'></i>";
+    }
+
+    $(".new").button({ text: true, icons: { primary: "ui-icon-document" } });
+</script>

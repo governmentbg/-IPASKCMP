@@ -1,0 +1,45 @@
+﻿@model Kontrax.InfoCenter.DAL.CATEGORY
+
+@{
+    ViewBag.Title = ViewRes.Category.Details.Title;
+}
+
+@section featured {
+    <section class="featured">
+        <div class="content-wrapper">
+            <hgroup class="title">
+                <h1>@ViewBag.Title</h1>
+            </hgroup>
+        </div>
+    </section>
+}
+
+<div class="panel panel-info">
+    <div class="panel-heading">
+        <div class="panel-title">Категория</div>
+    </div>
+    <div class="panel-body">
+        <div class="display-label">
+            @Html.DisplayNameFor(model => model.POSITION)
+        </div>
+        <div class="display-field">
+            @Html.DisplayFor(model => model.POSITION)
+        </div>
+        <div class="display-label">
+            @Html.DisplayNameFor(model => model.NAME)
+        </div>
+        <div class="display-field">
+            @Html.DisplayFor(model => model.NAME)
+        </div>
+        <div class="display-label">
+            @Html.DisplayNameFor(model => model.CODE)
+        </div>
+        <div class="display-field">
+            <i class="fa @Model.CODE"></i>
+        </div>
+    </div>
+</div>
+<p>
+    @Html.ActionLink(ViewRes.Category.Details.btnEdit, "Edit", new { id=Model.ID }) |
+    @Html.ActionLink(ViewRes.Category.Details.btnBack, "Index")
+</p>

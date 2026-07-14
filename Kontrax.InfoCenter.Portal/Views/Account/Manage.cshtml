@@ -1,0 +1,41 @@
+﻿@model Kontrax.InfoCenter.Portal.Models.LocalPasswordModel
+@{
+    ViewBag.Title = ViewRes.Account.Manage.Title;
+}
+
+@section featured {
+    <section class="featured">
+        <div class="content-wrapper">
+            <hgroup class="title">
+                <h1>@ViewBag.Title</h1>
+            </hgroup>
+        </div>
+    </section>
+}
+
+<p class="message-success">@ViewBag.StatusMessage</p>
+
+<p>@ViewRes.Account.Manage.Message<strong>@User.Identity.Name</strong>.</p>
+
+@if (ViewBag.HasDomainAccount == null || !ViewBag.HasDomainAccount)
+{
+    if (ViewBag.HasLocalPassword)
+    {
+        @Html.Partial("_ChangePasswordPartial")
+    }
+    else
+    { 
+        @Html.Partial("_SetPasswordPartial")
+    }
+}
+
+<section id="externalLogins">
+    @Html.Action("RemoveExternalLogins")
+    <hr/>
+    <h3>Списък с външни услуги за автентикация.</h3>
+    @Html.Action("ExternalLoginsList", new { ReturnUrl = ViewBag.ReturnUrl })
+</section>
+
+@section Scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+}

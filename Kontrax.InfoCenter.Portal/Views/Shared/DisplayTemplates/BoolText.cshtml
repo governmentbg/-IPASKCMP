@@ -1,0 +1,32 @@
+﻿@inherits System.Web.Mvc.WebViewPage<System.Boolean?>
+@functions{
+    private bool? ModelValue {
+        get {
+            bool? value = null;
+            if (ViewData.Model != null) {
+                value = Convert.ToBoolean(ViewData.Model, System.Globalization.CultureInfo.InvariantCulture);
+            }
+            return value;
+        }
+    }
+}
+
+@if (ViewData.ModelMetadata.IsNullableValueType) {
+    <text><select class="list-box tri-state" disabled="disabled">
+        <option value="" @Html.Raw(ModelValue.HasValue ? "" : "selected='selected'")>-</option>
+        <option value="true" @Html.Raw((ModelValue.HasValue && ModelValue.Value) ? "selected='selected'" : "")>Да</option>
+        <option value="false" @Html.Raw((ModelValue.HasValue && !ModelValue.Value) ? "selected='selected'" : "")>Не</option>
+    </select>
+    </text>
+} else {
+    <text>
+        <div class="radio">
+            <label class="radio-inline">
+                [@Html.Raw(ModelValue.Value ? "X" : " ")] Да
+            </label>
+            <label class="radio-inline">
+                [@Html.Raw(ModelValue.Value ? " ": "X" )] Не
+            </label>
+        </div>
+    </text>
+}

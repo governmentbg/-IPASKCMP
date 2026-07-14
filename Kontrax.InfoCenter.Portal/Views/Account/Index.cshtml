@@ -1,0 +1,109 @@
+﻿@model Kontrax.InfoCenter.Portal.Models.AccountSearchModel
+
+@{
+    ViewBag.Title = @ViewRes.Account.Index.Title;
+}
+
+@section featured {
+    <section class="featured">
+        <div class="content-wrapper">
+            <hgroup class="title">
+                <h1>@ViewBag.Title</h1>
+            </hgroup>
+        </div>
+    </section>
+}
+
+<p>
+    <a href="@Url.Action("RegisterOperator")" class="btn btn-default"><i class="fa fa-plus"></i> Създай нов</a>
+</p>
+<div class="form-horizontal clear-fix">
+    <div class="form-group">
+        <div class="col-md-2">
+            @Html.Label(@ViewRes.Account.Index.UserName)
+        </div>
+        <div class="col-md-3">
+            <input type="text" id="UserName" class="form-control" />
+        </div>
+    </div>
+    <div class="form-group">
+        <div class="col-md-2">
+            E-mail
+        </div>
+        <div class="col-md-3">
+            <input type="text" id="UserEMail" class="form-control" />
+        </div>
+    </div>
+    <div class="form-group">
+        <div class="col-md-2">
+            @Html.Label(@ViewRes.Account.Index.UserRolesLabel)
+        </div>
+        <div class="col-md-2">
+            @Html.DropDownList("ddlUserRoles", (IEnumerable<SelectListItem>)ViewData["UserRoles"], new { @class="form-control"})
+        </div>
+    </div>
+    <button id="btnSearch" class="btn btn-primary col-md-2"><i class="fa fa-search"></i> Търсене</button>
+</div>
+
+<table id="users"></table>
+<div id="gridpager"></div>
+
+<script type="text/javascript">
+    function SearchModel() {
+        this.UserRole = $("#ddlUserRoles").val();
+    }
+
+    $("#btnSearch").click(function () {
+        var searchModel = new SearchModel();
+        searchModel.UserRole = $("#ddlUserRoles").val();
+        searchModel.UserName = $("#UserName").val();
+        searchModel.UserEMail = $("#UserEMail").val();
+        $("#users").jqGrid("setGridParam", { page: 1, postData: { model: JSON.stringify(searchModel) } }).trigger("reloadGrid");
+    });
+
+    $(function () {
+
+        $("#users").jqGrid({
+            url: '@Url.Action("IndexJson")',
+            datatype: 'json',
+            mtype: 'POST',
+            jsonReader: { repeatitems: false, id: "UserId" },
+            colModel: [{ name: 'UserName', label: '@ModelRes.Account.UserProfile.UserName', formatter: 'showlink', formatoptions: { baseLinkUrl: '@Url.Action("Details")', showAction: '' }, sortable: true },
+                        { name: 'FullName', label: '@ModelRes.Account.UserProfile.FullName', sortable: true },
+                        { name: 'Email', label: '@ModelRes.Account.UserProfile.Email', sortable: true },
+                        { name: 'Notification', label: '@ModelRes.Account.UserProfile.Notification', formatter: 'checkbox', sortable: true },
+                        { name: 'PIN', label: '@ModelRes.Account.UserProfile.PIN', sortable: true },
+                        { name: 'IsDomainUser', label: '@ModelRes.Account.UserProfile.IsDomainUser', formatter: 'checkbox', sortable: true },
+                        { name: 'IsDisabled', label: '@ModelRes.Account.UserProfile.IsDisabled', formatter: 'checkbox', sortable: true },
+                        { name: 'act', index: 'act', label: ' ' }
+            ],
+            postData: { model: JSON.stringify(new SearchModel()) },
+            pager: "#gridpager",
+            height: 'auto',
+            rowNum: 10,
+            toppager: false,
+            viewrecords: true,
+            srinkToFit: true,
+            autowidth: true,
+            gridComplete: function () {
+                var ids = jQuery("#users").jqGrid('getDataIDs');
+                for (var i = 0; i < ids.length; i++) {
+                    var cl = ids[i];
+                    be = "<a class='edit' href=\"@Url.Action("Edit")/" + cl + "\">Редакция</a>";
+                    jQuery("#users").jqGrid('setRowData', ids[i], { act: be });
+                }
+                $(".edit").button({ text: false, icons: { primary: "ui-icon-pencil" } });
+            },
+            autoencode: false,
+            guiStyle: "bootstrap",
+            iconSet: "fontAwesome"
+        });
+        $("#signals").jqGrid('navGrid', '#gridpager', { edit: false, add: false, del: false, search: false, view: false });
+
+        $(".new").button({ text: true, icons: { primary: "ui-icon-document" } });
+        $(".details").button({ text: false, icons: { primary: "ui-icon-note" } });
+        $(".edit").button({ text: false, icons: { primary: "ui-icon-pencil" } });
+        $(".delete").button({ text: false, icons: { primary: "ui-icon-trash" } });
+    });
+
+</script>

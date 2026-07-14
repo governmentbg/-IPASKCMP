@@ -1,0 +1,69 @@
+﻿@model Kontrax.InfoCenter.DAL.SCRIPT
+
+@{
+    ViewBag.Title = "Тип";
+}
+
+@section featured {
+    <section class="featured">
+        <div class="content-wrapper">
+            <hgroup class="title">
+                <h1>@ViewBag.Title</h1>
+            </hgroup>
+        </div>
+    </section>
+}
+
+<p>
+    <a href="@Url.Action("Index")" class="btn btn-default"><i class="fa fa-backward"></i> @Resources.General.Back</a>
+</p>
+
+@using (Html.BeginForm())
+{
+    @Html.ValidationSummary(true)
+
+    <div class="panel panel-info">
+        <div class="panel-heading">
+            <div class="panel-title">Тип</div>
+        </div>
+        <div class="panel-body">
+            @Html.HiddenFor(model => model.CREATED_BY)
+            @Html.HiddenFor(model => model.DATA)
+
+            <div class="form-horizontal">
+                <div class="form-group">
+                    <div class="col-md-2">
+                        @Html.LabelFor(model => model.POSITION, new { @class = "control-label" })
+                    </div>
+                    <div class="col-md-10">
+                        @Html.EditorFor(model => model.POSITION, new { htmlattributes = new { @class = "form-control" } })
+                        @Html.ValidationMessageFor(model => model.POSITION)
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="col-md-2">
+                        @Html.LabelFor(model => model.NAME, new { @class = "control-label" })
+                    </div>
+                    <div class="col-md-10">
+                        @Html.EditorFor(model => model.NAME, new { htmlattributes = new { @class = "form-control" } })
+                        @Html.ValidationMessageFor(model => model.NAME)
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="col-md-2">
+                        @Html.LabelFor(model => model.CATEGORY_ID, new { @class = "control-label" })
+                    </div>
+                    <div class="col-md-10">
+                        @Html.DropDownList("CATEGORY_ID", null, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.CATEGORY_ID)
+                    </div>
+                </div>
+            </div>
+            <p><input type="submit" value="Създай" class="btn btn-primary" /></p>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+}

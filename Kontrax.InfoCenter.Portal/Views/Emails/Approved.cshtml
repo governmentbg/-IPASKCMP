@@ -1,0 +1,24 @@
+﻿@{
+    Layout = null;
+}
+
+To: @ViewBag.To
+From: @Kontrax.InfoCenter.Portal.SystemSettings.Settings.MAIL_FROM
+Subject: Сигнал @ViewBag.Number е изпратен за разглеждане/ Issue @ViewBag.Number was approved
+
+Здравейте @ViewBag.UserName,
+
+Сигнал @ViewBag.Number беше приет и изпратен за разглеждане.
+Повече информация на @Kontrax.InfoCenter.Portal.SystemSettings.Settings.SERVER_URL/bg/Signal/Details/@ViewBag.Number
+
+Получавате този e-mail, защото сте абониран (или сте подател) за този сигнал.
+
+* Това съобщение е автоматично генерирано, моля не отговаряйте на него!
+
+
+Hello @ViewBag.UserName,
+
+The case @ViewBag.Number was approved and was sent for examination
+You can find more information on @Kontrax.InfoCenter.Portal.SystemSettings.Settings.SERVER_URL/en/Signal/Details/@ViewBag.Number
+
+You are receiving this information because you are subscribed (or you are submitter) to this signal.

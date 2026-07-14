@@ -1,0 +1,55 @@
+﻿@model Kontrax.InfoCenter.DAL.STATUS_HISTORY
+
+@{
+    ViewBag.Title = "Details";
+}
+
+<h2>Details</h2>
+
+<div class="panel panel-info">
+    <div class="panel-heading">
+        <div class="panel-title">История на статус</div>
+    </div>
+
+    <div class="panel-body">
+
+        <div class="display-label">
+            @Html.DisplayNameFor(model => model.SIGNAL.DESCRIPTION)
+        </div>
+        <div class="display-field">
+            @Html.DisplayFor(model => model.SIGNAL.DESCRIPTION)
+        </div>
+
+        <div class="display-label">
+            @Html.DisplayNameFor(model => model.TIMESTAMP)
+        </div>
+        <div class="display-field">
+            @Html.DisplayFor(model => model.TIMESTAMP)
+        </div>
+
+        <div class="display-label">
+            @Html.DisplayNameFor(model => model.STATUS.NAME)
+        </div>
+        <div class="display-field">
+            @Html.DisplayFor(model => model.STATUS.NAME)
+        </div>
+
+        <div class="display-label">
+            @Html.DisplayNameFor(model => model.REASON)
+        </div>
+        <div class="display-field">
+            @Html.DisplayFor(model => model.REASON)
+        </div>
+
+        <div class="display-label">
+            @Html.DisplayNameFor(model => model.MODIFIED_BY)
+        </div>
+        <div class="display-field">
+            @Html.DisplayFor(model => model.MODIFIED_BY)
+        </div>
+    </div>
+</div>
+<p>
+    @Html.ActionLink("Редакция", "Edit", new { id = Model.ID }) |
+    <a href="@Url.Action("Index")" class="btn btn-default"><i class="fa fa-backward"></i> @Resources.General.Back</a>
+</p>

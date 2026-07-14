@@ -1,0 +1,81 @@
+﻿@{
+    ViewBag.Title = "Назначени на мен";
+}
+
+<style type="text/css">
+    #Wrapper {
+        width: 90%;
+    }
+
+    #map-canvas {
+        height: 500px;
+    }
+
+    .map-content {
+        border-radius: 5px 5px 5px 5px;
+        height: 200px;
+        width: 300px;
+    }
+</style>
+
+<script type="text/javascript"
+        src="@Kontrax.InfoCenter.Portal.SystemSettings.GoogleMapsURL">
+</script>
+
+<script>
+    $(window).bind('resize', function () {
+        var width = $('#signalsPanel').width();
+        $('#signals').setGridWidth(width);
+    });
+
+    $(function () {
+        $("#signals").jqGrid({
+            url: '@Url.Action("AssignedToMeJson", "Signal")',
+            datatype: 'json',
+            mtype: 'POST',
+            jsonReader: { repeatitems: false, id: "ID" },
+            colModel: [
+                        { name: 'ID', label: '№', sortable: true },
+                { name: 'TIMESTAMP', label: '@Kontrax.InfoCenter.DAL.Resources.Signal.TimeStamp', formatter: 'date', formatoptions: { srcformat: 'U' }, sortable: true, sorttype: 'date', width: 50, search: false },
+                        { name: 'NAME', label: '@Kontrax.InfoCenter.DAL.Resources.Signal.ShortDescription', formatter: 'showlink', formatoptions: { baseLinkUrl: '@Url.Action("Details", "Signal")', showAction: '', target: '_blank' }, sortable: true },
+                        { name: 'STATUS', label: '@Kontrax.InfoCenter.DAL.Resources.Signal.Status', sortable: true, width: 80 },
+                        { name: 'ADDRESS', label: '@Kontrax.InfoCenter.DAL.Resources.Signal.Address', sortable: true },
+                        { name: 'SUBSCRIPTION_COUNT', label: '@ViewRes.Report.My.NumberOfSubscribers', formatter: 'integer', sortable: false, width: 40, search: false },
+                        { name: 'NOTE_COUNT', label: '@ViewRes.Report.My.NumberOfComments', formatter: 'integer', sortable: false, width: 40, search: false },
+                        { name: 'ANSWERS', label: 'Отговори', formatter: 'integer', sortable: true, width: 40, search: false }],
+            pager: "#gridpagerSignals",
+            height: 'auto',
+            rowNum: 15,
+            rowList: [15, 30, 50],
+            toppager: false,
+            viewrecords: true,
+            shrinkToFit: true,
+            autowidth: true
+        });
+        $("#signals").jqGrid('navGrid', '#gridpagerSignals', { edit: false, add: false, del: false, search: false, view: false });
+        $("#signals").jqGrid('filterToolbar', { stringResult: true, searchOnEnter: false, defaultSearch: "cn" });
+        $("#signals").setGridParam({ sortname: 'TIMESTAMP', sortorder: 'desc' }).trigger('reloadGrid');
+    });
+</script>
+
+
+@section featured {
+    <section class="featured">
+        <div class="content-wrapper">
+            <hgroup class="title">
+                <h1>Назначени на мене</h1>
+            </hgroup>
+        </div>
+    </section>
+}
+
+<div class="panel panel-info">
+    <div class="panel-heading">
+        <div class="panel-title">Назначени на мене</div>
+    </div>
+    <div class="panel-body" id="signalsPanel">
+        <table id="signals"></table>
+        <div id="gridpagerSignals"></div>
+    </div>
+</div>
+

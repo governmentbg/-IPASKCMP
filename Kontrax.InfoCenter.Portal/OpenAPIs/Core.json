@@ -1,0 +1,631 @@
+{
+  "x-generator": "NSwag v13.15.6.0 (NJsonSchema v10.6.7.0 (Newtonsoft.Json v13.0.0.0))",
+  "openapi": "3.0.0",
+  "info": {
+    "title": "Archimed Core API",
+    "description": "This specification contains an API for working with Archimed core module (i.e. working with notifications, persons, entities, etc).",
+    "version": "9.0.24321"
+  },
+  "servers": [
+    {
+      "url": "https://archimed-api.davidholding.dev"
+    }
+  ],
+  "paths": {
+    "/api/core/persons/search": {
+      "post": {
+        "tags": [
+          "Person"
+        ],
+        "summary": "Creates a search for person items.",
+        "operationId": "FindPersons",
+        "requestBody": {
+          "x-name": "request",
+          "description": "the request used to search for person items",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FindPersonsRequest"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "description": "a result from a search of person items",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FindPersonsResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWT": []
+          }
+        ]
+      }
+    },
+    "/api/core/persons/search/{guid}": {
+      "get": {
+        "tags": [
+          "Person"
+        ],
+        "summary": "Gets a list of person items from a search with the specified GUID.",
+        "operationId": "GetPersons",
+        "parameters": [
+          {
+            "name": "guid",
+            "in": "path",
+            "required": true,
+            "description": "the GUID of the person search",
+            "schema": {
+              "type": "string",
+              "format": "guid"
+            },
+            "x-position": 1,
+            "nullable": false
+          },
+          {
+            "name": "skip",
+            "in": "query",
+            "description": "the number of items for skip",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "nullable": true
+            },
+            "x-position": 2
+          },
+          {
+            "name": "take",
+            "in": "query",
+            "description": "the number of items for take",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "nullable": true
+            },
+            "x-position": 3
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "a list of person items",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PersonItem"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWT": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Person"
+        ],
+        "summary": "Deletes a search for person items with the specified GUID.",
+        "operationId": "DeleteFindPersonsResult",
+        "parameters": [
+          {
+            "name": "guid",
+            "in": "path",
+            "required": true,
+            "description": "the GUID of the person search",
+            "schema": {
+              "type": "string",
+              "format": "guid"
+            },
+            "x-position": 1,
+            "nullable": false
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWT": []
+          }
+        ]
+      }
+    },
+    "/api/core/persons": {
+      "get": {
+        "tags": [
+          "Person"
+        ],
+        "summary": "Gets a list of person items.",
+        "operationId": "GetPersonsByIds",
+        "parameters": [
+          {
+            "name": "ids",
+            "in": "query",
+            "style": "form",
+            "explode": true,
+            "description": "the list of person identifiers",
+            "schema": {
+              "type": "array",
+              "nullable": true,
+              "items": {
+                "type": "string"
+              }
+            },
+            "x-position": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "a list of persons",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PersonItem"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWT": []
+          }
+        ]
+      }
+    },
+    "/api/core/persons/{id}": {
+      "get": {
+        "tags": [
+          "Person"
+        ],
+        "summary": "Gets a person with the specified ID.",
+        "operationId": "GetPerson",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "the person ID",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            },
+            "x-position": 1,
+            "nullable": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "a person",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Person"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWT": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "FindPersonsResult": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/FindResult"
+          },
+          {
+            "type": "object",
+            "description": "Represents a find persons result.",
+            "additionalProperties": false
+          }
+        ]
+      },
+      "FindResult": {
+        "type": "object",
+        "description": "Represents a find result.",
+        "additionalProperties": false,
+        "required": [
+          "guid"
+        ],
+        "properties": {
+          "guid": {
+            "type": "string",
+            "description": "GUID",
+            "format": "guid"
+          },
+          "count": {
+            "type": "integer",
+            "description": "count",
+            "format": "int32",
+            "nullable": true
+          }
+        }
+      },
+      "ValidationProblemDetails": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/HttpValidationProblemDetails"
+          },
+          {
+            "type": "object",
+            "additionalProperties": {
+              "nullable": true
+            },
+            "properties": {
+              "errors": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "HttpValidationProblemDetails": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ProblemDetails"
+          },
+          {
+            "type": "object",
+            "additionalProperties": {
+              "nullable": true
+            },
+            "properties": {
+              "errors": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "ProblemDetails": {
+        "type": "object",
+        "additionalProperties": {
+          "nullable": true
+        },
+        "properties": {
+          "type": {
+            "type": "string",
+            "nullable": true
+          },
+          "title": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "detail": {
+            "type": "string",
+            "nullable": true
+          },
+          "instance": {
+            "type": "string",
+            "nullable": true
+          },
+          "extensions": {
+            "type": "object",
+            "additionalProperties": {}
+          }
+        }
+      },
+      "InternalServerErrorProblemDetails": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ProblemDetails"
+          },
+          {
+            "type": "object",
+            "description": "Represents the details of a problem caused by an internal server error.",
+            "additionalProperties": {
+              "nullable": true
+            },
+            "properties": {
+              "stackTrace": {
+                "type": "string",
+                "description": "Stack trace",
+                "nullable": true
+              }
+            }
+          }
+        ]
+      },
+      "FindPersonsRequest": {
+        "type": "object",
+        "description": "Represents a find persons request.",
+        "additionalProperties": false,
+        "properties": {
+          "searchText": {
+            "type": "string",
+            "description": "search text",
+            "nullable": true
+          }
+        }
+      },
+      "PersonItem": {
+        "type": "object",
+        "description": "Represents a person item.",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "guid",
+          "isEnabled"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "ID"
+          },
+          "guid": {
+            "type": "string",
+            "description": "GUID",
+            "format": "guid"
+          },
+          "name": {
+            "type": "string",
+            "description": "name",
+            "nullable": true
+          },
+          "isEnabled": {
+            "type": "boolean",
+            "description": "indication whether the current person is enabled"
+          }
+        }
+      },
+      "Person": {
+        "type": "object",
+        "description": "Represents a person.",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "guid",
+          "name",
+          "isEnabled",
+          "hasAtLeastOneDatabaseAccount"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "ID"
+          },
+          "guid": {
+            "type": "string",
+            "description": "GUID",
+            "format": "guid"
+          },
+          "email": {
+            "type": "string",
+            "description": "email",
+            "nullable": true
+          },
+          "name": {
+            "type": "string",
+            "description": "name"
+          },
+          "isEnabled": {
+            "type": "boolean",
+            "description": "flag indicating whether the current person is enabled"
+          },
+          "hasAtLeastOneDatabaseAccount": {
+            "type": "boolean",
+            "description": "flag indicating whether the person has at least one database account"
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "JWT": {
+        "type": "apiKey",
+        "description": "Type: Bearer {JWT-token}.",
+        "name": "Authorization",
+        "in": "header"
+      }
+    }
+  },
+  "security": [
+    {
+      "JWT": []
+    }
+  ]
+}

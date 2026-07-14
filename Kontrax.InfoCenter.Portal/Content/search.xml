@@ -1,0 +1,10 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<OpenSearchDescription xmlns="http://a9.com/-/spec/opensearch/1.1/"
+                       xmlns:moz="http://www.mozilla.org/2006/browser/search/">
+  <ShortName>Контактен център</ShortName>
+  <Description>Сигнал №</Description>
+  <InputEncoding>UTF-8</InputEncoding>
+  <Image width="16" height="16">data:image/x-icon;base64,AAABAAEAEBAAAAAAIABoBAAAFgAAACgAAAAQAAAAIAAAAAEAIAAAAAAAQAQAAAAAAAAAAAAAAAAAAAAAAAD///8BAGCDbQBlinsSbI1D1dXVjcTExLeZmZnTx8fH76CgoOudnZ3R3t7euaqqqn8HaIxLAGSJfQBegV////8B////AQBdgDsEYII5tMTK3aampu+urq67srKyec3NzVm+vr5bt7e3fc/Pz8G6urrzkq233QBXdysAW30z////Af///wGEhIQFzc3Nqby8vO/Q0NAlAmQBIwKCADsCigBZkWAAU4ZZADdmQwAdycnJMbKysvfLy8uX////Af///wH///8B09PTabS0tP/AwMB5ApMAYwKqAP8CrAD/ArUA/7d6AP++fgD/u3wA/5JhAFOwsLCNtLS0/dDQ0FX///8B////Advb21m5ubn/zc/QUQKxAMcCoQD/ArsA/wKuAP+yegv/urCc/7WbaP+tcwC30NLSZZmZmf/Z2dlF////Af///wH9/f0bzs7O/+/v74mRqEnHg6hB/4WuQ/9OkC//pHEi/6mVb/+piUr/rXMAuevr65/Hx8f/1NTULf///wH///8Bz8/PBZ+homlNXmU7x6Vkj+zFd//In3b/h1mZ/4NXlf+dZi7/vH4E/55pAIM5S1JRwsPDWbm5uQf///8B////Af///wEAOE0PAFt9IwIClSNFOrb7UD2m/3tihf+UdKD/SouK/zWslPcAiJMbAFV0N////wH///8B////Af///wH///8BAW0XKwF9OEUCAufHOjrX/zYrr/90T5X/cl6V/yGkxv8B5/v/ANTmtwFwPlcBjQEb////Af///wH///8BAWUACwGIAucBhA+BAgLmx1dXhf9oaN7/AgLp/RGgv/8uUob/K05//wTA1LkBfA+XAY0A3QA7AAP///8B////AQKOABcBiwDhAqAA8wklte+IiKD/UVGh/wIC6f0E0+n/Hnuk/xWgwv8BzLXvApsA6QGPAOEBfgAN////Af///wH///8BAY0AfQKWAHsCCNm/Hh7S/x8fuuMBAZr1AJmm8wC/0OMC1uj/AMzWtQKZAI0BiABp////Af///wH///8B////AQF/AAcCkwAxAQFXCcDAwdunp6f/kpKS/5OTk/+oqKj/wMHB0QBRWAcCkwA1AVYAA////wH///8B////Af///wH///8B////AX19fQfOzs7z1NTU/8zMzP/MzMz/1NTU/8zMzOthYWED////Af///wH///8B////Af///wH///8B////Af///wGoqKhDuLi4v8XFxYvR0dHhz8/P2cPDw4m4uLjFpaWlOf///wH///8B////Af///wH///8B////Af///wH///8B////Af///wH///8Bt7e3jbW1tYP///8B////Af///wH///8B////Af///wH///8BAAD//wAA//8AAP//AAD//wAA//8AAP//AAD//wAA//8AAP//AAD//wAA//8AAP//AAD//wAA//8AAP//AAD//w==</Image>
+  <Url type="text/html" method="GET" template="http://call.sofia.bg/bg/Signal/Details/{searchTerms}"></Url>
+  <moz:SearchForm>http://call.sofia.bg</moz:SearchForm>
+</OpenSearchDescription>

@@ -1,0 +1,25 @@
+﻿@{
+    Layout = null;
+}
+
+To: @ViewBag.To
+From: @Kontrax.InfoCenter.Portal.SystemSettings.Settings.MAIL_FROM
+Subject: Отговор по сигнал @ViewBag.Number / Answer for issue @ViewBag.Number
+
+Здравейте @ViewBag.UserName,
+
+Беше получен уведомление по сигнал  @ViewBag.Parent, свързан с @ViewBag.Number.
+Повече информация на @Kontrax.InfoCenter.Portal.SystemSettings.Settings.SERVER_URL/bg/Signal/Details/@ViewBag.Number
+
+Получавате този e-mail, защото сте абониран (или сте подател) за този сигнал.
+
+* Това съобщение е автоматично генерирано, моля не отговаряйте на него!
+
+
+Hello @ViewBag.UserName,
+
+The case @ViewBag.Parent received answer, linked with case @ViewBag.Number.
+You can find more information on @Kontrax.InfoCenter.Portal.SystemSettings.Settings.SERVER_URL/en/Signal/Details/@ViewBag.Number
+
+You are receiving this information because you are subscribed (or you are submiter) to this signal.
+

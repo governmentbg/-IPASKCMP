@@ -1,0 +1,177 @@
+﻿@{
+    ViewBag.Title = ViewRes.Report.My.Title;
+}
+
+<style type="text/css">
+    #Wrapper {
+        width: 90%;
+    }
+
+    #map-canvas {
+        height: 500px;
+    }
+
+    .map-content {
+        border-radius: 5px 5px 5px 5px;
+        height: 200px;
+        width: 300px;
+    }
+</style>
+
+<script type="text/javascript"
+        src="@Kontrax.InfoCenter.Portal.SystemSettings.GoogleMapsURL">
+</script>
+
+<script>
+    $(window).bind('resize', function () {
+        var width = $('#signalsPanel').width();
+        $('#signals').setGridWidth(width);
+
+        width = $('#infoRequestsPanel').width();
+        $('#inforequests').setGridWidth(width);
+
+        width = $('#petitionsPanel').width();
+        $('#petitions').setGridWidth(width);
+    });
+
+    $(function () {
+        $("#signals").jqGrid({
+            url: '@Url.Action("MyJson", "Signal")',
+            datatype: 'json',
+            mtype: 'POST',
+            jsonReader: { repeatitems: false, id: "ID" },
+            colModel: [
+                        { name: 'ID', label: '№', sortable: true },
+                { name: 'TIMESTAMP', label: '@Kontrax.InfoCenter.DAL.Resources.Signal.TimeStamp', formatter: 'date', formatoptions: { srcformat: 'U' }, sortable: true, sorttype: 'date', width: 50, search: false },
+                        { name: 'NAME', label: '@Kontrax.InfoCenter.DAL.Resources.Signal.ShortDescription', formatter: 'showlink', formatoptions: { baseLinkUrl: '@Url.Action("Details", "Signal")', showAction: '', target: '_blank' }, sortable: true },
+                        { name: 'STATUS', label: '@Kontrax.InfoCenter.DAL.Resources.Signal.Status', sortable: true, width: 80 },
+                        { name: 'ADDRESS', label: '@Kontrax.InfoCenter.DAL.Resources.Signal.Address', sortable: true },
+                        { name: 'SUBSCRIPTION_COUNT', label: '@ViewRes.Report.My.NumberOfSubscribers', formatter: 'integer', sortable: false, width: 40, search: false },
+                        { name: 'NOTE_COUNT', label: '@ViewRes.Report.My.NumberOfComments', formatter: 'integer', sortable: false, width: 40, search: false },
+                        { name: 'ANSWERS', label: 'Отговори', formatter: 'integer', sortable: true, width: 40, search: false }],
+            pager: "#gridpagerSignals",
+            height: 'auto',
+            rowNum: 15,
+            rowList: [15, 30, 50],
+            toppager: false,
+            viewrecords: true,
+            shrinkToFit: true,
+            autowidth: true
+        });
+        $("#signals").jqGrid('navGrid', '#gridpagerSignals', { edit: false, add: false, del: false, search: false, view: false });
+        $("#signals").jqGrid('filterToolbar', { stringResult: true, searchOnEnter: false, defaultSearch: "cn" });
+        $("#signals").setGridParam({ sortname: 'TIMESTAMP', sortorder: 'desc' }).trigger('reloadGrid');
+
+
+        $("#inforequests").jqGrid({
+            url: '@Url.Action("MyJson", "InfoRequest")',
+            datatype: 'json',
+            mtype: 'POST',
+            jsonReader: { repeatitems: false, id: "ID" },
+            colModel: [
+                { name: 'ID', label: '№', sortable: true },
+                { name: 'TIMESTAMP', label: '@Kontrax.InfoCenter.DAL.Resources.InfoRequest.TimeStamp', formatter: 'date', formatoptions: { srcformat: 'U' }, sortable: true, sorttype: 'date', width: 50, search: false },
+                        { name: 'NAME', label: '@Kontrax.InfoCenter.DAL.Resources.InfoRequest.ShortDescription', formatter: 'showlink', formatoptions: { baseLinkUrl: '@Url.Action("Details", "InfoRequest")', showAction: '', target: '_blank' }, sortable: true },
+                        { name: 'STATUS', label: '@Kontrax.InfoCenter.DAL.Resources.InfoRequest.Status', sortable: true, width: 80 },
+                        { name: 'SUBSCRIPTION_COUNT', label: '@ViewRes.Report.My.NumberOfSubscribers', formatter: 'integer', sortable: false, width: 40, search: false },
+                        { name: 'NOTE_COUNT', label: '@ViewRes.Report.My.NumberOfComments', formatter: 'integer', sortable: false, width: 40, search: false }],
+            pager: "#gridpagerInfoRequests",
+            height: 'auto',
+            rowNum: 15,
+            rowList: [15, 30, 50],
+            toppager: false,
+            viewrecords: true,
+            shrinkToFit: true,
+            autowidth: true
+        });
+        $("#inforequests").jqGrid('navGrid', '#gridpagerInfoRequests', { edit: false, add: false, del: false, search: false, view: false });
+        $("#inforequests").jqGrid('filterToolbar', { stringResult: true, searchOnEnter: false, defaultSearch: "cn" });
+
+        $("#petitions").jqGrid({
+            url: '@Url.Action("MyJson", "Petition")',
+            datatype: 'json',
+            mtype: 'POST',
+            jsonReader: { repeatitems: false, id: "ID" },
+            colModel: [
+                { name: 'ID', label: '№', sortable: true },
+                { name: 'TIMESTAMP', label: '@Kontrax.InfoCenter.DAL.Resources.Signal.TimeStamp', formatter: 'date', formatoptions: { srcformat: 'U' }, sortable: true, sorttype: 'date', width: 50, search: false },
+                        { name: 'NAME', label: '@Kontrax.InfoCenter.DAL.Resources.Signal.ShortDescription', formatter: 'showlink', formatoptions: { baseLinkUrl: '@Url.Action("Details", "Petition")', showAction: '', target: '_blank' }, sortable: true },
+                        { name: 'STATUS', label: '@Kontrax.InfoCenter.DAL.Resources.Signal.Status', sortable: true, width: 80 },
+                        { name: 'ADDRESS',
+                            label: '@ViewRes.Petition.Create.Address',
+                            formatter: function (cellvalue, options, rowObject) {
+                                return (rowObject.CITY == null ? rowObject.DISTRICT : rowObject.CITY) + ", " +
+                                        (rowObject.NEIGHBOURHOOD == null ? "" : rowObject.NEIGHBOURHOOD + ", ") +
+                                        (rowObject.RESIDENTIAL_DISTRICT == null ? "" : rowObject.RESIDENTIAL_DISTRICT + ", ") +
+                                        (rowObject.STREET == null ? "" : rowObject.STREET + " ") +
+                                        (rowObject.STREET_NO == null ? "" : '@Kontrax.InfoCenter.DAL.Resources.Signal.StreetNo' + " " + rowObject.STREET_NO + " ") +
+                                        (rowObject.BUILDING_NO == null ? "" : '@Kontrax.InfoCenter.DAL.Resources.Signal.BuildingNumber' + " " + rowObject.BUILDING_NO + ", ") +
+                                        (rowObject.ENTRANCE == null ? "" : '@Kontrax.InfoCenter.DAL.Resources.Signal.Entrance' + " " + rowObject.ENTRANCE + " ") +
+                                        (rowObject.FLOOR == null ? "" : '@Kontrax.InfoCenter.DAL.Resources.Signal.Floor' + " " + rowObject.FLOOR + " ") +
+                                        (rowObject.APARTMENT == null ? "" : '@Kontrax.InfoCenter.DAL.Resources.Signal.Apartment' + " " + rowObject.APARTMENT);
+                            },
+                            sortable: true, search: false
+                        },
+                        { name: 'NOTE_COUNT', label: '@ViewRes.Report.My.NumberOfComments', formatter: 'integer', sortable: false, width: 40, search: false }],
+            pager: "#gridpagerPetitions",
+            height: 'auto',
+            rowNum: 15,
+            rowList: [15, 30, 50],
+            toppager: false,
+            viewrecords: true,
+            shrinkToFit: true,
+            autowidth: true
+        });
+        $("#petitions").jqGrid('navGrid', '#gridpagerPetitions', { edit: false, add: false, del: false, search: false, view: false });
+        $("#petitions").jqGrid('filterToolbar', { stringResult: true, searchOnEnter: false, defaultSearch: "cn" });
+
+    });
+</script>
+
+
+@section featured {
+    <section class="featured">
+        <div class="content-wrapper">
+            <hgroup class="title">
+                <h1>@ViewRes.Report.My.Title</h1>
+            </hgroup>
+        </div>
+    </section>
+}
+
+<div class="panel panel-info">
+    <div class="panel-heading">
+        <div class="panel-title">@ViewRes.Report.My.Signals</div>
+    </div>
+    <div class="panel-body" id="signalsPanel">
+        <p><a href="@Url.Action("Create", "Signal")" class="btn btn-default"><i class="fa fa-plus"></i> @Resources.General.New</a></p>
+
+        <table id="signals"></table>
+        <div id="gridpagerSignals"></div>
+    </div>
+</div>
+<p></p>
+<div class="panel panel-info">
+    <div class="panel-heading">
+        <div class="panel-title">@ViewRes.Report.My.InformationRequests</div>
+    </div>
+    <div class="panel-body" id="infoRequestsPanel">
+
+        <p><a href="@Url.Action("Create", "InfoRequest")" class="btn btn-default"><i class="fa fa-plus"></i> @Resources.General.New</a></p>
+        <table id="inforequests"></table>
+        <div id="gridpagerInfoRequests"></div>
+    </div>
+</div>
+
+
+<div class="panel panel-info">
+    <div class="panel-heading">
+        <div class="panel-title">@ViewRes.Report.My.Petitions</div>
+    </div>
+    <div class="panel-body" id="petitionsPanel">
+        <p><a href="@Url.Action("Create", "Petition")" class="btn btn-default"><i class="fa fa-plus"></i> @Resources.General.New</a></p>
+        <table id="petitions"></table>
+        <div id="gridpagerPetitions"></div>
+    </div>
+</div>
+

@@ -1,0 +1,23 @@
+﻿@{
+    Layout = null;
+}
+
+To: @ViewBag.To
+From: @Kontrax.InfoCenter.Portal.SystemSettings.Settings.MAIL_FROM
+Subject: Въпрос @ViewBag.Number е приключен/ Informаtion request @ViewBag.Number was closed
+
+Здравейте @ViewBag.UserName,
+
+Въпрос @ViewBag.Number е приключен.
+Повече информация на @Kontrax.InfoCenter.Portal.SystemSettings.Settings.SERVER_URL/bg/InfoRequest/Details/@ViewBag.Number
+
+Получавате този e-mail, защото сте абониран (или сте подател) за това искане за информация.
+
+* Това съобщение е автоматично генерирано, моля не отговаряйте на него!
+
+Hello @ViewBag.UserName,
+
+The inforamtion request @ViewBag.Number was closed
+You can find more information on @Kontrax.InfoCenter.Portal.SystemSettings.Settings.SERVER_URL/en/InfoRequest/Details/@ViewBag.Number
+
+You are receiving this information because you are subscribed (or you are submiter) to this inforamtion request.

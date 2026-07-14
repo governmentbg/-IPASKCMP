@@ -1,0 +1,33 @@
+﻿@inherits System.Web.Mvc.WebViewPage<System.Boolean?>
+@functions{
+    private List<SelectListItem> TriStateValues {
+        get {
+            return new List<SelectListItem> {
+                new SelectListItem { Text = "-",
+                                     Value = String.Empty,
+                                     Selected = !Value.HasValue },
+                new SelectListItem { Text = "Да",
+                                     Value = "true",
+                                     Selected = Value.HasValue && Value.Value },
+                new SelectListItem { Text = "Не",
+                                     Value = "false",
+                                     Selected = Value.HasValue && !Value.Value },
+            };
+        }
+    }
+    private bool? Value {
+        get {
+            bool? value = null;
+            if (ViewData.Model != null) {
+                value = Convert.ToBoolean(ViewData.Model,
+                                          System.Globalization.CultureInfo.InvariantCulture);
+            }
+            return value;
+        }
+    }
+    }
+@if (ViewData.ModelMetadata.IsNullableValueType) { 
+    <text>@Html.DropDownList("", TriStateValues, new { @class = "list-box tri-state" })</text>
+} else {
+    <text>@Html.CheckBox("", Value ?? false, new { @class = "check-box" })</text>
+} 

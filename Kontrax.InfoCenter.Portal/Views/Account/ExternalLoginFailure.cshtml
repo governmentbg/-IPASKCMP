@@ -1,0 +1,20 @@
+﻿@{
+    ViewBag.Title = ViewRes.Account.Login.LoginFailureTitle;
+}
+
+@section featured {
+    <section class="featured">
+        <div class="content-wrapper">
+            <hgroup class="title">
+                <h1>@ViewBag.Title</h1>
+            </hgroup>
+        </div>
+    </section>
+}
+
+<div class="ui-widget">
+    <div class="ui-state-error ui-corner-all">
+        <span style="float: left; margin-right: .3em;" class="ui-icon ui-icon-alert"></span>
+        @ViewRes.Account.Login.LoginFailureMessage
+    </div>
+</div>

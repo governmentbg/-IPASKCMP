@@ -1,0 +1,62 @@
+<ion-header>
+    <ion-toolbar color="primary">
+        <ion-buttons slot="start">
+            <ion-menu-button></ion-menu-button>
+        </ion-buttons>
+        <ion-title>
+            Моите сигнали
+        </ion-title>
+    </ion-toolbar>
+</ion-header>
+
+<ion-content>
+    <!--<ion-spinner name="lines" *ngIf="loading"></ion-spinner>-->
+    <div *ngIf="loading">
+        <ion-list>
+            <ion-item *ngFor ="let signal of fakeSignals">
+                <ion-label>
+                    <h3>
+                        <ion-skeleton-text animated style="width: 50%"></ion-skeleton-text>
+                    </h3>
+                    <p>
+                        <ion-skeleton-text animated style="width: 80%"></ion-skeleton-text>
+                    </p>
+                    <p>
+                        <ion-skeleton-text animated style="width: 60%"></ion-skeleton-text>
+                    </p>
+                </ion-label>
+            </ion-item>
+        </ion-list>
+    </div>
+    <ion-list>
+        <ion-item *ngFor="let signal of signals" (click)="goToDetails(signal.id)">
+            <ion-label>
+                <signal-status [statusName]="signal.statusName"
+                               [statusColor]="'info'"
+                               [statusId]="signal.statusId"></signal-status>
+                &nbsp;
+                <ion-badge *ngIf="signal.answers > 0" color="primary" slot="end">{{ signal.answers }} <ion-icon name="arrow-undo"></ion-icon></ion-badge>
+                &nbsp;
+                <ion-badge *ngIf="signal.images > 0" color="secondary" slot="end">{{ signal.images }} <ion-icon name="image"></ion-icon></ion-badge>
+                <h3 ion-text color="primary" slot="start">№ <strong>{{ signal.id }}</strong>&nbsp; <i>{{ signal.timestamp | date: 'dd.MM.yyyy'}}</i> {{ signal.category }} </h3>
+                <p class="ion-text-wrap" ion-text color="secondary">{{ signal.shortDescription }}</p>
+            </ion-label>
+        </ion-item>
+
+        <div *ngIf="!loading && signals.length < 1" class="ion-text-center">
+            <h2>Няма подадени сигнали</h2>
+            <ion-button color="danger" shape="round" [routerDirection]="'root'" [routerLink]="'/signal/category'"><ion-icon name="add-circle-outline" slot="start"></ion-icon> Подай сигнал</ion-button>
+        </div>
+    </ion-list>
+
+    <ion-infinite-scroll (ionInfinite)="loadSignals($event)">
+        <ion-infinite-scroll-content loadingSpinner="bubbles"
+                                     loadingText="Зареждане на сигнали...">
+        </ion-infinite-scroll-content>
+    </ion-infinite-scroll>
+    <ion-fab vertical="bottom" horizontal="end" slot="fixed">
+        <ion-fab-button (click)="goToSignal()">
+            <ion-icon name="add"></ion-icon>
+        </ion-fab-button>
+    </ion-fab>
+</ion-content>

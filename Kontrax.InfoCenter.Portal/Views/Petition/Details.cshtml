@@ -1,0 +1,728 @@
+﻿@model Kontrax.InfoCenter.DAL.PETITION
+
+@{
+    ViewBag.Title = ViewRes.Signal.Details.Title;
+    ViewBag.Description = Model.NAME;
+}
+
+<style type="text/css">
+    .questionnaire p {
+        margin: 0px;
+    }
+    .ui-attached-documents {
+        background-image: url(@Url.Content("~/images/icons/attached_documents.png"))
+    }
+    .subgrid-cell .ui-helper-hidden{
+        display:none;
+    }
+    .clerkFile{
+        cursor: pointer;
+        color: #206bc3;
+    }
+    .approved{
+        background-color: Green;
+        border-radius: 5px;
+        color: White;
+        padding: 5px;
+    }
+    .rejected{
+        background-color: Red;
+        border-radius: 5px;
+        color: White;
+        padding: 5px;
+    }
+
+</style>
+
+<!--[if lte IE 9 ]>
+    <script src="@Url.Content("~/Scripts/tinymce.4.5.8/tinymce.min.js")"></script>
+<![endif]-->
+@if (Request.UserAgent.Contains("MSIE 10.0"))
+{
+    <script src="@Url.Content("~/Scripts/tinymce.4.5.8/tinymce.min.js")"></script>
+}
+else
+{
+    <!--[if !IE]><!-->
+    <script src="~/Scripts/tinymce/tinymce.min.js"></script>
+    <!--<![endif]-->
+}
+<script type="text/javascript" src="~/Scripts/string.js"></script>
+
+<script type="text/javascript">
+        @if (TempData["Title"] != null)
+        {
+            <text>
+    toastr['@TempData["Type"]']('@TempData["Message"]','@TempData["Title"]',  {"closeButton": true,"timeOut": 120000});
+    </text>
+        }
+
+    $("#printSignal").click(function () {
+        window.print();
+    });
+
+    $("#docIntegration").click(function () {
+        window.open('@Model.CLERK_LINK','_self');
+    });
+
+    var district;
+
+    function ChangeStatusIcon(statusID) {
+        switch (statusID) {
+            case @Kontrax.InfoCenter.Portal.States.PetitionStatus.Closed:
+                $("#statusIndicator").addClass("status-closed");
+                break;
+            case @Kontrax.InfoCenter.Portal.States.PetitionStatus.Rejected:
+                $("#statusIndicator").addClass("status-rejected");
+                break;
+            default:
+                $("#statusIndicator").removeClass("status-rejected");
+                $("#statusIndicator").removeClass("status-closed");
+                break;
+        }
+    }
+
+
+    function openLink(link){
+        var url = '@Url.Action("GetPetitionFile", "ClerkAnswer", new { id = -1 })';
+        url = url.replace("-1", $(link).attr('data-val'));
+        window.location.href = url;
+    }
+
+function changeStatus() {
+                        var fValid = true;
+                        fValid = fValid && checkLength( $("#reason"), "причина", 3, 200 );
+                        if (fValid) {
+                            $("#changeStatusPetition").button('loading');
+                            var newStatus = $("#Statuses").val();
+                            $.ajax({
+                                type: "POST",
+                                url: '@Url.Action("ChangeStatus", "Petition")',
+                                data:{ status: $("#Statuses").val(), signal_id: '@Model.ID', description: $("#reason").val() },
+                                success:
+                                    function (result) {
+                                        if (result != null) {
+                                            $.post('@Url.Action("GetStatuses", "Petition")', { id: '@Model.ID' }, function (res) {
+                                                if (res != null) {
+                                                    var makesSelect = $('#Statuses');
+                                                    makesSelect.empty();
+                                                    $.each(res, function (index, r) {
+                                                        makesSelect.append(
+                                                            $('<option/>')
+                                                                .attr('Value', r.ID)
+                                                                .text(r.NAME)
+                                                        );
+                                                    });
+                                                    $('#Statuses').change();
+                                                }
+                                            });
+                                            $("#statusName").text(result);
+                                            $("#statusIndicator").text(result);
+                                            $('#dialog').modal('hide');
+                                            ChangeStatusIcon(newStatus);
+                                            $('#statushistory').trigger('reloadGrid');
+                                            $("#changeStatusPetition").button('reset');
+                                        }
+                                    },
+                                error: function(XMLHttpRequest, textStatus, errorThrown) {
+                                    toastr['error']('Статусът не е сменен', 'Статусът на сигнала не може да бъде сменен', { "closeButton": true, "timeOut": 120000 });
+                                    $("#changeStatusPetition").button('reset');
+                                }
+                            });
+                        }
+                        else
+                        {
+                        }
+                        return;
+                    }
+
+    $(function () {
+
+        ChangeStatusIcon(@Model.STATUS_ID);
+
+        @if (Request.IsAuthenticated && (User.IsElevated() || (Model.UserProfile != null && (User.Identity.Name == Model.UserProfile.UserName) && Model.STATUS_ID == Kontrax.InfoCenter.Portal.States.PetitionStatus.New)))
+        {
+            <text>
+        tinymce.init({
+            selector: '#description',
+            language: "@System.Threading.Thread.CurrentThread.CurrentCulture.Name.Replace("-", "_")",
+            theme: "modern",
+            plugins: [
+                "link image"
+            ],
+            branding: false
+        });
+        </text>
+        }
+
+
+        $("#exportMenu").msDropDown();
+
+        $("#postNote").click(function () {
+            var description = tinyMCE.get('description').getContent();
+            if (description.length > 1) {
+                $.post('@Url.Action("CreatePetition", "Note")', { description: description, SignalID: '@Model.ID' }, function (result) {
+                    if (result) {
+                        $("#NoteView").load('@Url.Action("IndexPetition", "Note", new { id = Model.ID })');
+                        $("#description").val("");
+                        tinyMCE.get('description').setContent("");
+                    }
+                })
+            }
+            else {
+                alert("Въведете данни в коментара");
+            }
+        });
+
+        $("#changeStatus").click(function () {
+            $("#reason").val($("#Statuses option:selected").text());
+            $("#lbStatus").text($("#Statuses").children("option:selected").text());
+            $("#dialog").modal({ show: true });
+        });
+
+    });
+
+    function checkLength( o, n, min, max ) {
+        if (o.val().length > max || o.val().length < min) {
+            o.addClass("ui-state-error");
+            updateTips( String.format( "@ViewRes.Signal.Details.LengthRange", n, min, max));
+            return false;
+        } else {
+            return true;
+        }
+    }
+
+    function updateTips( t ) {
+        $("#validateTips").text(t);
+    }
+</script>
+
+<!-- Modal -->
+<div class="modal fade" id="dialog" tabindex="-1" role="dialog" aria-labelledby="myModalLabel">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title" id="myModalLabel">@ViewRes.Signal.Details.StatusChangeTitle</h4>
+            </div>
+            <div class="modal-body">
+                <span id="lbStatus"></span><br />
+                <label for="reason">Причина за смяна на статуса.</label><br />
+                <span id="validateTips">попълването на причина е задължително.</span><br />
+                <textarea id="reason" rows="4" cols="50" class="form-control"></textarea>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" id="changeStatusPetition" onclick="changeStatus()" data-loading-text="<i class='fa fa-circle-o-notch fa-spin'></i> Изпращане...">ОК</button>
+                <button type="button" class="btn btn-default" data-dismiss="modal">Отказ</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="dialogGetLink" title="Връзка към сигнал" style="display: none;">
+    <form>
+        <textarea id="generatedLink" rows="6" cols="50"></textarea>
+    </form>
+</div>
+
+
+@section featured {
+    <div style="padding-bottom: 10px;" class="clear-fix noprint">
+        <div class="float-left" style="padding-top:5px;">
+            @if (Request.IsAuthenticated && User.IsElevated())
+            {
+                if (Model.STATUS_ID == Kontrax.InfoCenter.Portal.States.PetitionStatus.New || User.IsAdminGroup())
+                {
+                    <span>
+                        <a href="@Url.Action("Edit", new { id = Model.ID })" class="btn btn-default"><i class="fa fa-edit"></i> @Resources.General.Edit</a>
+                    </span>
+                }
+            }
+        </div>
+        <div class="float-right">
+            @if (Request.IsAuthenticated)
+            {
+                if (User.IsElevated())
+                {
+                    <div id="printSignal" class="print" title="Печат" style="display:inline-block; cursor:pointer; top:-5px; position:relative;">&nbsp;</div>
+                    if (Model.CLERK_LINK != null)
+                    {
+                        <div id="docIntegration" class="docIntegration" title="Връзка с деловодна система" style="display:inline-block; cursor:pointer; top:-5px; position:relative;">&nbsp;</div>
+                    }
+                    using (Html.BeginForm("Export", "Petition", FormMethod.Post, new { @style = "display:inline" }))
+                    {
+                        <select name="exportMenu" id="exportMenu" style="width:100px;">
+                            <option value="excel" data-image="@Url.Content("~/Images/contentType/small/xls.png")">Excel</option>
+                            <option value="csv" data-image="@Url.Content("~/Images/contentType/small/csv.png")">CSV</option>
+                            <option value="xml" data-image="@Url.Content("~/Images/contentType/small/xml.png")">XML</option>
+                            <option value="html" data-image="@Url.Content("~/Images/contentType/small/html.png")">HTML</option>
+                        </select>
+                        <input type="hidden" name="signalID" value="@Model.ID" />
+                        <button class='btn btn-default' value='Експорт' title='Експорт' style='width:33px; height:31px'><i class="fa fa-file-export" aria-hidden="true"></i></button>
+                    }
+                }
+
+            }
+        </div>
+    </div>
+    <section class="featured">
+        <div class="content-wrapper" style="text-align: right; position:relative;">
+            <p class="status_indicator statusInfo hidden-xs" id="statusIndicator">@Html.DisplayFor(model => model.PETITION_STATUS.NAME)</p>
+            <p class="visible-xs statusInfo" id="statusIndicator">
+                @Html.DisplayFor(model => model.PETITION_STATUS.NAME)
+            </p>
+            <h3>
+                @ViewRes.Petition.Create.Petition №@Model.ID/ @if (Model.CLERK_NUMBER != null)
+                {<text>@Model.CLERK_NUMBER/</text>} @Html.DisplayFor(model => model.TIMESTAMP)
+            </h3>
+            <h4>@Html.DisplayFor(model => model.CATEGORY.LocalizedName.VALUE) / <i>@Html.DisplayFor(model => model.SCRIPT.LocalizedName.VALUE)</i></h4>
+        </div>
+    </section>
+}
+
+
+<div class="display-field" style="margin:0 auto;">
+    <blockquote>@Html.DisplayFor(model => model.NAME)</blockquote>
+</div>
+
+@if (Request.IsAuthenticated && User.IsElevated())
+{
+    <div class="panel panel-info">
+        <div class="panel-heading">
+            <div class="panel-title">@Html.DisplayNameFor(model => model.SUBMITTER)</div>
+        </div>
+        <div class="panel-body">
+            <div class="form-horizontal">
+                <div class="row">
+                    @Html.LabelFor(model => model.SUBMITTER.NAME, htmlAttributes: new { @class = "col-md-2 control-label" })
+                    <div class="col-md-10">@Html.DisplayFor(model => model.SUBMITTER.NAME)</div>
+                </div>
+                <div class="row">
+                    @Html.LabelFor(model => model.SUBMITTER.EMAIL, htmlAttributes: new { @class = "col-md-2 control-label" })
+                    <div class="col-md-10">@Html.DisplayFor(model => model.SUBMITTER.EMAIL)</div>
+                </div>
+                <div class="row">
+                    @Html.LabelFor(model => model.SUBMITTER.PHONE, htmlAttributes: new { @class = "col-md-2 control-label" })
+                    <div class="col-md-10">@Html.DisplayFor(model => model.SUBMITTER.PHONE)</div>
+                </div>
+                <div class="row">
+                    @Html.LabelFor(model => model.NOTIFICATION_PHONE, htmlAttributes: new { @class = "col-md-2 control-label" })
+                    <div class="col-md-10">@Html.DisplayFor(model => model.NOTIFICATION_PHONE)</div>
+                </div>
+                @if (User.IsAdministrator())
+                {
+                    <div class="row">
+                        @Html.LabelFor(model => model.IP, htmlAttributes: new { @class = "col-md-2 control-label" })
+                        <div class="col-md-10">@Html.DisplayFor(model => model.IP)</div>
+                    </div>
+                    <div class="row">
+                        @Html.LabelFor(model => model.UserAgent, htmlAttributes: new { @class = "col-md-2 control-label" })
+                        <div class="col-md-10">@Html.DisplayFor(model => model.UserAgent)</div>
+                    </div>
+                }
+                @if (Model.CITY != null)
+                {
+                    <div class="row">
+                        @Html.LabelFor(model => model.CITY, htmlAttributes: new { @class = "col-md-2 control-label" })
+                        <div class="col-md-10">@Html.DisplayFor(model => model.CITY)</div>
+                    </div>
+                }
+
+                @if (Model.NEIGHBOURHOOD != null)
+                {
+                    <div class="row">
+                        @Html.LabelFor(model => model.NEIGHBOURHOOD, htmlAttributes: new { @class = "col-md-2 control-label" })
+                        <div class="col-md-10">@Html.DisplayFor(model => model.NEIGHBOURHOOD)</div>
+                    </div>
+                }
+
+                @if (Model.RESIDENTIAL_DISTRICT != null)
+                {
+                    <div class="row">
+                        @Html.LabelFor(model => model.RESIDENTIAL_DISTRICT, htmlAttributes: new { @class = "col-md-2 control-label" })
+                        <div class="col-md-10">@Html.DisplayFor(model => model.RESIDENTIAL_DISTRICT)</div>
+                    </div>
+                }
+
+                @if (Model.STREET != null)
+                {
+                    <div class="row">
+                        @Html.LabelFor(model => model.STREET, htmlAttributes: new { @class = "col-md-2 control-label" })
+                        <div class="col-md-10">@Html.DisplayFor(model => model.STREET)</div>
+                    </div>
+                }
+
+                @if (Model.STREET_NO != null)
+                {
+                    <div class="row">
+                        @Html.LabelFor(model => model.STREET_NO, htmlAttributes: new { @class = "col-md-2 control-label" })
+                        <div class="col-md-10">@Html.DisplayFor(model => model.STREET_NO)</div>
+                    </div>
+                }
+                @if (Model.BUILDING_NO != null)
+                {
+                    <div class="row">
+                        @Html.LabelFor(model => model.BUILDING_NO, htmlAttributes: new { @class = "col-md-2 control-label" })
+                        <div class="col-md-10">@Html.DisplayFor(model => model.BUILDING_NO)</div>
+                    </div>
+                }
+                @if (Model.ENTRANCE != null)
+                {
+                    <div class="row">
+                        @Html.LabelFor(model => model.ENTRANCE, htmlAttributes: new { @class = "col-md-2 control-label" })
+                        <div class="col-md-10">@Html.DisplayFor(model => model.ENTRANCE)</div>
+                    </div>
+                }
+                @if (Model.FLOOR != null)
+                {
+                    <div class="row">
+                        @Html.LabelFor(model => model.FLOOR, htmlAttributes: new { @class = "col-md-2 control-label" })
+                        <div class="col-md-10">@Html.DisplayFor(model => model.FLOOR)</div>
+                    </div>
+                }
+                @if (Model.APARTMENT != null)
+                {
+                    <div class="row">
+                        @Html.LabelFor(model => model.APARTMENT, htmlAttributes: new { @class = "col-md-2 control-label" })
+                        <div class="col-md-10">@Html.DisplayFor(model => model.APARTMENT)</div>
+                    </div>
+                }
+            </div>
+
+        </div>
+    </div>
+}
+
+<div class="panel panel-info">
+    <div class="panel-heading">
+        <div class="panel-title">@Html.DisplayNameFor(model => model.DESCRIPTION)</div>
+    </div>
+    <div class="panel-body">
+
+        <div class="display-field">
+            @Html.Raw(Model.DESCRIPTION)
+        </div>
+    </div>
+</div>
+
+@if (Model.PETITION_SURVEY.Count > 0 && Model.HasSurvey)
+{
+    <div class="panel panel-info">
+        <div class="panel-heading">
+            <div class="panel-title">@ViewRes.Signal.Details.AdditionalInformation</div>
+        </div>
+        <div class="panel-body">
+            <div class="display-field">
+                <table class="questionnaire table table-responsive">
+                    @foreach (var item in Model.PETITION_SURVEY.OrderByDescending(i => i.StartDateTime).First().PETITION_SURVEY_ANSWER)
+                    {
+                        <tr>
+                            <th>@Html.Raw(item.Question)</th>
+                            <td>@item.Answer</td>
+                        </tr>
+                    }
+                </table>
+            </div>
+        </div>
+    </div>
+}
+
+<div class="panel panel-info">
+    <div class="panel-heading">
+        <div class="panel-title">@ViewRes.Signal.Details.Status</div>
+    </div>
+    <div class="panel-body">
+        <div class="row">
+            @Html.LabelFor(model => model.STATUS_ID, htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-4"><span id="statusName">@Html.DisplayFor(model => model.PETITION_STATUS.NAME)</span></div>
+            <div class="col-md-6">
+                @if (Request.IsAuthenticated && User.IsElevated())
+                {
+                    <div class="noprint">
+                        <button id="changeStatus" class="btn btn-default">@ViewRes.Signal.Details.ChangeTo</button>
+                        @Html.DropDownList("Statuses")
+                    </div>
+                }
+            </div>
+        </div>
+        <div class="row">
+            @Html.LabelFor(model => model.UserID, htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-10">@Html.DisplayFor(model => model.UserProfile.UserName)</div>
+        </div>
+    </div>
+</div>
+
+
+@if (Model.ATTACHMENTS.Count > 0)
+{
+    <div class="panel panel-info">
+        <div class="panel-heading">
+            <div class="panel-title">@ViewRes.Signal.Details.AttachedFiles</div>
+        </div>
+        <div class="panel-body">
+            @foreach (var image in Model.ATTACHMENTS)
+            {
+                <div class="pull-left" style="width:120px; display:inline; min-height:50px;">
+                    <!-- Button trigger modal -->
+                    <a href="#modal-@image.ID" role="button" data-toggle="modal" data-target="#modal-@image.ID">
+                        <img src="@Url.Action("ThumbnailAttachment", "Image", new { id = image.ID })" style="display:block;" />
+                    </a>
+                    <span>@image.DESCRIPTION</span>
+                </div>
+
+                <!-- Confirmation Modal -->
+                <div class="modal fade" style="z-index:10000" id="confirmRemoveImage-@image.ID" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered" role="document">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <div class="modal-title" id="removeAttachedImage">Премахване на прикачен документ</div>
+                                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                    <span aria-hidden="true">&times;</span>
+                                </button>
+                            </div>
+                            <div class="modal-body">
+                                Сигурни ли сте, че искате да премахнете документа?
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-dismiss="modal">Откажи</button>
+                                <a href="@Url.Action("RemoveAttachment", "Image", new { id = image.ID })" class="btn btn-danger"><i class="fa fa-remove"></i> @ViewRes.Signal.Details.RemoveLink</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Modal -->
+                <div class="modal fade" id="modal-@image.ID" tabindex="-1" role="dialog" aria-labelledby="myModalLabel">
+                    <div class="modal-dialog modal-lg" role="document">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                                <h4 class="modal-title" id="myModalLabel">@image.FILENAME</h4>
+                            </div>
+                            <div class="modal-body">
+                                <!-- large image -->
+                                <img class="img-responsive" src="@Url.Action("IndexPetition", "Image", new { id = image.ID })" />
+                                <p>@image.DESCRIPTION</p>
+                            </div>
+                            <div class="modal-footer">
+                                <a href="@Url.Action("DownloadAttachment", "Image", new { id = image.ID })" class="btn btn-default"><i class="fa fa-download"></i> @ViewRes.Signal.Details.DownloadLink</a>
+                                @if (User.IsAdminGroup())
+                                {
+                                    <button type="button" class="btn btn-danger" data-toggle="modal" data-target="#confirmRemoveImage-@image.ID">
+                                        <i class="fa fa-remove"></i> @ViewRes.Signal.Details.RemoveLink
+                                    </button>
+                                }
+                                <button type="button" class="btn btn-primary" data-dismiss="modal">Затвори</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+}
+
+<div class="panel panel-info">
+    <div class="panel-heading">
+        <div class="panel-title">@ViewRes.Signal.Details.Comments</div>
+    </div>
+    <div class="panel-body">
+        <div id="NoteView">
+            @Html.Action("IndexPetition",
+                                 "Note",
+                                         new { id = Model.ID })
+        </div>
+        @if (Request.IsAuthenticated && (User.IsElevated() || (Model.UserProfile != null && (User.Identity.Name == Model.UserProfile.UserName) && Model.STATUS_ID == Kontrax.InfoCenter.Portal.States.PetitionStatus.New)))
+        {
+            <div class="noprint">
+                <textarea id="description" class="form-control"></textarea>
+                <button id="postNote" class="btn btn-default float-right"><i class="fa fa-plus"></i> @ViewRes.Signal.Details.AddComment</button>
+            </div>
+        }
+    </div>
+</div>
+<div class="panel panel-info">
+    <div class="panel-heading">
+        <div class="panel-title">@ViewRes.Signal.Details.ClerkAnswers</div>
+    </div>
+    <div class="panel-body" id="clerkAnswersPanel">
+        <table id="clerkAnswers"></table>
+    </div>
+</div>
+
+<div class="panel panel-info">
+    <div class="panel-heading">
+        <div class="panel-title">@ViewRes.Signal.Details.SignalHistory</div>
+    </div>
+    <div class="panel-body" id="statusHistoryPanel">
+        <script type="text/javascript">
+
+        $(function () {
+            $("#statushistory").jqGrid({
+                url: '@Url.Action("IndexPetitionJson", "Status", new { id = Model.ID })',
+                datatype: 'json',
+                mtype: 'POST',
+                jsonReader: { repeatitems: false, id: "ID" },
+                colModel: [{ name: 'TimestampFrom', label: '@ModelRes.SignalInformationViewModel.TimestampFrom', formatter: 'date', formatoptions: { srcformat: 'U', newformat: 'd.m.Y H:i' }, sortable: false, sorttype: 'date', width: 65 },
+                            { name: 'TimestampTo', label: '@ModelRes.SignalInformationViewModel.TimestampTo', formatter: 'date', formatoptions: { srcformat: 'U', newformat: 'd.m.Y H:i' }, sortable: false, sorttype: 'date', width: 65 },
+                            @if (User.IsElevated()){
+                            <text>{ name: 'Username', label: '@ModelRes.SignalInformationViewModel.Username', sortable: false, width: 60 },</text>
+                        }
+/**/
+                            { name: 'Reason', label: '@ModelRes.SignalInformationViewModel.Reason', sortable: false, width: 80 },
+                            { name: 'Change', label: '@ModelRes.SignalInformationViewModel.Change', sortable: false }
+                ],
+                //pager: "#gridpagerHistory",
+                height: 'auto',
+                rowNum: 100000,
+                altRows: true,
+                altclass: 'ui-priority-secondary',
+                viewrecords: true,
+                shrinkToFit: true,
+                autowidth: true
+            });
+
+            $("#clerkAnswers").jqGrid({
+                url: '@Url.Action("IndexPetitionJson", "ClerkAnswer", new { id = Model.ID })',
+                datatype: 'json',
+                mtype: 'POST',
+                autoencode: false,
+                jsonReader: { repeatitems: false, id: "ID" },
+                colModel: [{ name: 'AttachedDocuments', label: '@ModelRes.ClerkAnswerModel.AttachedDocs', formatter:docLink ,sortable: false, width: 60 },
+                            { name: 'RegistrationDate', label: '@ModelRes.ClerkAnswerModel.RegistrationDate', formatter: 'date', formatoptions: { srcformat: 'U', newformat: 'd.m.Y H:i' }, sortable: false, sorttype: 'date', width: 65 },
+                            { name: 'RegistrationNumber', label: '@ModelRes.ClerkAnswerModel.RegistrationNumber', sortable: false, width: 60 },
+                            { name: 'Annotation', label: '@ModelRes.ClerkAnswerModel.Annotation', sortable: false, width: 80 }
+                            @if (User.IsElevated()){
+                                <text>,{ name: 'Creater', label: '@ModelRes.ClerkAnswerModel.Creater', sortable: false, width: 100 }</text>
+                                <text>,{ name: 'StartURL', label: '@ModelRes.ClerkAnswerModel.StartURL', formatter: StartUrlLink, sortable: false , width: 200}</text>
+                                if (Kontrax.InfoCenter.Portal.SystemSettings.Settings.PREVIEW_ANSWERS)
+                                {
+                                        <text>,{ name: 'Status', label: '@ModelRes.ClerkAnswerModel.Status', formatter: statusLabel, width: 80 }</text>
+                                        <text>,{ name: "act", template: "actions", width: 60 }</text>
+                                }
+                            }
+
+                ],
+                height: 'auto',
+                rowNum: 100000,
+                altRows: true,
+                altclass: 'ui-priority-secondary',
+                viewrecords: true,
+                shrinkToFit: true,
+                autowidth: true,
+                guiStyle: "bootstrap",
+                iconSet: "fontAwesome",
+                gridComplete: function () {
+                    var ids = jQuery("#clerkAnswers").jqGrid('getDataIDs');
+                    for (var i = 0; i < ids.length; i++) {
+                        var cl = ids[i];
+                    }
+                },
+                actionsNavOptions: {
+                    editbutton: false,
+                    delbutton: false,
+                    accepticon: "fa-check",
+                    accepttitle: "Активирай",
+                    rejecticon: "fa-remove",
+                    rejecttitle: "Блокирай",
+                    custom: [
+                        { action: "reject", position: "first", onClick: function (options) { RejectAnswer(options.rowid); } },
+                        { action: "accept", position: "first", onClick: function (options) { ApproveAnswer(options.rowid); } }
+                    ]
+                },
+                subGrid: true,
+
+                subGridUrl: '@Url.Action("GetPetitionFiles", "ClerkAnswer")',
+                subGridOptions:{
+                    expandOnLoad: false
+                },
+                subGridModel: [{ name: ['Име', 'Връзка'], width: [200, 100]}]
+
+            });
+            });
+
+    function RejectAnswer(id){
+        if (confirm('Сигурни ли сте, че искате да отхвърлите отговора?')) {
+            $.ajax({
+                type: "POST",
+                url: '@Url.Action("RejectAnswer", "Petition")',
+                data:{id: id},
+                success:
+                    function (result) {
+                        if (result != null) {
+                            $("#clerkAnswers").jqGrid().trigger("reloadGrid");
+                        }
+                    },
+                error: function(XMLHttpRequest, textStatus, errorThrown) {
+                    toastr['error']('Статусът не е сменен','Статусът на отговора не може да бъде сменен',  {"closeButton": true,"timeOut": 120000});
+                }
+            });
+        }
+    }
+
+    function ApproveAnswer(id){
+        if (confirm('Сигурни ли сте, че искате да одобрите отговора?')) {
+            $.ajax({
+                type: "POST",
+                url: '@Url.Action("ApproveAnswer", "Petition")',
+                data:{id: id},
+                success:
+                function (result) {
+                        if (result != null) {
+                            $("#clerkAnswers").jqGrid().trigger("reloadGrid");
+                        }
+                    },
+                error: function(XMLHttpRequest, textStatus, errorThrown) {
+                    toastr['error']('Статусът не е сменен','Статусът на отговора не може да бъде сменен',  {"closeButton": true,"timeOut": 120000});
+                }
+            });
+        }
+    }
+
+
+        function docLink(cellValue, options, rowObject) {
+            if (rowObject.AttachedDocuments == 0){
+                return 'Няма';
+            }
+            else{
+                return "<a style='white-space:nowrap' onclick='$(\"#clerkAnswers\").expandSubGridRow("+ rowObject.ID+")'>" + rowObject.AttachedDocuments + " документ(а)</a>" ;
+            }
+            }
+
+            function statusLabel(cellValue, options, rowObject) {
+                if (rowObject.Status == 'Активиран') {
+                    return "<span class='approved'>" + rowObject.Status + "</span>";
+                }
+                else if (rowObject.Status == 'Блокиран') {
+                    return "<span class='rejected'>" + rowObject.Status + "</span>";
+                }
+                else {
+                    return rowObject.Status;
+                }
+
+            }
+
+        function StartUrlLink(cellValue, options, rowObject) {
+            return "<a href='" + rowObject.StartURL + "' >" + rowObject.StartURL+"</a>";
+        }
+        </script>
+
+        <table id="statushistory"></table>
+        <div id="gridpagerHistory"></div>
+    </div>
+</div>
+<div class="text-center">
+    @if (User.IsElevated())
+    {
+        <a href="@Url.Action("Index", "WaitingList")" class="btn btn-default">@ViewRes.Signal.Details.btnWaitingList</a>
+    }
+</div>
+<script>
+    $(window).bind('resize', function () {
+        var width = $('#clerkAnswersPanel').width();
+        $('#clerkAnswers').setGridWidth(width);
+
+        var width = $('#statusHistoryPanel').width();
+        $('#statushistory').setGridWidth(width);
+    });
+</script>

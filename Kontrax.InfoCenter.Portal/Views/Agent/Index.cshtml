@@ -1,0 +1,85 @@
+﻿@model List<Kontrax.InfoCenter.Portal.Models.SimplePerson>
+
+@{
+    ViewBag.Title = ViewRes.Agent.Index.Title;
+}
+
+<style>
+    table#userDetails td{
+        padding-top:10px;
+    }
+
+    table#userDetails th{
+        font-style: italic;
+    }
+</style>
+
+<div class="text-center">
+    <img src="@Url.Content("~/images/ringing_phone.gif")"/>
+    <h2>Тел. @ViewBag.Phone</h2>
+
+
+    @if (Model.Count == 1)
+{
+    var item = Model.First();
+        <div>
+                <table style="width:100%">
+                    <tr>
+                        <td style="width: 50%;">@Html.ActionLink("Сигнал за проблем", "Create", "Signal", new { from = @ViewBag.Phone, fullname = item.Name, notificationPhone = item.NotificationPhone, email = item.Email, ucid=ViewBag.UCID }, new {@class="btn btn-default", @accesskey="S" })</td>
+                        <td style="width: 50%;">@Html.ActionLink("Въпрос", "Create", "InfoRequest", new { from = @ViewBag.Phone, fullname = item.Name, email = item.Email, ucid=ViewBag.UCID }, new {@class="btn btn-default", @accesskey="I" })</td>
+                    </tr>
+                </table>
+            </div>        
+    }
+    else
+    {
+    <div>
+        <table style="width:100%">
+            <tr>
+                <td style="width: 50%;">@Html.ActionLink("Сигнал за проблем", "Create", "Signal", new {from= @ViewBag.Phone, ucid=ViewBag.UCID }, new { @class = "btn btn-default" })</td>
+                <td style="width: 50%;">@Html.ActionLink("Въпрос", "Create", "InfoRequest", new {from= @ViewBag.Phone, ucid=ViewBag.UCID }, new { @class = "btn btn-default" })</td>
+            </tr>
+        </table>
+    </div>
+    }
+
+</div>
+
+<div style="padding-top:30px">
+    
+    <table id="userDetails" class="table table-responsive table-hover table-striped">
+        <caption class="text-center">
+            @if (Model.Count > 1){
+                <h2 class="text-danger">За да изберете конкретен потребител изберете по-долу</h2>
+            }
+            else{
+                <text>Потребители подали сигнал от този телефонен номер</text>
+            }
+        </caption>
+        <thead>
+            <tr>
+                <th>Име</th>
+                <th>Тел. за известяване</th>
+                <th>Email</th>
+                <th colspan="2"></th>
+            </tr>
+        </thead>
+
+    @foreach (var item in Model)
+    {
+        <tr>
+            <td>@item.Name</td>
+            <td>@item.NotificationPhone</td>
+            <td>@item.Email</td>
+
+                <td>@Html.ActionLink("Сигнал за проблем", "Create", "Signal", new { from = @ViewBag.Phone, fullname = item.Name, notificationPhone = item.NotificationPhone, email = item.Email, ucid=ViewBag.UCID }, new {@class="btn btn-default" }) &nbsp;
+                @Html.ActionLink("Въпрос", "Create", "InfoRequest", new { from = @ViewBag.Phone, fullname = item.Name, email = item.Email, ucid=ViewBag.UCID }, new {@class="btn btn-default" })</td>
+        </tr>
+        
+    }
+    </table>
+</div>
+
+<script>
+    $(".details").button({ text: false, icons: { primary: "ui-icon-note" } });
+</script>

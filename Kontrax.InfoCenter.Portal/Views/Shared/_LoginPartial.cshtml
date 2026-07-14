@@ -1,0 +1,35 @@
+﻿@if (Request.IsAuthenticated)
+{
+    using (Html.BeginForm("LogOff", "Account", FormMethod.Post, new { id = "logoutForm", @class = "navbar-right"}))
+    {
+        @Html.AntiForgeryToken()
+
+        <ul class="nav navbar-nav navbar-right login" style="margin-bottom:0px;">
+            <li>
+                <a href="#" class="dropdown-toggle headerlink" data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false">
+                    <span class="fa fa-user"></span> @User.Identity.Name <span class="caret"></span>
+                </a>
+                <ul class="dropdown-menu">
+                    <li>@Html.ActionLink(Resources.General.Profile_EditProfile, "EditProfile", "Account")</li>
+                    <li>@Html.ActionLink(Resources.General.Profile_Manage, "Manage", "Account", routeValues: null, htmlAttributes: new { @class = "username", title = "Manage" })</li>
+                    <li>@Html.ActionLink(Resources.General.Profile_MySignals, "My", "Report")</li>
+                    @if (User.IsElevated())
+                    { 
+                        <li>@Html.ActionLink("Назначени на мен", "AssignedToMe", "Report")</li>
+                    }
+                    <li>@Html.ActionLink(Resources.General.Profile_MySubscriptions, "Index", "Subscription")</li>
+                    <li>@Html.ActionLink("Подадена обратна връзка", "Index", "Feedback")</li>
+                    <li class="divider" role="separator"></li>
+                    <li><a href="#" onclick="$('#logoutForm').submit();"><span class="fa fa-sign-out"></span> Изход</a></li>
+                </ul>
+            </li>
+        </ul>
+    }
+}
+else
+{
+    <ul class="nav navbar-nav navbar-right"  style="margin-bottom:0px;">
+        <li>@Html.ActionLink(Resources.General.LogIn, "Login", "Account", routeValues: null, htmlAttributes: new { @class="headerlink", id = "loginLink" })</li>
+        <li>@Html.ActionLink(Resources.General.Registration, "Register", "Account", routeValues: null, htmlAttributes: new { @class="headerlink", id = "registerLink" })</li>
+    </ul>
+}

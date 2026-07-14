@@ -1,0 +1,91 @@
+﻿@{
+    ViewBag.Title = "Чакащи сигнали";
+}
+
+<script>
+    function CheckSignals() {
+        $.get('@Url.Action("GetAvailableSignals", "WaitingList")', function (data) {
+            $("#waitingSignals").html(data.toString() + (data == 100 ? "+" : ""));
+        });
+    }
+
+   function CheckVaccinations() {
+        $.get('@Url.Action("GetAvailableVaccinations", "WaitingList")', function (data) {
+            $("#waitingVaccinations").html(data.toString() + (data == 100 ? "+" : ""));
+        });
+    }
+
+    function CheckInfoRequests() {
+        $.get('@Url.Action("GetAvailableInfoRequests", "WaitingList")', function (data) {
+            $("#waitingInfoRequests").html(data.toString() + (data == 100 ? "+" : ""));
+        });
+    }
+
+    function CheckWaitingResponse() {
+        $.get('@Url.Action("GetAvailableWaitingResponse", "WaitingList")', function (data) {
+            $("#waitingResponse").html(data.toString() + (data == 100 ? "+" : ""));
+        });
+    }
+
+    function CheckPetitions() {
+        $.get('@Url.Action("GetAvailableWaitingPetitions", "WaitingList")', function (data) {
+            $("#waitingPetitions").html(data.toString() + (data == 100 ? "+" : ""));
+        });
+    }
+
+    function CheckPetitionResponses() {
+        $.get('@Url.Action("GetAvailableWaitingPetitionResponses", "WaitingList")', function (data) {
+            $("#waitingPetitionResponses").html(data.toString() + (data == 100 ? "+" : ""));
+        });
+    }
+
+    function CheckWaitingObjects() {
+        CheckSignals();
+        CheckInfoRequests();
+        CheckVaccinations();
+        @if(Kontrax.InfoCenter.Portal.SystemSettings.Settings.PREVIEW_ANSWERS)
+        {
+            <text>
+            CheckWaitingResponse();
+            CheckPetitionResponses();
+            </text>
+        }
+        CheckPetitions();
+    }
+
+    $(function () {
+        CheckWaitingObjects();
+        setInterval(CheckWaitingObjects, 30000);
+    });
+</script>
+
+<h2>@ViewRes.WaitingList.Index.WaitingSignals (<span id="waitingSignals" class="badge"></span>)</h2>
+
+@Html.ActionLink(ViewRes.WaitingList.Index.OpenAvailableSignal, "GetWaitingSignal", "WaitingList", null, new { @class = "btn btn-default" })
+
+<h2>Чакащи ваксинации (<span id="waitingVaccinations" class="badge"></span>)</h2>
+
+@Html.ActionLink("Отвори заявка за ваксинация", "GetWaitingVaccination", "WaitingList", null, new { @class = "btn btn-default" })
+
+<h2>@ViewRes.WaitingList.Index.WaitingInfoRequests (<span id="waitingInfoRequests" class="badge"></span>)</h2>
+
+@Html.ActionLink(ViewRes.WaitingList.Index.OpenAvailableInfoRequest, "GetWaitingInfoRequest", "WaitingList", null, new { @class = "btn btn-default" })
+
+@if (@Kontrax.InfoCenter.Portal.SystemSettings.Settings.PREVIEW_ANSWERS)
+{
+    <h2>@ViewRes.WaitingList.Index.WaitingResponse (<span id="waitingResponse" class="badge"></span>)</h2>
+
+    @Html.ActionLink(ViewRes.WaitingList.Index.OpenAvailableResponse, "GetWaitingResponse", "WaitingList", null, new { @class = "btn btn-default" })
+}
+
+<h2>@ViewRes.WaitingList.Index.WaitingPetition (<span id="waitingPetitions" class="badge"></span>)</h2>
+
+@Html.ActionLink(ViewRes.WaitingList.Index.OpenAvailablePetition, "GetWaitingPetition", "WaitingList", null, new { @class = "btn btn-default" })
+
+
+@if (@Kontrax.InfoCenter.Portal.SystemSettings.Settings.PREVIEW_ANSWERS)
+{
+    <h2>@ViewRes.WaitingList.Index.WaitingPetitionResponse (<span id="waitingPetitionResponses" class="badge"></span>)</h2>
+
+    @Html.ActionLink(ViewRes.WaitingList.Index.OpenAvailablePetitionResponse, "GetWaitingPetitionResponse", "WaitingList", null, new { @class = "btn btn-default" })
+}

@@ -1,0 +1,89 @@
+﻿@{
+    ViewBag.Title = ViewRes.Subscription.Index.Title;
+}
+
+@section featured {
+    <section class="featured">
+        <div class="content-wrapper">
+            <hgroup class="title">
+                <h1>@ViewBag.Title</h1>
+            </hgroup>
+        </div>
+    </section>
+}
+
+<script>
+    $(window).bind('resize', function () {
+        var width = $('#signalsPanel').width();
+        $('#gridSignals').setGridWidth(width);
+
+        width = $('#infoRequestsPanel').width();
+        $('#gridInfoRequests').setGridWidth(width);
+    });
+
+    $(function () {
+
+        $("#gridSignals").jqGrid({
+            url: '@Url.Action("GetSignalSubscriptionsJson")',
+            datatype: 'json',
+            mtype: 'POST',
+            jsonReader: { repeatitems: false, id: "ID" },
+            colModel: [{ name: 'TIMESTAMP', label: '@Kontrax.InfoCenter.DAL.Resources.Signal.TimeStamp', formatter: 'date', formatoptions: { srcformat: 'U' }, sortable: true, sorttype: 'date', width: 65 },
+                        { name: 'NAME', label: '@Kontrax.InfoCenter.DAL.Resources.Signal.ShortDescription', formatter: 'showlink', formatoptions: { baseLinkUrl: '@Url.Action("Details", "Signal")', showAction: '', target: '_blank' }, sortable: true },
+                        { name: 'ADDRESS', label: '@Kontrax.InfoCenter.DAL.Resources.Signal.Address', sortable: true },
+                        { name: 'STATUS', label: '@Kontrax.InfoCenter.DAL.Resources.Signal.Status', sortable: true, width: 65 },
+                        @*{ name: 'SUBMITTER', label: '@Kontrax.InfoCenter.DAL.Resources.Signal.Submitter', sortable: true },*@
+                        { name: 'CATEGORY', label: '@Kontrax.InfoCenter.DAL.Resources.Signal.Category', sortable: true },
+                        { name: 'SCRIPT', label: '@Kontrax.InfoCenter.DAL.Resources.Signal.Script', sortable: true }],
+            pager: "#gridpagerSignals",
+            height: 'auto',
+            rowNum: 15,
+            toppager: false,
+            viewrecords: true,
+            srinkToFit: true,
+            autowidth: true
+        });
+        $("#gridSignals").jqGrid('navGrid', '#gridpagerSignals', { edit: false, add: false, del: false, search: false, view: false });
+
+        $("#gridInfoRequests").jqGrid({
+            url: '@Url.Action("GetInfoRequestSubscriptionsJson")',
+            datatype: 'json',
+            mtype: 'POST',
+            jsonReader: { repeatitems: false, id: "ID" },
+            colModel: [{ name: 'TIMESTAMP', label: '@Kontrax.InfoCenter.DAL.Resources.Signal.TimeStamp', formatter: 'date', formatoptions: { srcformat: 'U' }, sortable: true, sorttype: 'date', width: 65 },
+                        { name: 'NAME', label: '@Kontrax.InfoCenter.DAL.Resources.Signal.ShortDescription', formatter: 'showlink', formatoptions: { baseLinkUrl: '@Url.Action("Details", "InfoRequest")', showAction: '', target: '_blank' }, sortable: true },
+                        { name: 'STATUS', label: '@Kontrax.InfoCenter.DAL.Resources.Signal.Status', sortable: true, width: 65 },
+                        @*{ name: 'SUBMITTER', label: '@Kontrax.InfoCenter.DAL.Resources.Signal.Submitter', sortable: true },*@
+                        { name: 'CATEGORY', label: '@Kontrax.InfoCenter.DAL.Resources.Signal.Category', sortable: true },
+                        { name: 'SCRIPT', label: '@Kontrax.InfoCenter.DAL.Resources.Signal.Script', sortable: true }],
+            pager: "#gridpagerInfoRequests",
+            height: 'auto',
+            rowNum: 15,
+            toppager: false,
+            viewrecords: true,
+            srinkToFit: true,
+            autowidth: true
+        });
+        $("#gridInfoRequests").jqGrid('navGrid', '#gridpagerInfoRequests', { edit: false, add: false, del: false, search: false, view: false });
+    });
+</script>
+
+<div class="panel panel-info">
+    <div class="panel-heading">
+        <div class="panel-title">@ViewRes.Subscription.Index.TitleSignal</div>
+    </div>
+    <div class="panel-body" id="signalsPanel">
+        <table id="gridSignals"></table>
+        <div id="gridpagerSignals"></div>
+    </div>
+</div>
+
+<div class="panel panel-info">
+    <div class="panel-heading">
+        <div class="panel-title">@ViewRes.Subscription.Index.TitleIR</div>
+    </div>
+    <div class="panel-body" id="infoRequestsPanel">
+        <table id="gridInfoRequests"></table>
+        <div id="gridpagerInfoRequests"></div>
+    </div>
+</div>

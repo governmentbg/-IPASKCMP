@@ -1,0 +1,181 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.5.33103.201
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Kontrax.InfoCenter.Portal", "Kontrax.InfoCenter.Portal\Kontrax.InfoCenter.Portal.csproj", "{576F11A6-2C04-4ACE-A07E-FA5049BC7586}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Kontrax.InfoCenter.DAL", "Kontrax.InfoCenter.DAL\Kontrax.InfoCenter.DAL.csproj", "{BB2F6917-DBB7-4C01-893F-40E8BCF2E9C7}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Kontrax.InfoCenter.UnitTest", "Kontrax.InfoCenter.UnitTest\Kontrax.InfoCenter.UnitTest.csproj", "{C0C0989F-DF8C-47A9-B5E0-2A296A4B6DF1}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ServiceTest", "ServiceTest\ServiceTest.csproj", "{FD494447-4EA2-4A45-A937-D4D8619B445D}"
+	ProjectSection(ProjectDependencies) = postProject
+		{576F11A6-2C04-4ACE-A07E-FA5049BC7586} = {576F11A6-2C04-4ACE-A07E-FA5049BC7586}
+	EndProjectSection
+EndProject
+Project("{E24C65DC-7377-472B-9ABA-BC803B73C61A}") = "Kontrax.InfoCenter.Mobile", "Kontrax.InfoCenter.Mobile", "{5715E78B-744F-4D74-9B11-F4A8838F38C1}"
+	ProjectSection(WebsiteProperties) = preProject
+		SccProjectName = "SAK"
+		SccAuxPath = "SAK"
+		SccLocalPath = "SAK"
+		SccProvider = "SAK"
+		TargetFrameworkMoniker = ".NETFramework,Version%3Dv4.6.1"
+		Debug.AspNetCompiler.VirtualPath = "/localhost_2218"
+		Debug.AspNetCompiler.PhysicalPath = "Kontrax.InfoCenter.Mobile\"
+		Debug.AspNetCompiler.TargetPath = "PrecompiledWeb\localhost_2218\"
+		Debug.AspNetCompiler.Updateable = "true"
+		Debug.AspNetCompiler.ForceOverwrite = "true"
+		Debug.AspNetCompiler.FixedNames = "false"
+		Debug.AspNetCompiler.Debug = "True"
+		Release.AspNetCompiler.VirtualPath = "/localhost_2218"
+		Release.AspNetCompiler.PhysicalPath = "Kontrax.InfoCenter.Mobile\"
+		Release.AspNetCompiler.TargetPath = "PrecompiledWeb\localhost_2218\"
+		Release.AspNetCompiler.Updateable = "true"
+		Release.AspNetCompiler.ForceOverwrite = "true"
+		Release.AspNetCompiler.FixedNames = "false"
+		Release.AspNetCompiler.Debug = "False"
+		VWDPort = "2218"
+		SlnRelativePath = "Kontrax.InfoCenter.Mobile\"
+		DefaultWebSiteLanguage = "Visual C#"
+	EndProjectSection
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Kontrax.InfoCenter.Models", "Kontrax.InfoCenter.Models\Kontrax.InfoCenter.Models.csproj", "{212E1F2C-7021-4C66-945B-A6687845E1EB}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Kontrax.InfoCenter.Services", "Kontrax.InfoCenter.Services\Kontrax.InfoCenter.Services.csproj", "{562C6B51-03BE-4176-A634-810E230F61BD}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+		Ruse|Any CPU = Ruse|Any CPU
+		Sars.AppTest|Any CPU = Sars.AppTest|Any CPU
+		Sars|Any CPU = Sars|Any CPU
+		Sofia_Municipality|Any CPU = Sofia_Municipality|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{576F11A6-2C04-4ACE-A07E-FA5049BC7586}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{576F11A6-2C04-4ACE-A07E-FA5049BC7586}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{576F11A6-2C04-4ACE-A07E-FA5049BC7586}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{576F11A6-2C04-4ACE-A07E-FA5049BC7586}.Release|Any CPU.Build.0 = Release|Any CPU
+		{576F11A6-2C04-4ACE-A07E-FA5049BC7586}.Ruse|Any CPU.ActiveCfg = Ruse|Any CPU
+		{576F11A6-2C04-4ACE-A07E-FA5049BC7586}.Ruse|Any CPU.Build.0 = Ruse|Any CPU
+		{576F11A6-2C04-4ACE-A07E-FA5049BC7586}.Sars.AppTest|Any CPU.ActiveCfg = Sars.AppTest|Any CPU
+		{576F11A6-2C04-4ACE-A07E-FA5049BC7586}.Sars.AppTest|Any CPU.Build.0 = Sars.AppTest|Any CPU
+		{576F11A6-2C04-4ACE-A07E-FA5049BC7586}.Sars|Any CPU.ActiveCfg = Sars|Any CPU
+		{576F11A6-2C04-4ACE-A07E-FA5049BC7586}.Sars|Any CPU.Build.0 = Sars|Any CPU
+		{576F11A6-2C04-4ACE-A07E-FA5049BC7586}.Sofia_Municipality|Any CPU.ActiveCfg = Sofia_Municipality|Any CPU
+		{576F11A6-2C04-4ACE-A07E-FA5049BC7586}.Sofia_Municipality|Any CPU.Build.0 = Sofia_Municipality|Any CPU
+		{BB2F6917-DBB7-4C01-893F-40E8BCF2E9C7}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{BB2F6917-DBB7-4C01-893F-40E8BCF2E9C7}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{BB2F6917-DBB7-4C01-893F-40E8BCF2E9C7}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{BB2F6917-DBB7-4C01-893F-40E8BCF2E9C7}.Release|Any CPU.Build.0 = Release|Any CPU
+		{BB2F6917-DBB7-4C01-893F-40E8BCF2E9C7}.Release|Any CPU.Deploy.0 = Release|Any CPU
+		{BB2F6917-DBB7-4C01-893F-40E8BCF2E9C7}.Ruse|Any CPU.ActiveCfg = Release|Any CPU
+		{BB2F6917-DBB7-4C01-893F-40E8BCF2E9C7}.Ruse|Any CPU.Build.0 = Release|Any CPU
+		{BB2F6917-DBB7-4C01-893F-40E8BCF2E9C7}.Sars.AppTest|Any CPU.ActiveCfg = Release|Any CPU
+		{BB2F6917-DBB7-4C01-893F-40E8BCF2E9C7}.Sars.AppTest|Any CPU.Build.0 = Release|Any CPU
+		{BB2F6917-DBB7-4C01-893F-40E8BCF2E9C7}.Sars|Any CPU.ActiveCfg = Release|Any CPU
+		{BB2F6917-DBB7-4C01-893F-40E8BCF2E9C7}.Sars|Any CPU.Build.0 = Release|Any CPU
+		{BB2F6917-DBB7-4C01-893F-40E8BCF2E9C7}.Sars|Any CPU.Deploy.0 = Release|Any CPU
+		{BB2F6917-DBB7-4C01-893F-40E8BCF2E9C7}.Sofia_Municipality|Any CPU.ActiveCfg = Sofia_Municipality|Any CPU
+		{BB2F6917-DBB7-4C01-893F-40E8BCF2E9C7}.Sofia_Municipality|Any CPU.Build.0 = Sofia_Municipality|Any CPU
+		{C0C0989F-DF8C-47A9-B5E0-2A296A4B6DF1}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C0C0989F-DF8C-47A9-B5E0-2A296A4B6DF1}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C0C0989F-DF8C-47A9-B5E0-2A296A4B6DF1}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C0C0989F-DF8C-47A9-B5E0-2A296A4B6DF1}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C0C0989F-DF8C-47A9-B5E0-2A296A4B6DF1}.Release|Any CPU.Deploy.0 = Release|Any CPU
+		{C0C0989F-DF8C-47A9-B5E0-2A296A4B6DF1}.Ruse|Any CPU.ActiveCfg = Release|Any CPU
+		{C0C0989F-DF8C-47A9-B5E0-2A296A4B6DF1}.Ruse|Any CPU.Build.0 = Release|Any CPU
+		{C0C0989F-DF8C-47A9-B5E0-2A296A4B6DF1}.Sars.AppTest|Any CPU.ActiveCfg = Release|Any CPU
+		{C0C0989F-DF8C-47A9-B5E0-2A296A4B6DF1}.Sars.AppTest|Any CPU.Build.0 = Release|Any CPU
+		{C0C0989F-DF8C-47A9-B5E0-2A296A4B6DF1}.Sars|Any CPU.ActiveCfg = Release|Any CPU
+		{C0C0989F-DF8C-47A9-B5E0-2A296A4B6DF1}.Sars|Any CPU.Build.0 = Release|Any CPU
+		{C0C0989F-DF8C-47A9-B5E0-2A296A4B6DF1}.Sars|Any CPU.Deploy.0 = Release|Any CPU
+		{C0C0989F-DF8C-47A9-B5E0-2A296A4B6DF1}.Sofia_Municipality|Any CPU.ActiveCfg = Sofia_Municipality|Any CPU
+		{C0C0989F-DF8C-47A9-B5E0-2A296A4B6DF1}.Sofia_Municipality|Any CPU.Build.0 = Sofia_Municipality|Any CPU
+		{FD494447-4EA2-4A45-A937-D4D8619B445D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{FD494447-4EA2-4A45-A937-D4D8619B445D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{FD494447-4EA2-4A45-A937-D4D8619B445D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{FD494447-4EA2-4A45-A937-D4D8619B445D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{FD494447-4EA2-4A45-A937-D4D8619B445D}.Ruse|Any CPU.ActiveCfg = Release|Any CPU
+		{FD494447-4EA2-4A45-A937-D4D8619B445D}.Ruse|Any CPU.Build.0 = Release|Any CPU
+		{FD494447-4EA2-4A45-A937-D4D8619B445D}.Sars.AppTest|Any CPU.ActiveCfg = Release|Any CPU
+		{FD494447-4EA2-4A45-A937-D4D8619B445D}.Sars.AppTest|Any CPU.Build.0 = Release|Any CPU
+		{FD494447-4EA2-4A45-A937-D4D8619B445D}.Sars|Any CPU.ActiveCfg = Release|Any CPU
+		{FD494447-4EA2-4A45-A937-D4D8619B445D}.Sars|Any CPU.Build.0 = Release|Any CPU
+		{FD494447-4EA2-4A45-A937-D4D8619B445D}.Sofia_Municipality|Any CPU.ActiveCfg = Sofia_Municipality|Any CPU
+		{FD494447-4EA2-4A45-A937-D4D8619B445D}.Sofia_Municipality|Any CPU.Build.0 = Sofia_Municipality|Any CPU
+		{5715E78B-744F-4D74-9B11-F4A8838F38C1}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{5715E78B-744F-4D74-9B11-F4A8838F38C1}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{5715E78B-744F-4D74-9B11-F4A8838F38C1}.Release|Any CPU.ActiveCfg = Debug|Any CPU
+		{5715E78B-744F-4D74-9B11-F4A8838F38C1}.Release|Any CPU.Build.0 = Debug|Any CPU
+		{5715E78B-744F-4D74-9B11-F4A8838F38C1}.Ruse|Any CPU.ActiveCfg = Debug|Any CPU
+		{5715E78B-744F-4D74-9B11-F4A8838F38C1}.Ruse|Any CPU.Build.0 = Debug|Any CPU
+		{5715E78B-744F-4D74-9B11-F4A8838F38C1}.Sars.AppTest|Any CPU.ActiveCfg = Debug|Any CPU
+		{5715E78B-744F-4D74-9B11-F4A8838F38C1}.Sars.AppTest|Any CPU.Build.0 = Debug|Any CPU
+		{5715E78B-744F-4D74-9B11-F4A8838F38C1}.Sars|Any CPU.ActiveCfg = Debug|Any CPU
+		{5715E78B-744F-4D74-9B11-F4A8838F38C1}.Sars|Any CPU.Build.0 = Debug|Any CPU
+		{5715E78B-744F-4D74-9B11-F4A8838F38C1}.Sofia_Municipality|Any CPU.ActiveCfg = Debug|Any CPU
+		{5715E78B-744F-4D74-9B11-F4A8838F38C1}.Sofia_Municipality|Any CPU.Build.0 = Debug|Any CPU
+		{212E1F2C-7021-4C66-945B-A6687845E1EB}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{212E1F2C-7021-4C66-945B-A6687845E1EB}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{212E1F2C-7021-4C66-945B-A6687845E1EB}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{212E1F2C-7021-4C66-945B-A6687845E1EB}.Release|Any CPU.Build.0 = Release|Any CPU
+		{212E1F2C-7021-4C66-945B-A6687845E1EB}.Ruse|Any CPU.ActiveCfg = Release|Any CPU
+		{212E1F2C-7021-4C66-945B-A6687845E1EB}.Ruse|Any CPU.Build.0 = Release|Any CPU
+		{212E1F2C-7021-4C66-945B-A6687845E1EB}.Sars.AppTest|Any CPU.ActiveCfg = Release|Any CPU
+		{212E1F2C-7021-4C66-945B-A6687845E1EB}.Sars.AppTest|Any CPU.Build.0 = Release|Any CPU
+		{212E1F2C-7021-4C66-945B-A6687845E1EB}.Sars|Any CPU.ActiveCfg = Release|Any CPU
+		{212E1F2C-7021-4C66-945B-A6687845E1EB}.Sars|Any CPU.Build.0 = Release|Any CPU
+		{212E1F2C-7021-4C66-945B-A6687845E1EB}.Sofia_Municipality|Any CPU.ActiveCfg = Debug|Any CPU
+		{212E1F2C-7021-4C66-945B-A6687845E1EB}.Sofia_Municipality|Any CPU.Build.0 = Debug|Any CPU
+		{562C6B51-03BE-4176-A634-810E230F61BD}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{562C6B51-03BE-4176-A634-810E230F61BD}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{562C6B51-03BE-4176-A634-810E230F61BD}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{562C6B51-03BE-4176-A634-810E230F61BD}.Release|Any CPU.Build.0 = Release|Any CPU
+		{562C6B51-03BE-4176-A634-810E230F61BD}.Ruse|Any CPU.ActiveCfg = Release|Any CPU
+		{562C6B51-03BE-4176-A634-810E230F61BD}.Ruse|Any CPU.Build.0 = Release|Any CPU
+		{562C6B51-03BE-4176-A634-810E230F61BD}.Sars.AppTest|Any CPU.ActiveCfg = Release|Any CPU
+		{562C6B51-03BE-4176-A634-810E230F61BD}.Sars.AppTest|Any CPU.Build.0 = Release|Any CPU
+		{562C6B51-03BE-4176-A634-810E230F61BD}.Sars|Any CPU.ActiveCfg = Release|Any CPU
+		{562C6B51-03BE-4176-A634-810E230F61BD}.Sars|Any CPU.Build.0 = Release|Any CPU
+		{562C6B51-03BE-4176-A634-810E230F61BD}.Sofia_Municipality|Any CPU.ActiveCfg = Debug|Any CPU
+		{562C6B51-03BE-4176-A634-810E230F61BD}.Sofia_Municipality|Any CPU.Build.0 = Debug|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {F563B08F-14CD-498E-9BDA-8AE0BDEC1561}
+	EndGlobalSection
+	GlobalSection(TeamFoundationVersionControl) = preSolution
+		SccNumberOfProjects = 8
+		SccEnterpriseProvider = {4CA58AB2-18FA-4F8D-95D4-32DDF27D184C}
+		SccTeamFoundationServer = http://tfs:8080/tfs/callcenters
+		SccLocalPath0 = .
+		SccProjectUniqueName1 = Kontrax.InfoCenter.Portal\\Kontrax.InfoCenter.Portal.csproj
+		SccProjectName1 = Kontrax.InfoCenter.Portal
+		SccLocalPath1 = Kontrax.InfoCenter.Portal
+		SccProjectUniqueName2 = Kontrax.InfoCenter.DAL\\Kontrax.InfoCenter.DAL.csproj
+		SccProjectName2 = Kontrax.InfoCenter.DAL
+		SccLocalPath2 = Kontrax.InfoCenter.DAL
+		SccProjectUniqueName3 = Kontrax.InfoCenter.UnitTest\\Kontrax.InfoCenter.UnitTest.csproj
+		SccProjectName3 = Kontrax.InfoCenter.UnitTest
+		SccLocalPath3 = Kontrax.InfoCenter.UnitTest
+		SccProjectUniqueName4 = ServiceTest\\ServiceTest.csproj
+		SccProjectName4 = ServiceTest
+		SccLocalPath4 = ServiceTest
+		SccWebProject5 = true
+		SccProjectUniqueName5 = Kontrax.InfoCenter.Mobile
+		SccProjectName5 = Kontrax.InfoCenter.Mobile
+		SccLocalPath5 = Kontrax.InfoCenter.Mobile
+		SccProjectEnlistmentChoice5 = 2
+		SccProjectUniqueName6 = Kontrax.InfoCenter.Models\\Kontrax.InfoCenter.Models.csproj
+		SccProjectName6 = Kontrax.InfoCenter.Models
+		SccLocalPath6 = Kontrax.InfoCenter.Models
+		SccProjectUniqueName7 = Kontrax.InfoCenter.Services\\Kontrax.InfoCenter.Services.csproj
+		SccProjectName7 = Kontrax.InfoCenter.Services
+		SccLocalPath7 = Kontrax.InfoCenter.Services
+	EndGlobalSection
+EndGlobal

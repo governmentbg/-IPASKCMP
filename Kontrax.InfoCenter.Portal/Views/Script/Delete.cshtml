@@ -1,0 +1,81 @@
+﻿@model Kontrax.InfoCenter.DAL.SCRIPT
+
+@{
+    ViewBag.Title = "Delete";
+}
+
+@section featured {
+    <section class="featured">
+        <div class="content-wrapper">
+            <hgroup class="title">
+                <h1>@ViewBag.Title.</h1>
+                <h2>Потвърдете изтриването на анкетата?</h2>
+            </hgroup>
+        </div>
+    </section>
+}
+
+@using (Html.BeginForm())
+{
+
+    <p><a href="@Url.Action("Index")" class="btn btn-default"><i class="fa fa-backward"></i> @Resources.General.Back</a></p>
+    <div class="panel panel-info">
+        <div class="panel-heading">
+            <div class="panel-title">Анкета</div>
+        </div>
+
+        <div class="panel-body">
+            <table class="table">
+                <tr>
+                    <td class="form_label">
+                        @Html.LabelFor(model => model.POSITION)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(model => model.POSITION)
+                    </td>
+                </tr>
+                <tr>
+                    <td class="form_label">
+                        @Html.LabelFor(model => model.NAME)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(model => model.NAME)
+                    </td>
+                </tr>
+                <tr>
+                    <td class="form_label">
+                        @Html.LabelFor(model => model.MARK)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(model => model.MARK)
+                    </td>
+                </tr>
+                <tr>
+                    <td class="form_label">
+                        @Html.LabelFor(model => model.CREATION_DATE)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(model => model.CREATION_DATE)
+                    </td>
+                </tr>
+                <tr>
+                    <td class="form_label">
+                        @Html.LabelFor(model => model.CREATED_BY)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(model => model.CREATED_BY)
+                    </td>
+                </tr>
+            </table>
+
+            <p><input type="submit" class="btn btn-primary" value="Изтрий" /></p>
+        </div>
+    </div>
+}
+
+<script>
+    $(function () {
+        $(".list").button({ text: true, icons: { primary: "ui-icon-home" } });
+    });
+
+</script>

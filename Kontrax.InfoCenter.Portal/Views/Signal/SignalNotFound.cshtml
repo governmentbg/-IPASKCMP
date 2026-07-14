@@ -1,0 +1,11 @@
+﻿@{
+    ViewBag.Title = ViewRes.Signal.SignalNotFound.Title;
+}
+
+<div class="col-md-6 col-md-offset-3">
+    <div class="text-center">
+        <h2>@ViewRes.Signal.SignalNotFound.NoSuchSignal (@ViewBag.ID).</h2>
+        <h3>@ViewRes.Signal.SignalNotFound.SearchAgain @Html.ActionLink(Resources.General.Menu_Home, "Index", "Home")</h3>
+    </div>
+    @Html.Action("TrackSignal", "Report")
+</div>

@@ -1,0 +1,52 @@
+﻿@model IEnumerable<Kontrax.InfoCenter.Models.MessageViewModel>
+
+
+    @foreach (var item in Model.OrderByDescending(i => i.ValidFrom))
+    {
+        string severity = "info";
+        string icon = "fa-info-circle";
+        switch (item.Severity)
+        {
+            case 1:
+                severity = "info";
+                icon = "fa-info-circle";
+                break;
+            case 2:
+                severity = "warning";
+                icon = "fa-warning";
+                break;
+            case 3:
+                severity = "danger";
+                icon = "fa-times-circle";
+                break;
+            case 4:
+                severity = "success";
+                icon = "fa-check-circle-o";
+                break;
+        }
+        <div class="alert alert-@severity alert-dismissable fade in alert-message-@severity container-fluid" role="alert" style="padding-top: 5px; padding-bottom:5px;margin-bottom:10px;">
+            <div class="row vertical-align ">
+                @if (!item.IsOutlineHidden)
+                {
+                    <div class="col-md-1"><i class="fa fa-3x @icon"></i></div>
+                    <div class="col-md-10">
+                        <h2>@item.Title</h2>
+                        <h3>@item.Subtitle</h3>
+                        @Html.Raw(item.Contents)
+                    </div>
+                    <div class="col-md-1">
+                        <button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                    </div>
+                }
+                else
+                {
+                    <div class="col-md-10">
+                        <h2>@item.Title</h2>
+                        <h3>@item.Subtitle</h3>
+                        @Html.Raw(item.Contents)
+                    </div>
+                }
+            </div>
+        </div>
+    }
+
